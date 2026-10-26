@@ -1,0 +1,50 @@
+/*
+ * Copyright (c) 2024 The ZMK Contributors
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+/*
+ * Ctrl/GUI swap behaviors for the beekeeb Toucan2.
+ *
+ * These nodes are always part of the devicetree (they are not marked
+ * /omit-if-no-ref/) and they are registered as ZMK behaviors, so ZMK Studio
+ * lists them in its behavior picker even when the built-in keymap does not
+ * use them. Nothing here changes or replaces an existing binding: assign
+ * &cg_toggle to any key position from ZMK Studio.
+ *
+ * Include this file from your config overlay, e.g.
+ *
+ *     #include <cg_toggle.dtsi>
+ */
+
+/ {
+    behaviors {
+        /*
+         * Toggle on each press. This is the behavior to select in ZMK Studio
+         * ("Toggle Ctrl GUI", no parameters).
+         */
+        cg_toggle: cg_toggle {
+            compatible = "zmk,behavior-cg-toggle";
+            #binding-cells = <0>;
+            toggle-mode = "flip";
+            display-name = "Toggle Ctrl GUI";
+        };
+
+        /* Explicit "turn the swap on" helper; also exposed to ZMK Studio. */
+        cg_toggle_on: cg_toggle_on {
+            compatible = "zmk,behavior-cg-toggle";
+            #binding-cells = <0>;
+            toggle-mode = "on";
+            display-name = "Ctrl GUI Swap On";
+        };
+
+        /* Explicit "turn the swap off" helper; also exposed to ZMK Studio. */
+        cg_toggle_off: cg_toggle_off {
+            compatible = "zmk,behavior-cg-toggle";
+            #binding-cells = <0>;
+            toggle-mode = "off";
+            display-name = "Ctrl GUI Swap Off";
+        };
+    };
+};

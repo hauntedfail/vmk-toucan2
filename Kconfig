@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: MIT
+#
+# Kconfig for the Toucan2 module that provides the "Toggle Ctrl GUI" feature.
+
+menuconfig ZMK_CG_TOGGLE
+    bool "Toggle Ctrl GUI (swap left/right Ctrl and GUI)"
+    default y
+    help
+      Add the "Toggle Ctrl GUI" behavior, equivalent to the QMK CG_TOGG key.
+      When the swap is enabled, Left Ctrl is reported as Left GUI
+      (Command/Win) and Right Ctrl as Right GUI (and vice versa), without
+      changing the keymap.
+
+      The state is persistent when CONFIG_SETTINGS is enabled. The state is
+      saved through the ZMK settings subsystem, debounced by
+      CONFIG_ZMK_SETTINGS_SAVE_DEBOUNCE, and defaults to off.
+
+if ZMK_CG_TOGGLE
+
+config ZMK_CG_TOGGLE_DEBUG
+    bool "Toggle Ctrl GUI debug logging"
+    depends on LOG
+    help
+      Log every HID modifier translation. State changes are already logged at
+      debug level through the ZMK log module.
+
+config ZMK_CG_TOGGLE_SAVE_DELAY_MS
+    int "Delay before persisting the Ctrl/GUI swap state (milliseconds)"
+    default 1000
+    range 0 600000
+    depends on SETTINGS
+    help
+      The state change is written to the settings partition after this delay.
+      Rapid toggles are coalesced into a single flash write, while a normal
+      toggle is still persisted quickly enough to survive a battery removal or
+      a reset a few seconds later.
+
+      ZMK's global CONFIG_ZMK_SETTINGS_SAVE_DEBOUNCE defaults to 60000 ms
+      (60 s). Using that value here would lose a recent toggle when the
+      keyboard is powered off or put into deep sleep sooner, so this module
+      uses a shorter, local debounce by default. Set this option to 60000 to
+      follow ZMK's global debounce policy instead. The state is also flushed
+      immediately when the keyboard enters deep sleep (see source).
+
+endif # ZMK_CG_TOGGLE

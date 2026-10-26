@@ -1,0 +1,41 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+#
+# Host unit tests for the Toggle Ctrl GUI module.
+#
+# These tests do not need Zephyr; they compile the real modifier exchange
+# header and the real HID report wrapper against small stubs. Run from the
+# repository root:
+#
+#   scripts/test-host.sh
+#
+set -eu
+
+repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+build_dir="${repo_dir}/build/host-tests"
+cc="${CC:-cc}"
+
+mkdir -p "${build_dir}"
+
+common_flags="-std=c11 -Wall -Wextra -Werror -O2
+  -DCONFIG_ZMK_SPLIT=0
+  -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=1
+  -I${repo_dir}/tests/host/stubs
+  -I${repo_dir}/src"
+
+# 1. Pure modifier exchange logic.
+# shellcheck disable=SC2086
+${cc} ${common_flags} \
+    "${repo_dir}/tests/host/test_cg_toggle.c" \
+    -o "${build_dir}/test_cg_toggle"
+"${build_dir}/test_cg_toggle"
+
+# 2. HID report wrapper (src/cg_toggle_report.c compiled for real).
+# shellcheck disable=SC2086
+${cc} ${common_flags} \
+    "${repo_dir}/tests/host/test_cg_toggle_report.c" \
+    "${repo_dir}/src/cg_toggle_report.c" \
+    -o "${build_dir}/test_cg_toggle_report"
+"${build_dir}/test_cg_toggle_report"
+
+echo "PASS: all host unit tests"

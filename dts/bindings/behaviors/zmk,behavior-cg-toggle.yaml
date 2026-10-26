@@ -1,0 +1,27 @@
+# Copyright (c) 2024 The ZMK Contributors
+# SPDX-License-Identifier: MIT
+
+description: |
+  Toggle the Ctrl/GUI swap (QMK CG_TOGG equivalent).
+
+  This zero-argument behavior changes the Ctrl/GUI exchange state. The
+  behavior itself does not emit a keycode; it changes how the final HID
+  keyboard report is built.
+
+compatible: "zmk,behavior-cg-toggle"
+
+include: zero_param.yaml
+
+properties:
+  toggle-mode:
+    type: string
+    required: false
+    default: "flip"
+    enum:
+      - "flip"
+      - "on"
+      - "off"
+    description: |
+      - "flip": toggle the swap state on every press (the default)
+      - "on": turn the swap on
+      - "off": turn the swap off

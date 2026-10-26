@@ -1,0 +1,25 @@
+verifying /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_right (peripheral)
+  ok: CONFIG_ZMK_CG_TOGGLE=y
+  ok: save delay configured
+  ok: three cg-toggle behavior nodes
+  ok: cg_toggle has #binding-cells = <0>
+  ok: cg_toggle has display-name "Toggle Ctrl GUI"
+  ok: cg_toggle has toggle-mode "flip"
+  ok: cg_toggle is not omit-if-no-ref
+  ok: cg_toggle_on has #binding-cells = <0>
+  ok: cg_toggle_on has display-name "Ctrl GUI Swap On"
+  ok: cg_toggle_on has toggle-mode "on"
+  ok: cg_toggle_on is not omit-if-no-ref
+  ok: cg_toggle_off has #binding-cells = <0>
+  ok: cg_toggle_off has display-name "Ctrl GUI Swap Off"
+  ok: cg_toggle_off has toggle-mode "off"
+  ok: cg_toggle_off is not omit-if-no-ref
+  ok: no HID wrap flags on the peripheral link line
+  ok: no HID report wrapper on the peripheral half
+  ok: behavior driver is compiled on the peripheral half
+  ok: UF2 magic
+  ok: nRF52840 UF2 family ID
+  ok: UF2 starts at the code partition
+  ok: UF2 payload fits in the code partition
+
+all 22 checks passed

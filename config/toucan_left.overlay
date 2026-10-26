@@ -1,0 +1,10 @@
+/*
+ * Toucan2 left half (central) config overlay for the "Toggle Ctrl GUI"
+ * feature.
+ *
+ * This file is picked up automatically by the ZMK build because it is named
+ * after the shield. It only adds the new behaviors to the devicetree; it does
+ * not change any keymap binding.
+ */
+
+#include <cg_toggle.dtsi>

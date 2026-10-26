@@ -1,0 +1,2 @@
+910cd7cb8e6ddfe0fe91529803292babcc94b73ce6ec1632eca5f1bf4f379c11  toucan_left_zg_studio.elf
+d2d81901a7ee3cbff63e23f3a67a394ac39f1b547e3a17d0962745d3fa006a78  toucan_right.elf

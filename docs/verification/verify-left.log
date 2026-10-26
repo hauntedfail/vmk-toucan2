@@ -1,0 +1,32 @@
+verifying /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_left_zg_studio (central)
+  ok: CONFIG_ZMK_CG_TOGGLE=y
+  ok: save delay configured
+  ok: CONFIG_ZMK_STUDIO=y
+  ok: CONFIG_ZMK_BEHAVIOR_METADATA=y
+  ok: behavior local IDs use the persistent settings table
+  ok: CONFIG_SETTINGS=y
+  ok: three cg-toggle behavior nodes
+  ok: cg_toggle has #binding-cells = <0>
+  ok: cg_toggle has display-name "Toggle Ctrl GUI"
+  ok: cg_toggle has toggle-mode "flip"
+  ok: cg_toggle is not omit-if-no-ref
+  ok: cg_toggle_on has #binding-cells = <0>
+  ok: cg_toggle_on has display-name "Ctrl GUI Swap On"
+  ok: cg_toggle_on has toggle-mode "on"
+  ok: cg_toggle_on is not omit-if-no-ref
+  ok: cg_toggle_off has #binding-cells = <0>
+  ok: cg_toggle_off has display-name "Ctrl GUI Swap Off"
+  ok: cg_toggle_off has toggle-mode "off"
+  ok: cg_toggle_off is not omit-if-no-ref
+  ok: --wrap=zmk_hid_get_keyboard_report on the link line
+  ok: --wrap=zmk_hid_get_boot_report on the link line
+  ok: wrapped HID getter present in ELF
+  ok: cg_toggle state symbol present in ELF
+  ok: settings save handler present in ELF
+  ok: deep-sleep flush listener present in ELF
+  ok: UF2 magic
+  ok: nRF52840 UF2 family ID
+  ok: UF2 starts at the code partition
+  ok: UF2 payload fits in the code partition
+
+all 29 checks passed

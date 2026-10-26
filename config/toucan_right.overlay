@@ -1,0 +1,13 @@
+/*
+ * Toucan2 right half (peripheral) config overlay for the "Toggle Ctrl GUI"
+ * feature.
+ *
+ * The right half never builds HID reports (the left half is the central), but
+ * the behavior nodes are kept in the devicetree for both halves so the
+ * configuration stays symmetric and a swap of the central side keeps working.
+ *
+ * This file only adds the new behaviors; it does not change any keymap
+ * binding.
+ */
+
+#include <cg_toggle.dtsi>

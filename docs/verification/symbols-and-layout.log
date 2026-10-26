@@ -1,0 +1,22 @@
+=== behavior local ID map entries (left, central)
+baseline: 23
+feature:  26
+
+=== size comparison
+   text	   data	    bss	    dec	    hex	filename
+ 300080	  42000	 148612	 490692	  77cc4	/Users/vvx/toucan2-zmk-build/build-ws/build/baseline_left/zephyr/zmk.elf
+ 300748	  42162	 148673	 491583	  7803f	toucan_left_zg_studio/zephyr/zmk.elf
+ 177776	  16449	  33814	 228039	  37ac7	toucan_right/zephyr/zmk.elf
+
+=== --wrap references in the final dispatch (objdump)
+<__wrap_zmk_hid_get_keyboard_report>:    2b956:	f000 fecd 	bl	2c6f4 <zmk_hid_get_keyboard_report>
+<send_keyboard_report>:    2d36a:	f7fe faf3 	bl	2b954 <__wrap_zmk_hid_get_keyboard_report>
+<read_hids_input_report>:    5cb2c:	f7ce ff12 	bl	2b954 <__wrap_zmk_hid_get_keyboard_report>
+<get_report_cb>:    5cce0:	f7ce fe38 	bl	2b954 <__wrap_zmk_hid_get_keyboard_report>
+<zmk_usb_hid_send_keyboard_report>:    5ccfe:	f7ce fe29 	bl	2b954 <__wrap_zmk_hid_get_keyboard_report>
+
+=== settings key / behavior display names in ELF
+cg_toggle/enabled
+Ctrl GUI Swap Off
+Ctrl GUI Swap On
+Toggle Ctrl GUI

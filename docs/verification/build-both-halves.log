@@ -1,0 +1,1073 @@
+==> building toucan_left_zg_studio (toucan_left rgbled_adapter nice_view_gem)
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base).
+-- Application: /Users/vvx/toucan2-zmk-build/build-ws/zmk/app
+-- CMake version: 3.31.6
+-- Found Python3: /Users/vvx/toucan2-zmk-build/.venv/bin/python (found suitable version "3.11.14", minimum required is "3.8") found components: Interpreter
+-- Cache files will be written to: /Users/vvx/Library/Caches/zephyr
+-- Zephyr version: 3.5.0 (/Users/vvx/toucan2-zmk-build/build-ws/zephyr)
+-- Found west (found suitable version "1.5.0", minimum required is "0.14.0")
+-- Adding /Users/vvx/toucan2-zmk-build/build-ws/zmk-rgbled-widget/boards/shields/rgbled_adapter
+-- Adding /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/toucan
+-- Adding /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/nice_view_gem
+-- ZMK Config directory: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/config
+-- ZMK Config devicetree overlay: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/config/toucan_left.overlay
+-- ZMK Config Kconfig: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/config/toucan_left.conf
+-- Using keymap file: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/config/toucan.keymap
+-- Using keymap file: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/config/toucan.keymap
+-- Board: seeeduino_xiao_ble
+-- Shield(s): toucan_left rgbled_adapter nice_view_gem
+-- Snippet(s): studio-rpc-usb-uart
+-- Found host-tools: zephyr 0.16.8 (/Users/vvx/toucan2-zmk-build/sdk/zephyr-sdk-0.16.8)
+-- Found toolchain: zephyr 0.16.8 (/Users/vvx/toucan2-zmk-build/sdk/zephyr-sdk-0.16.8)
+-- Found Dtc: /opt/homebrew/bin/dtc (found suitable version "1.8.1", minimum required is "1.4.6")
+-- Found BOARD.dts: /Users/vvx/toucan2-zmk-build/build-ws/zephyr/boards/arm/seeeduino_xiao_ble/seeeduino_xiao_ble.dts
+-- Found devicetree overlay: /Users/vvx/toucan2-zmk-build/build-ws/zmk/app/boards/seeeduino_xiao_ble.overlay
+-- Found devicetree overlay: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/config/toucan_left.overlay
+-- Found devicetree overlay: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/toucan/toucan_left.overlay
+-- Found devicetree overlay: /Users/vvx/toucan2-zmk-build/build-ws/zmk-rgbled-widget/boards/shields/rgbled_adapter/rgbled_adapter.overlay
+-- Found devicetree overlay: /Users/vvx/toucan2-zmk-build/build-ws/zmk-rgbled-widget/boards/shields/rgbled_adapter/boards/seeeduino_xiao_ble.overlay
+-- Found devicetree overlay: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/nice_view_gem/nice_view_gem.overlay
+-- Found devicetree overlay: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/config/toucan.keymap
+-- Found devicetree overlay: /Users/vvx/toucan2-zmk-build/build-ws/zmk/app/snippets/studio-rpc-usb-uart/studio-rpc-usb-uart.overlay
+'label' is marked as deprecated in 'properties:' in /Users/vvx/toucan2-zmk-build/build-ws/zephyr/dts/bindings/mtd/nordic,qspi-nor.yaml for node /soc/qspi@40029000/gd25q16@0.
+-- Generated zephyr.dts: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_left_zg_studio/zephyr/zephyr.dts
+-- Generated devicetree_generated.h: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_left_zg_studio/zephyr/include/generated/devicetree_generated.h
+-- Including generated dts.cmake file: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_left_zg_studio/zephyr/dts.cmake
+/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_left_zg_studio/zephyr/zephyr.dts:67.25-72.5: Warning (unique_unit_address_if_enabled): /soc/clock@40000000: duplicate unit-address (also used in node /soc/power@40000000)
+/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_left_zg_studio/zephyr/zephyr.dts:350.21-354.5: Warning (unique_unit_address_if_enabled): /soc/acl@4001e000: duplicate unit-address (also used in node /soc/flash-controller@4001e000)
+/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_left_zg_studio/zephyr/zephyr.dts:474.23-486.6: Warning (unique_unit_address_if_enabled): /soc/qspi@40029000/gd25q16@0: duplicate unit-address (also used in node /soc/qspi@40029000/p25q16h@0)
+Parsing /Users/vvx/toucan2-zmk-build/build-ws/zmk/app/Kconfig
+Loaded configuration '/Users/vvx/toucan2-zmk-build/build-ws/zephyr/boards/arm/seeeduino_xiao_ble/seeeduino_xiao_ble_defconfig'
+Merged configuration '/Users/vvx/toucan2-zmk-build/build-ws/zmk/app/prj.conf'
+Merged configuration '/Users/vvx/toucan2-zmk-build/build-ws/zmk/app/boards/seeeduino_xiao_ble.conf'
+Merged configuration '/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/config/toucan_left.conf'
+Merged configuration '/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/toucan/toucan_left.conf'
+Merged configuration '/Users/vvx/toucan2-zmk-build/build-ws/zmk-rgbled-widget/boards/shields/rgbled_adapter/rgbled_adapter.conf'
+Merged configuration '/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/nice_view_gem/nice_view_gem.conf'
+Merged configuration '/Users/vvx/toucan2-zmk-build/build-ws/zmk/app/snippets/studio-rpc-usb-uart/studio-rpc-usb-uart.conf'
+Merged configuration '/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_left_zg_studio/zephyr/misc/generated/extra_kconfig_options.conf'
+
+warning: Deprecated symbol NRF_STORE_REBOOT_TYPE_GPREGRET is enabled.
+
+Configuration saved to '/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_left_zg_studio/zephyr/.config'
+Kconfig header saved to '/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_left_zg_studio/zephyr/include/generated/autoconf.h'
+-- Found GnuLd: /Users/vvx/toucan2-zmk-build/sdk/zephyr-sdk-0.16.8/arm-zephyr-eabi/bin/../lib/gcc/arm-zephyr-eabi/12.2.0/../../../../arm-zephyr-eabi/bin/ld.bfd (found version "2.38")
+-- The C compiler identification is GNU 12.2.0
+-- The CXX compiler identification is GNU 12.2.0
+-- The ASM compiler identification is GNU
+-- Found assembler: /Users/vvx/toucan2-zmk-build/sdk/zephyr-sdk-0.16.8/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc
+Loading Zephyr default modules (Zephyr base (cached)).
+-- Found Nanopb: /Users/vvx/toucan2-zmk-build/build-ws/modules/lib/nanopb
+-- Found protoc: /Users/vvx/toucan2-zmk-build/build-ws/modules/lib/nanopb/generator/protoc
+-- Found Nanopb: /Users/vvx/toucan2-zmk-build/build-ws/modules/lib/nanopb
+-- Configuring done (3.1s)
+-- Generating done (0.2s)
+-- Build files have been written to: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_left_zg_studio
+-- west build: building application
+[1/585] Preparing syscall dependency handling
+
+[2/585] Generating include/generated/version.h
+-- Zephyr version: 3.5.0 (/Users/vvx/toucan2-zmk-build/build-ws/zephyr), build: dacab4875df7
+[3/585] Generating include/generated/app_version.h
+[4/585] Generating misc/generated/syscalls_subdirs.trigger
+[5/585] Generating misc/generated/syscalls.json, misc/generated/struct_tags.json
+[6/585] Generating include/generated/syscall_dispatch.c, include/generated/syscall_list.h
+[7/585] Generating include/generated/driver-validation.h
+[8/585] Generating include/generated/kobj-types-enum.h, include/generated/otype-to-str.h, include/generated/otype-to-size.h
+[9/585] Building C object zephyr/CMakeFiles/offsets.dir/arch/arm/core/offsets/offsets.c.obj
+[10/585] Generating include/generated/offsets.h
+[11/585] Generating nanopb/generator/nanopb_generator.py, nanopb/generator/proto/nanopb.proto
+[12/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/crc/crc32_sw.c.obj
+[13/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/crc/crc8_sw.c.obj
+[14/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/crc/crc7_sw.c.obj
+[15/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/crc/crc16_sw.c.obj
+[16/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/crc/crc4_sw.c.obj
+[17/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/dec.c.obj
+[18/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/crc/crc32c_sw.c.obj
+[19/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/hex.c.obj
+[20/585] Building C object zephyr/arch/common/CMakeFiles/isr_tables.dir/isr_tables.c.obj
+[21/585] Generating nanopb/generator/proto/nanopb_pb2.py
+/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/nanopb/generator/proto/__init__.py:10: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+[22/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/timeutil.c.obj
+[23/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/printk.c.obj
+[24/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/multi_heap.c.obj
+[25/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/sem.c.obj
+[26/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/thread_entry.c.obj
+[27/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/cbprintf_packaged.c.obj
+[28/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/heap-validate.c.obj
+[29/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/heap.c.obj
+[30/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/rb.c.obj
+[31/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/bitarray.c.obj
+[32/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/onoff.c.obj
+[33/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/notify.c.obj
+[34/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/cbprintf_nano.c.obj
+[35/585] Building C object zephyr/CMakeFiles/zephyr.dir/misc/generated/configs.c.obj
+[36/585] Building ASM object zephyr/CMakeFiles/zephyr.dir/soc/arm/nordic_nrf/common/soc_nrf_common.S.obj
+[37/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/poweroff.c.obj
+[38/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/assert.c.obj
+[39/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/reboot.c.obj
+[40/585] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/ring_buffer.c.obj
+[41/585] Building C object zephyr/CMakeFiles/zephyr.dir/soc/arm/nordic_nrf/common/poweroff.c.obj
+[42/585] Running C++ protocol buffer compiler using nanopb plugin on /Users/vvx/toucan2-zmk-build/build-ws/modules/msgs/zmk-studio-messages/proto/zmk/core.proto
+/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/nanopb/generator/proto/__init__.py:10: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_left_zg_studio/nanopb/generator/proto/__init__.py:10: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+[43/585] Running C++ protocol buffer compiler using nanopb plugin on /Users/vvx/toucan2-zmk-build/build-ws/modules/msgs/zmk-studio-messages/proto/zmk/keymap.proto
+/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/nanopb/generator/proto/__init__.py:10: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_left_zg_studio/nanopb/generator/proto/__init__.py:10: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+[44/585] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/nice_view_gem/assets/images.c.obj
+[45/585] Running C++ protocol buffer compiler using nanopb plugin on /Users/vvx/toucan2-zmk-build/build-ws/modules/msgs/zmk-studio-messages/proto/zmk/behaviors.proto
+/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/nanopb/generator/proto/__init__.py:10: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_left_zg_studio/nanopb/generator/proto/__init__.py:10: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+[46/585] Running C++ protocol buffer compiler using nanopb plugin on /Users/vvx/toucan2-zmk-build/build-ws/modules/msgs/zmk-studio-messages/proto/zmk/meta.proto
+/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/nanopb/generator/proto/__init__.py:10: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_left_zg_studio/nanopb/generator/proto/__init__.py:10: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+[47/585] Building C object zephyr/CMakeFiles/zephyr.dir/soc/arm/nordic_nrf/validate_enabled_instances.c.obj
+[48/585] Building C object zephyr/CMakeFiles/zephyr.dir/soc/arm/nordic_nrf/validate_base_addresses.c.obj
+[49/585] Running C++ protocol buffer compiler using nanopb plugin on /Users/vvx/toucan2-zmk-build/build-ws/modules/msgs/zmk-studio-messages/proto/zmk/studio.proto
+/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/nanopb/generator/proto/__init__.py:10: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_left_zg_studio/nanopb/generator/proto/__init__.py:10: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+[50/585] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/nice_view_gem/widgets/battery_arc_peripheral.c.obj
+[51/585] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/nice_view_gem/widgets/battery_arc.c.obj
+[52/585] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/nice_view_gem/widgets/chart.c.obj
+[53/585] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/nice_view_gem/widgets/output_arc.c.obj
+[54/585] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/nice_view_gem/custom_status_screen.c.obj
+[55/585] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/nice_view_gem/widgets/util.c.obj
+[56/585] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/nice_view_gem/widgets/profile_arc.c.obj
+[57/585] Building C object CMakeFiles/app.dir/src/stdlib.c.obj
+[58/585] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/nice_view_gem/widgets/sleep.c.obj
+[59/585] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/nice_view_gem/widgets/layer_arc.c.obj
+[60/585] Building C object CMakeFiles/app.dir/src/matrix_transform.c.obj
+[61/585] Building C object CMakeFiles/app.dir/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/src/cg_toggle_report.c.obj
+[62/585] Building C object CMakeFiles/app.dir/src/activity.c.obj
+[63/585] Building C object CMakeFiles/app.dir/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/src/cg_toggle.c.obj
+[64/585] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/nice_view_gem/widgets/screen.c.obj
+[65/585] Building C object CMakeFiles/app.dir/src/sensors.c.obj
+[66/585] Building C object CMakeFiles/app.dir/src/wpm.c.obj
+[67/585] Building C object CMakeFiles/app.dir/src/events/activity_state_changed.c.obj
+[68/585] Building C object CMakeFiles/app.dir/src/ext_power_generic.c.obj
+[69/585] Building C object CMakeFiles/app.dir/src/event_manager.c.obj
+[70/585] Building C object CMakeFiles/app.dir/src/events/position_state_changed.c.obj
+[71/585] Building C object CMakeFiles/app.dir/src/events/sensor_event.c.obj
+[72/585] Building C object CMakeFiles/app.dir/src/events/wpm_state_changed.c.obj
+[73/585] Building C object CMakeFiles/app.dir/src/physical_layouts.c.obj
+[74/585] Building C object CMakeFiles/app.dir/src/pm.c.obj
+[75/585] Building C object CMakeFiles/app.dir/Users/vvx/toucan2-zmk-build/build-ws/zmk-rgbled-widget/src/widget.c.obj
+[76/585] Building C object CMakeFiles/app.dir/src/events/usb_conn_state_changed.c.obj
+[77/585] Building C object CMakeFiles/app.dir/src/pointing/input_processor_transform.c.obj
+[78/585] Building C object CMakeFiles/app.dir/src/pointing/input_split.c.obj
+[79/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_reset.c.obj
+[80/585] Building C object CMakeFiles/app.dir/src/pointing/input_processor_scaler.c.obj
+[81/585] Building C object CMakeFiles/app.dir/src/pointing/input_processor_code_mapper.c.obj
+[82/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/fs/nvs/nvs.c.obj
+[83/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_ext_power.c.obj
+[84/585] Building C object CMakeFiles/app.dir/src/behavior.c.obj
+[85/585] Building C object CMakeFiles/app.dir/src/pointing/input_listener.c.obj
+[86/585] Building C object CMakeFiles/app.dir/src/pointing/input_processor_behaviors.c.obj
+[87/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_key_press.c.obj
+[88/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_momentary_layer.c.obj
+[89/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_key_repeat.c.obj
+[90/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_key_toggle.c.obj
+[91/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_mod_morph.c.obj
+[92/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_outputs.c.obj
+[93/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_toggle_layer.c.obj
+[94/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_caps_word.c.obj
+[95/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_transparent.c.obj
+[96/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_to_layer.c.obj
+[97/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_sticky_key.c.obj
+[98/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_studio_unlock.c.obj
+[99/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_none.c.obj
+[100/585] Building C object CMakeFiles/app.dir/src/combo.c.obj
+[101/585] Building C object CMakeFiles/app.dir/src/events/endpoint_changed.c.obj
+[102/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_mouse_key_press.c.obj
+[103/585] Building C object CMakeFiles/app.dir/src/conditional_layer.c.obj
+[104/585] Building C object CMakeFiles/app.dir/src/events/layer_state_changed.c.obj
+[105/585] Building C object CMakeFiles/app.dir/src/behavior_queue.c.obj
+[106/585] Building C object CMakeFiles/app.dir/src/events/modifiers_state_changed.c.obj
+[107/585] Building C object CMakeFiles/app.dir/src/events/ble_active_profile_changed.c.obj
+[108/585] Building C object CMakeFiles/app.dir/src/events/keycode_state_changed.c.obj
+[109/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_input_two_axis.c.obj
+[110/585] Building C object CMakeFiles/app.dir/src/hid.c.obj
+[111/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_bt.c.obj
+[112/585] Building C object CMakeFiles/app.dir/src/events/battery_state_changed.c.obj
+[113/585] Building C object CMakeFiles/app.dir/src/behaviors/behavior_hold_tap.c.obj
+[114/585] Building C object CMakeFiles/app.dir/src/events/split_peripheral_status_changed.c.obj
+[115/585] Building C object CMakeFiles/app.dir/src/hid_listener.c.obj
+[116/585] Building C object CMakeFiles/app.dir/src/workqueue.c.obj
+[117/585] Building C object CMakeFiles/app.dir/src/usb.c.obj
+[118/585] Building C object CMakeFiles/app.dir/src/split/bluetooth/central_bas_proxy.c.obj
+[119/585] Building C object CMakeFiles/app.dir/src/battery.c.obj
+[120/585] Building C object CMakeFiles/app.dir/src/hog.c.obj
+[121/585] Building C object CMakeFiles/app.dir/src/usb_hid.c.obj
+[122/585] Building C object CMakeFiles/app.dir/proto/zmk/meta.pb.c.obj
+[123/585] Building C object CMakeFiles/app.dir/src/endpoints.c.obj
+[124/585] Building C object CMakeFiles/app.dir/proto/zmk/studio.pb.c.obj
+[125/585] Building C object CMakeFiles/app.dir/proto/zmk/core.pb.c.obj
+[126/585] Building C object CMakeFiles/app.dir/src/main.c.obj
+[127/585] Building C object CMakeFiles/app.dir/proto/zmk/behaviors.pb.c.obj
+[128/585] Building C object CMakeFiles/app.dir/src/split/central.c.obj
+[129/585] Building C object CMakeFiles/app.dir/proto/zmk/keymap.pb.c.obj
+[130/585] Building C object CMakeFiles/app.dir/src/settings/reset_settings_nvs.c.obj
+[131/585] Building C object CMakeFiles/app.dir/src/studio/core.c.obj
+[132/585] Building C object CMakeFiles/app.dir/src/display/main.c.obj
+[133/585] Building C object CMakeFiles/app.dir/src/studio/msg_framing.c.obj
+[134/585] Building C object CMakeFiles/app.dir/src/studio/rpc.c.obj
+[135/585] Building C object CMakeFiles/app.dir/src/studio/uart_rpc_transport.c.obj
+[136/585] Building C object CMakeFiles/app.dir/src/studio/core_subsystem.c.obj
+[137/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/mem_mgmt/mem_attr.c.obj
+[138/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/storage/flash_map/flash_map.c.obj
+[139/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/tracing/tracing_none.c.obj
+[140/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/storage/flash_map/flash_map_layout.c.obj
+[141/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/storage/flash_map/flash_map_default.c.obj
+[142/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/pm/device.c.obj
+[143/585] Building C object CMakeFiles/app.dir/src/studio/gatt_rpc_transport.c.obj
+[144/585] Building C object CMakeFiles/app.dir/src/studio/behavior_subsystem.c.obj
+[145/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/usb/device/usb_work_q.c.obj
+[146/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/bluetooth/services/dis.c.obj
+[147/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/net/lib/utils/addr_utils.c.obj
+[148/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/bluetooth/services/bas.c.obj
+[149/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/usb/device/usb_transfer.c.obj
+[150/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/settings/src/settings_store.c.obj
+[151/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/settings/src/settings_init.c.obj
+[152/585] Building C object CMakeFiles/app.dir/src/studio/keymap_subsystem.c.obj
+[153/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/settings/src/settings_line.c.obj
+[154/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/settings/src/settings.c.obj
+[155/585] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/crypto/tinycrypt/lib/source/utils.c.obj
+[156/585] Building C object CMakeFiles/app.dir/src/keymap.c.obj
+[157/585] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/crypto/tinycrypt/lib/source/ecc_dh.c.obj
+[158/585] Generating linker_zephyr_pre0.cmd
+[159/585] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/crypto/tinycrypt/lib/source/aes_decrypt.c.obj
+[160/585] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/crypto/tinycrypt/lib/source/aes_encrypt.c.obj
+[161/585] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/crypto/tinycrypt/lib/source/cmac_mode.c.obj
+[162/585] Linking C static library zephyr/arch/common/libisr_tables.a
+[163/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/settings/src/settings_nvs.c.obj
+[164/585] Building ASM object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/nmi_on_reset.S.obj
+[165/585] Building C object zephyr/arch/common/CMakeFiles/arch__common.dir/sw_isr_common.c.obj
+[166/585] Building C object CMakeFiles/app.dir/src/ble.c.obj
+[167/585] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/exc_exit.S.obj
+[168/585] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fault_s.S.obj
+[169/585] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/tls.c.obj
+[170/585] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/nmi.c.obj
+[171/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/usb/device/usb_descriptor.c.obj
+[172/585] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/crypto/tinycrypt/lib/source/ecc.c.obj
+[173/585] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/reset.S.obj
+[174/585] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/vector_table.S.obj
+[175/585] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/irq_init.c.obj
+[176/585] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fpu.c.obj
+[177/585] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/swap_helper.S.obj
+[178/585] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/swap.c.obj
+[179/585] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/scb.c.obj
+[180/585] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/fatal.c.obj
+[181/585] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/cpu_idle.S.obj
+[182/585] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/thread_abort.c.obj
+[183/585] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/__aeabi_read_tp.S.obj
+[184/585] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/prep_c.c.obj
+[185/585] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/isr_wrapper.S.obj
+[186/585] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/irq_manage.c.obj
+[187/585] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/thread.c.obj
+[188/585] Building C object zephyr/arch/arch/arm/core/mpu/CMakeFiles/arch__arm__core__mpu.dir/arm_core_mpu.c.obj
+[189/585] Building C object zephyr/soc/soc/arm/common/cortex_m/CMakeFiles/soc__arm__common__cortex_m.dir/arm_mpu_regions.c.obj
+[190/585] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/libc-hooks.c.obj
+[191/585] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/stdlib/abort.c.obj
+[192/585] Building C object zephyr/subsys/random/CMakeFiles/subsys__random.dir/rand32_xoshiro128.c.obj
+[193/585] Building C object zephyr/subsys/bluetooth/common/CMakeFiles/subsys__bluetooth__common.dir/addr.c.obj
+[194/585] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/stdlib/malloc.c.obj
+[195/585] Building C object zephyr/soc/soc/arm/nordic_nrf/nrf52/CMakeFiles/soc__arm__nordic_nrf__nrf52.dir/soc.c.obj
+[196/585] Building C object zephyr/subsys/random/CMakeFiles/subsys__random.dir/rand32_entropy_device.c.obj
+[197/585] Building C object zephyr/subsys/bluetooth/common/CMakeFiles/subsys__bluetooth__common.dir/dummy.c.obj
+[198/585] Building C object zephyr/arch/arch/arm/core/mpu/CMakeFiles/arch__arm__core__mpu.dir/arm_mpu.c.obj
+[199/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/usb/device/class/cdc_acm.c.obj
+[200/585] Building C object zephyr/subsys/bluetooth/common/CMakeFiles/subsys__bluetooth__common.dir/bt_str.c.obj
+[201/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/uuid.c.obj
+[202/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/long_wq.c.obj
+[203/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/addr.c.obj
+[204/585] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fault.c.obj
+[205/585] Building C object zephyr/subsys/bluetooth/common/CMakeFiles/subsys__bluetooth__common.dir/rpa.c.obj
+[206/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/buf.c.obj
+[207/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/hci_ecc.c.obj
+[208/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/hci_common.c.obj
+[209/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/data.c.obj
+[210/585] Building C object CMakeFiles/app.dir/src/split/bluetooth/central.c.obj
+[211/585] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/usb/device/usb_device.c.obj
+[212/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/scan.c.obj
+[213/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/ecc.c.obj
+[214/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/settings.c.obj
+[215/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/adv.c.obj
+[216/585] Building C object zephyr/subsys/usb/device/class/hid/CMakeFiles/subsys__usb__device__class__hid.dir/core.c.obj
+[217/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/util/mem.c.obj
+[218/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/util/memq.c.obj
+[219/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/util/dbuf.c.obj
+[220/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/util/mayfly.c.obj
+[221/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/util/util.c.obj
+[222/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ll_feat.c.obj
+[223/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/l2cap.c.obj
+[224/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ll_tx_pwr.c.obj
+[225/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ll_addr.c.obj
+[226/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/id.c.obj
+[227/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/keys.c.obj
+[228/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ticker/ticker.c.obj
+[229/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/lll_common.c.obj
+[230/585] Building C object zephyr/subsys/bluetooth/crypto/CMakeFiles/subsys__bluetooth__crypto.dir/bt_crypto.c.obj
+[231/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_scan.c.obj
+[232/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull.c.obj
+[233/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_llcp_enc.c.obj
+[234/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_adv.c.obj
+[235/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/hci/hci_driver.c.obj
+[236/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_tx_queue.c.obj
+[237/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_conn.c.obj
+[238/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_llcp_common.c.obj
+[239/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_llcp_local.c.obj
+[240/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_llcp.c.obj
+[241/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_llcp_phy.c.obj
+[242/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_llcp_pdu.c.obj
+[243/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/conn.c.obj
+[244/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/hci/hci.c.obj
+[245/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_llcp_chmu.c.obj
+[246/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_llcp_remote.c.obj
+[247/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_peripheral.c.obj
+[248/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_sched.c.obj
+[249/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_chan.c.obj
+[250/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_llcp_conn_upd.c.obj
+[251/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_central.c.obj
+[252/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/lll_chan.c.obj
+[253/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/lll/lll_clock.c.obj
+[254/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/flash/soc_flash_nrf_ticker.c.obj
+[255/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/crypto/crypto.c.obj
+[256/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/lll/lll.c.obj
+[257/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/lll/lll_peripheral.c.obj
+[258/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/hal/nrf5/cntr.c.obj
+[259/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/lll/lll_central.c.obj
+[260/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/lll/lll_conn.c.obj
+[261/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/lll/lll_adv.c.obj
+[262/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_filter.c.obj
+[263/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/lll/lll_scan.c.obj
+[264/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/hal/nrf5/mayfly.c.obj
+[265/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/hal/nrf5/ticker.c.obj
+[266/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/hal/nrf5/ecb.c.obj
+[267/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/hci/nordic/hci_vendor.c.obj
+[268/585] Building C object zephyr/subsys/input/CMakeFiles/subsys__input.dir/input.c.obj
+[269/585] Building C object zephyr/subsys/input/CMakeFiles/subsys__input.dir/input_utils.c.obj
+[270/585] Building C object zephyr/drivers/adc/CMakeFiles/drivers__adc.dir/adc_common.c.obj
+[271/585] Building C object zephyr/subsys/net/CMakeFiles/subsys__net.dir/buf.c.obj
+[272/585] Building C object zephyr/subsys/net/CMakeFiles/subsys__net.dir/buf_simple.c.obj
+[273/585] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/hal/nrf5/radio/radio.c.obj
+[274/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/smp.c.obj
+[275/585] Building C object zephyr/drivers/entropy/CMakeFiles/drivers__entropy.dir/entropy_nrf5.c.obj
+[276/585] Building C object zephyr/drivers/clock_control/CMakeFiles/drivers__clock_control.dir/clock_control_nrf.c.obj
+[277/585] Building C object zephyr/drivers/adc/CMakeFiles/drivers__adc.dir/adc_nrfx_saadc.c.obj
+[278/585] Building C object zephyr/drivers/entropy/CMakeFiles/drivers__entropy.dir/entropy_bt_hci.c.obj
+[279/585] Building C object zephyr/drivers/flash/CMakeFiles/drivers__flash.dir/flash_page_layout.c.obj
+[280/585] Building C object zephyr/drivers/hwinfo/CMakeFiles/drivers__hwinfo.dir/hwinfo_weak_impl.c.obj
+[281/585] Building C object zephyr/drivers/flash/CMakeFiles/drivers__flash.dir/jesd216.c.obj
+[282/585] Building C object zephyr/drivers/display/CMakeFiles/drivers__display.dir/ls0xx.c.obj
+[283/585] Building C object zephyr/drivers/kscan/CMakeFiles/drivers__kscan.dir/Users/vvx/toucan2-zmk-build/build-ws/zmk/app/module/drivers/kscan/kscan_gpio.c.obj
+[284/585] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/common.c.obj
+[285/585] Building C object zephyr/drivers/flash/CMakeFiles/drivers__flash.dir/soc_flash_nrf.c.obj
+[286/585] Building C object zephyr/drivers/led/CMakeFiles/drivers__led.dir/led_gpio.c.obj
+[287/585] Building C object zephyr/drivers/serial/CMakeFiles/drivers__serial.dir/Users/vvx/toucan2-zmk-build/build-ws/zephyr/misc/empty_file.c.obj
+[288/585] Building C object zephyr/drivers/hwinfo/CMakeFiles/drivers__hwinfo.dir/hwinfo_nrf.c.obj
+[289/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/att.c.obj
+[290/585] Building C object zephyr/drivers/sensor/nrf5/CMakeFiles/drivers__sensor__nrf5.dir/temp_nrf5.c.obj
+[291/585] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/pinctrl_nrf.c.obj
+[292/585] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj
+[293/585] Building C object modules/nanopb/CMakeFiles/modules__nanopb.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/nanopb/pb_common.c.obj
+[294/585] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/sys_clock_init.c.obj
+[295/585] Building C object modules/zmk-input-zoom/CMakeFiles/..__zmk-input-zoom.dir/src/input_processor_zoom.c.obj
+[296/585] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/mdk/system_nrf52840.c.obj
+[297/585] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/nrf_rtc_timer.c.obj
+[298/585] Building C object modules/nanopb/CMakeFiles/modules__nanopb.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/nanopb/pb_encode.c.obj
+[299/585] Building C object zephyr/drivers/kscan/CMakeFiles/drivers__kscan.dir/Users/vvx/toucan2-zmk-build/build-ws/zmk/app/module/drivers/kscan/kscan_gpio_matrix.c.obj
+[300/585] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/nrfx_glue.c.obj
+[301/585] Building C object modules/nanopb/CMakeFiles/modules__nanopb.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/nanopb/pb_decode.c.obj
+[302/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/hci_core.c.obj
+[303/585] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/helpers/nrfx_flag32_allocator.c.obj
+[304/585] Building C object zephyr/drivers/spi/CMakeFiles/drivers__spi.dir/spi_nrfx_common.c.obj
+[305/585] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/drivers/src/nrfx_clock.c.obj
+[306/585] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/drivers/src/nrfx_nvmc.c.obj
+[307/585] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/drivers/src/nrfx_power.c.obj
+[308/585] Building C object zephyr/drivers/flash/CMakeFiles/drivers__flash.dir/nrf_qspi_nor.c.obj
+[309/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/core/lv_event.c.obj
+[310/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/core/lv_disp.c.obj
+[311/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/core/lv_group.c.obj
+[312/585] Building C object zephyr/drivers/usb/device/CMakeFiles/drivers__usb__device.dir/usb_dc_nrfx.c.obj
+[313/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/core/lv_obj_class.c.obj
+[314/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/core/lv_indev.c.obj
+[315/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/core/lv_obj_draw.c.obj
+[316/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/core/lv_indev_scroll.c.obj
+[317/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/core/lv_obj.c.obj
+[318/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/core/lv_obj_style_gen.c.obj
+[319/585] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/drivers/src/nrfx_qspi.c.obj
+[320/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/core/lv_obj_tree.c.obj
+[321/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/core/lv_obj_scroll.c.obj
+[322/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/arm2d/lv_gpu_arm2d.c.obj
+[323/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/core/lv_obj_style.c.obj
+[324/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/core/lv_theme.c.obj
+[325/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/lv_draw.c.obj
+[326/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/core/lv_obj_pos.c.obj
+[327/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/lv_draw_arc.c.obj
+[328/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/lv_draw_line.c.obj
+[329/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/lv_draw_layer.c.obj
+[330/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/lv_draw_img.c.obj
+[331/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/core/lv_refr.c.obj
+[332/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/lv_draw_rect.c.obj
+[333/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/lv_draw_label.c.obj
+[334/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/lv_draw_transform.c.obj
+[335/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/lv_draw_triangle.c.obj
+[336/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/nxp/pxp/lv_draw_pxp_blend.c.obj
+[337/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/lv_img_cache.c.obj
+[338/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/nxp/pxp/lv_gpu_nxp_pxp.c.obj
+[339/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/nxp/pxp/lv_gpu_nxp_pxp_osa.c.obj
+[340/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/lv_img_buf.c.obj
+[341/585] Building C object zephyr/drivers/spi/CMakeFiles/drivers__spi.dir/spi_nrfx_spim.c.obj
+[342/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/nxp/vglite/lv_draw_vglite_arc.c.obj
+[343/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/nxp/vglite/lv_draw_vglite_blend.c.obj
+[344/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/nxp/vglite/lv_draw_vglite_rect.c.obj
+[345/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/nxp/vglite/lv_draw_vglite.c.obj
+[346/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/lv_img_decoder.c.obj
+[347/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sdl/lv_draw_sdl.c.obj
+[348/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sdl/lv_draw_sdl_arc.c.obj
+[349/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sdl/lv_draw_sdl_bg.c.obj
+[350/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sdl/lv_draw_sdl_composite.c.obj
+[351/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sdl/lv_draw_sdl_img.c.obj
+[352/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sdl/lv_draw_sdl_label.c.obj
+[353/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sdl/lv_draw_sdl_layer.c.obj
+[354/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sdl/lv_draw_sdl_line.c.obj
+[355/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sdl/lv_draw_sdl_mask.c.obj
+[356/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sdl/lv_draw_sdl_polygon.c.obj
+[357/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sdl/lv_draw_sdl_stack_blur.c.obj
+[358/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sdl/lv_draw_sdl_texture_cache.c.obj
+[359/585] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/drivers/src/nrfx_usbd.c.obj
+[360/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sdl/lv_draw_sdl_rect.c.obj
+[361/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sdl/lv_draw_sdl_utils.c.obj
+[362/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/stm32_dma2d/lv_gpu_stm32_dma2d.c.obj
+[363/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sw/lv_draw_sw_dither.c.obj
+[364/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sw/lv_draw_sw.c.obj
+[365/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sw/lv_draw_sw_gradient.c.obj
+[366/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sw/lv_draw_sw_layer.c.obj
+[367/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sw/lv_draw_sw_img.c.obj
+[368/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sw/lv_draw_sw_letter.c.obj
+[369/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sw/lv_draw_sw_polygon.c.obj
+[370/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/swm341_dma2d/lv_gpu_swm341_dma2d.c.obj
+[371/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/lv_draw_mask.c.obj
+[372/585] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/gatt.c.obj
+[373/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sw/lv_draw_sw_arc.c.obj
+[374/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/layouts/flex/lv_flex.c.obj
+[375/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/layouts/grid/lv_grid.c.obj
+[376/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sw/lv_draw_sw_line.c.obj
+[377/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/libs/bmp/lv_bmp.c.obj
+[378/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/libs/ffmpeg/lv_ffmpeg.c.obj
+[379/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/libs/freetype/lv_freetype.c.obj
+[380/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/libs/fsdrv/lv_fs_fatfs.c.obj
+[381/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/libs/fsdrv/lv_fs_posix.c.obj
+[382/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sw/lv_draw_sw_transform.c.obj
+[383/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/libs/fsdrv/lv_fs_stdio.c.obj
+[384/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sw/lv_draw_sw_blend.c.obj
+[385/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/libs/gif/gifdec.c.obj
+[386/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/libs/fsdrv/lv_fs_win32.c.obj
+[387/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/libs/gif/lv_gif.c.obj
+[388/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/libs/sjpg/tjpgd.c.obj
+[389/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/libs/png/lv_png.c.obj
+[390/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/libs/qrcode/lv_qrcode.c.obj
+[391/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/libs/png/lodepng.c.obj
+[392/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/libs/sjpg/lv_sjpg.c.obj
+[393/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/libs/rlottie/lv_rlottie.c.obj
+[394/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/lv_extra.c.obj
+[395/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/others/fragment/lv_fragment.c.obj
+[396/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/others/fragment/lv_fragment_manager.c.obj
+[397/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/others/gridnav/lv_gridnav.c.obj
+[398/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/others/ime/lv_ime_pinyin.c.obj
+[399/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/others/imgfont/lv_imgfont.c.obj
+[400/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/others/msg/lv_msg.c.obj
+[401/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/others/monkey/lv_monkey.c.obj
+[402/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/others/snapshot/lv_snapshot.c.obj
+[403/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/themes/default/lv_theme_default.c.obj
+[404/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/calendar/lv_calendar_header_arrow.c.obj
+[405/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/themes/mono/lv_theme_mono.c.obj
+[406/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/themes/basic/lv_theme_basic.c.obj
+[407/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/calendar/lv_calendar.c.obj
+[408/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/calendar/lv_calendar_header_dropdown.c.obj
+[409/585] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/drivers/src/nrfx_gpiote.c.obj
+[410/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/animimg/lv_animimg.c.obj
+[411/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/chart/lv_chart.c.obj
+[412/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/keyboard/lv_keyboard.c.obj
+[413/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/draw/sw/lv_draw_sw_rect.c.obj
+[414/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/colorwheel/lv_colorwheel.c.obj
+[415/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/imgbtn/lv_imgbtn.c.obj
+[416/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/list/lv_list.c.obj
+[417/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/led/lv_led.c.obj
+[418/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/menu/lv_menu.c.obj
+[419/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/meter/lv_meter.c.obj
+[420/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/msgbox/lv_msgbox.c.obj
+[421/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/span/lv_span.c.obj
+[422/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/spinbox/lv_spinbox.c.obj
+[423/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/spinner/lv_spinner.c.obj
+[424/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font.c.obj
+[425/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/tabview/lv_tabview.c.obj
+[426/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/tileview/lv_tileview.c.obj
+[427/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/widgets/win/lv_win.c.obj
+[428/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_dejavu_16_persian_hebrew.c.obj
+[429/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_fmt_txt.c.obj
+[430/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_10.c.obj
+[431/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_12.c.obj
+[432/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_12_subpx.c.obj
+[433/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_14.c.obj
+[434/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_16.c.obj
+[435/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_18.c.obj
+[436/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_20.c.obj
+[437/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_24.c.obj
+[438/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_28.c.obj
+[439/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_26.c.obj
+[440/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_22.c.obj
+[441/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_28_compressed.c.obj
+[442/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_32.c.obj
+[443/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_30.c.obj
+[444/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/extra/libs/qrcode/qrcodegen.c.obj
+[445/585] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/drivers/src/nrfx_spim.c.obj
+[446/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_34.c.obj
+[447/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_loader.c.obj
+[448/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_36.c.obj
+[449/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_38.c.obj
+[450/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_46.c.obj
+[451/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_unscii_16.c.obj
+[452/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_unscii_8.c.obj
+[453/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_40.c.obj
+[454/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_42.c.obj
+[455/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_48.c.obj
+[456/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_44.c.obj
+[457/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_montserrat_8.c.obj
+[458/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/hal/lv_hal_indev.c.obj
+[459/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/font/lv_font_simsun_16_cjk.c.obj
+[460/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_bidi.c.obj
+[461/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_async.c.obj
+[462/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_gc.c.obj
+[463/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_anim_timeline.c.obj
+[464/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_log.c.obj
+[465/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_color.c.obj
+[466/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_ll.c.obj
+[467/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_math.c.obj
+[468/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_printf.c.obj
+[469/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_lru.c.obj
+[470/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/hal/lv_hal_disp.c.obj
+[471/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_area.c.obj
+[472/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_mem.c.obj
+[473/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_fs.c.obj
+[474/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_anim.c.obj
+[475/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/hal/lv_hal_tick.c.obj
+[476/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_style.c.obj
+[477/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_templ.c.obj
+[478/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_tlsf.c.obj
+[479/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_timer.c.obj
+[480/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/widgets/lv_arc.c.obj
+[481/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_utils.c.obj
+[482/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/widgets/lv_bar.c.obj
+[483/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_txt_ap.c.obj
+[484/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_style_gen.c.obj
+[485/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/widgets/lv_btn.c.obj
+[486/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/widgets/lv_btnmatrix.c.obj
+[487/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/misc/lv_txt.c.obj
+[488/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/widgets/lv_checkbox.c.obj
+[489/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/widgets/lv_line.c.obj
+[490/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/widgets/lv_objx_templ.c.obj
+[491/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/widgets/lv_slider.c.obj
+[492/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/widgets/lv_dropdown.c.obj
+[493/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/widgets/lv_table.c.obj
+[494/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/widgets/lv_switch.c.obj
+[495/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/widgets/lv_roller.c.obj
+[496/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/widgets/lv_textarea.c.obj
+[497/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/lvgl_mem.c.obj
+[498/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/widgets/lv_canvas.c.obj
+[499/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/widgets/lv_img.c.obj
+[500/585] Building C object modules/module/drivers/sensor/battery/CMakeFiles/..__zmk__app__module__drivers__sensor__battery.dir/battery_common.c.obj
+[501/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/lvgl_display_16bit.c.obj
+[502/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/lvgl_display_24bit.c.obj
+[503/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/lvgl_display_32bit.c.obj
+[504/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/lvgl_display_mono.c.obj
+[505/585] Building C object modules/module/lib/zmk_debounce/CMakeFiles/..__zmk__app__module__lib__zmk_debounce.dir/debounce.c.obj
+[506/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/lvgl_display.c.obj
+[507/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/lib/gui/lvgl/src/widgets/lv_label.c.obj
+[508/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/input/lvgl_common_input.c.obj
+[509/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/device.c.obj
+[510/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/banner.c.obj
+[511/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/main_weak.c.obj
+[512/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/busy_wait.c.obj
+[513/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/version.c.obj
+[514/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/errno.c.obj
+[515/585] Building C object modules/lvgl/CMakeFiles/modules__lvgl.dir/lvgl.c.obj
+[516/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/kheap.c.obj
+[517/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/init.c.obj
+[518/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/idle.c.obj
+[519/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/fatal.c.obj
+[520/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mem_slab.c.obj
+[521/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj
+[522/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/msg_q.c.obj
+[523/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj
+[524/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sem.c.obj
+[525/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj
+[526/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/system_work_q.c.obj
+[527/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/stack.c.obj
+[528/585] Building C object modules/module/drivers/sensor/battery/CMakeFiles/..__zmk__app__module__drivers__sensor__battery.dir/battery_voltage_divider.c.obj
+[529/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/condvar.c.obj
+[530/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj
+[531/585] Building C object zephyr/CMakeFiles/zephyr_pre0.dir/misc/empty_file.c.obj
+[532/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj
+[533/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj
+[534/585] Linking C static library zephyr/arch/common/libarch__common.a
+[535/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj
+[536/585] Linking C static library zephyr/arch/arch/arm/core/libarch__arm__core.a
+[537/585] Linking C static library zephyr/libzephyr.a
+[538/585] Linking C static library app/libapp.a
+[539/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj
+[540/585] Linking C static library zephyr/arch/arch/arm/core/cortex_m/libarch__arm__core__cortex_m.a
+[541/585] Linking C static library zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a
+[542/585] Linking C static library zephyr/lib/libc/picolibc/liblib__libc__picolibc.a
+[543/585] Linking C static library zephyr/lib/libc/common/liblib__libc__common.a
+[544/585] Linking C static library zephyr/soc/soc/arm/common/cortex_m/libsoc__arm__common__cortex_m.a
+[545/585] Linking C static library zephyr/soc/soc/arm/nordic_nrf/nrf52/libsoc__arm__nordic_nrf__nrf52.a
+[546/585] Linking C static library zephyr/subsys/random/libsubsys__random.a
+[547/585] Linking C static library zephyr/subsys/usb/device/class/hid/libsubsys__usb__device__class__hid.a
+[548/585] Linking C static library zephyr/subsys/bluetooth/common/libsubsys__bluetooth__common.a
+[549/585] Linking C static library zephyr/subsys/bluetooth/crypto/libsubsys__bluetooth__crypto.a
+[550/585] Linking C static library zephyr/subsys/input/libsubsys__input.a
+[551/585] Linking C static library zephyr/subsys/net/libsubsys__net.a
+[552/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mutex.c.obj
+[553/585] Linking C static library zephyr/drivers/usb/device/libdrivers__usb__device.a
+[554/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj
+[555/585] Linking C static library zephyr/subsys/bluetooth/host/libsubsys__bluetooth__host.a
+[556/585] Linking C static library zephyr/drivers/adc/libdrivers__adc.a
+[557/585] Linking C static library zephyr/drivers/clock_control/libdrivers__clock_control.a
+[558/585] Linking C static library zephyr/drivers/display/libdrivers__display.a
+[559/585] Linking C static library zephyr/subsys/bluetooth/controller/libsubsys__bluetooth__controller.a
+[560/585] Linking C static library zephyr/drivers/entropy/libdrivers__entropy.a
+[561/585] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a
+[562/585] Linking C static library zephyr/drivers/flash/libdrivers__flash.a
+[563/585] Linking C static library zephyr/drivers/hwinfo/libdrivers__hwinfo.a
+[564/585] Linking C static library zephyr/drivers/kscan/libdrivers__kscan.a
+[565/585] Linking C static library zephyr/drivers/led/libdrivers__led.a
+[566/585] Linking C static library zephyr/drivers/pinctrl/libdrivers__pinctrl.a
+[567/585] Linking C static library zephyr/drivers/sensor/nrf5/libdrivers__sensor__nrf5.a
+[568/585] Linking C static library zephyr/drivers/serial/libdrivers__serial.a
+[569/585] Linking C static library zephyr/drivers/spi/libdrivers__spi.a
+[570/585] Linking C static library zephyr/drivers/timer/libdrivers__timer.a
+[571/585] Linking C static library modules/zmk-input-zoom/lib..__zmk-input-zoom.a
+[572/585] Linking C static library modules/nanopb/libmodules__nanopb.a
+[573/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/poll.c.obj
+[574/585] Linking C static library modules/module/lib/zmk_debounce/lib..__zmk__app__module__lib__zmk_debounce.a
+[575/585] Linking C static library modules/module/drivers/sensor/battery/lib..__zmk__app__module__drivers__sensor__battery.a
+[576/585] Linking C static library modules/hal_nordic/nrfx/libmodules__hal_nordic__nrfx.a
+[577/585] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj
+[578/585] Linking C static library zephyr/kernel/libkernel.a
+[579/585] Linking C static library modules/lvgl/libmodules__lvgl.a
+[580/585] Linking C executable zephyr/zephyr_pre0.elf
+[581/585] Generating linker.cmd
+[582/585] Generating isr_tables.c, isrList.bin
+[583/585] Building C object zephyr/CMakeFiles/zephyr_final.dir/misc/empty_file.c.obj
+[584/585] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[585/585] Linking C executable zephyr/zmk.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:      342916 B       788 KB     42.50%
+             RAM:      155986 B       256 KB     59.50%
+        IDT_LIST:          0 GB         2 KB      0.00%
+Converted to uf2, output size: 686080, start address: 0x27000
+Wrote 686080 bytes to zmk.uf2
+==> /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/dist/toucan_left_zg_studio.uf2
+==> building toucan_right (toucan_right rgbled_adapter)
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base).
+-- Application: /Users/vvx/toucan2-zmk-build/build-ws/zmk/app
+-- CMake version: 3.31.6
+-- Found Python3: /Users/vvx/toucan2-zmk-build/.venv/bin/python (found suitable version "3.11.14", minimum required is "3.8") found components: Interpreter
+-- Cache files will be written to: /Users/vvx/Library/Caches/zephyr
+-- Zephyr version: 3.5.0 (/Users/vvx/toucan2-zmk-build/build-ws/zephyr)
+-- Found west (found suitable version "1.5.0", minimum required is "0.14.0")
+-- Adding /Users/vvx/toucan2-zmk-build/build-ws/zmk-rgbled-widget/boards/shields/rgbled_adapter
+-- Adding /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/toucan
+-- ZMK Config directory: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/config
+-- ZMK Config devicetree overlay: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/config/toucan_right.overlay
+-- ZMK Config Kconfig: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/config/toucan_right.conf
+-- Using keymap file: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/config/toucan.keymap
+-- Using keymap file: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/config/toucan.keymap
+-- Board: seeeduino_xiao_ble
+-- Shield(s): toucan_right rgbled_adapter
+-- Found host-tools: zephyr 0.16.8 (/Users/vvx/toucan2-zmk-build/sdk/zephyr-sdk-0.16.8)
+-- Found toolchain: zephyr 0.16.8 (/Users/vvx/toucan2-zmk-build/sdk/zephyr-sdk-0.16.8)
+-- Found Dtc: /opt/homebrew/bin/dtc (found suitable version "1.8.1", minimum required is "1.4.6")
+-- Found BOARD.dts: /Users/vvx/toucan2-zmk-build/build-ws/zephyr/boards/arm/seeeduino_xiao_ble/seeeduino_xiao_ble.dts
+-- Found devicetree overlay: /Users/vvx/toucan2-zmk-build/build-ws/zmk/app/boards/seeeduino_xiao_ble.overlay
+-- Found devicetree overlay: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/config/toucan_right.overlay
+-- Found devicetree overlay: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/toucan/toucan_right.overlay
+-- Found devicetree overlay: /Users/vvx/toucan2-zmk-build/build-ws/zmk-rgbled-widget/boards/shields/rgbled_adapter/rgbled_adapter.overlay
+-- Found devicetree overlay: /Users/vvx/toucan2-zmk-build/build-ws/zmk-rgbled-widget/boards/shields/rgbled_adapter/boards/seeeduino_xiao_ble.overlay
+-- Found devicetree overlay: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/config/toucan.keymap
+'label' is marked as deprecated in 'properties:' in /Users/vvx/toucan2-zmk-build/build-ws/zephyr/dts/bindings/mtd/nordic,qspi-nor.yaml for node /soc/qspi@40029000/gd25q16@0.
+-- Generated zephyr.dts: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_right/zephyr/zephyr.dts
+-- Generated devicetree_generated.h: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_right/zephyr/include/generated/devicetree_generated.h
+-- Including generated dts.cmake file: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_right/zephyr/dts.cmake
+/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_right/zephyr/zephyr.dts:65.25-70.5: Warning (unique_unit_address_if_enabled): /soc/clock@40000000: duplicate unit-address (also used in node /soc/power@40000000)
+/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_right/zephyr/zephyr.dts:361.21-365.5: Warning (unique_unit_address_if_enabled): /soc/acl@4001e000: duplicate unit-address (also used in node /soc/flash-controller@4001e000)
+/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_right/zephyr/zephyr.dts:482.23-494.6: Warning (unique_unit_address_if_enabled): /soc/qspi@40029000/gd25q16@0: duplicate unit-address (also used in node /soc/qspi@40029000/p25q16h@0)
+Parsing /Users/vvx/toucan2-zmk-build/build-ws/zmk/app/Kconfig
+Loaded configuration '/Users/vvx/toucan2-zmk-build/build-ws/zephyr/boards/arm/seeeduino_xiao_ble/seeeduino_xiao_ble_defconfig'
+Merged configuration '/Users/vvx/toucan2-zmk-build/build-ws/zmk/app/prj.conf'
+Merged configuration '/Users/vvx/toucan2-zmk-build/build-ws/zmk/app/boards/seeeduino_xiao_ble.conf'
+Merged configuration '/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/config/toucan_right.conf'
+Merged configuration '/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/boards/shields/toucan/toucan_right.conf'
+Merged configuration '/Users/vvx/toucan2-zmk-build/build-ws/zmk-rgbled-widget/boards/shields/rgbled_adapter/rgbled_adapter.conf'
+
+warning: ZMK_USB (defined at /Users/vvx/toucan2-zmk-build/build-ws/zmk/app/Kconfig:121) was assigned
+the value 'y' but got the value 'n'. Check these unsatisfied dependencies: (!ZMK_SPLIT || (ZMK_SPLIT
+&& ZMK_SPLIT_ROLE_CENTRAL)) (=n). See
+http://docs.zephyrproject.org/latest/kconfig.html#CONFIG_ZMK_USB and/or look up ZMK_USB in the
+menuconfig/guiconfig interface. The Application Development Primer, Setting Configuration Values,
+and Kconfig - Tips and Best Practices sections of the manual might be helpful too.
+
+
+warning: Deprecated symbol NRF_STORE_REBOOT_TYPE_GPREGRET is enabled.
+
+Configuration saved to '/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_right/zephyr/.config'
+Kconfig header saved to '/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_right/zephyr/include/generated/autoconf.h'
+-- Found GnuLd: /Users/vvx/toucan2-zmk-build/sdk/zephyr-sdk-0.16.8/arm-zephyr-eabi/bin/../lib/gcc/arm-zephyr-eabi/12.2.0/../../../../arm-zephyr-eabi/bin/ld.bfd (found version "2.38")
+-- The C compiler identification is GNU 12.2.0
+-- The CXX compiler identification is GNU 12.2.0
+-- The ASM compiler identification is GNU
+-- Found assembler: /Users/vvx/toucan2-zmk-build/sdk/zephyr-sdk-0.16.8/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc
+Loading Zephyr default modules (Zephyr base (cached)).
+CMake Warning at /Users/vvx/toucan2-zmk-build/build-ws/zephyr/CMakeLists.txt:887 (message):
+  No SOURCES given to Zephyr library: drivers__spi
+
+  Excluding target from build.
+
+
+-- Configuring done (2.5s)
+-- Generating done (0.2s)
+-- Build files have been written to: /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_right
+-- west build: building application
+[1/309] Preparing syscall dependency handling
+
+[2/309] Generating include/generated/app_version.h
+[3/309] Generating include/generated/version.h
+-- Zephyr version: 3.5.0 (/Users/vvx/toucan2-zmk-build/build-ws/zephyr), build: dacab4875df7
+[4/309] Generating misc/generated/syscalls_subdirs.trigger
+[5/309] Generating misc/generated/syscalls.json, misc/generated/struct_tags.json
+[6/309] Generating include/generated/syscall_dispatch.c, include/generated/syscall_list.h
+[7/309] Generating include/generated/driver-validation.h
+[8/309] Generating include/generated/kobj-types-enum.h, include/generated/otype-to-str.h, include/generated/otype-to-size.h
+[9/309] Building C object zephyr/CMakeFiles/offsets.dir/arch/arm/core/offsets/offsets.c.obj
+[10/309] Generating include/generated/offsets.h
+[11/309] Building C object CMakeFiles/app.dir/src/stdlib.c.obj
+[12/309] Building C object zephyr/arch/common/CMakeFiles/isr_tables.dir/isr_tables.c.obj
+[13/309] Building C object CMakeFiles/app.dir/src/matrix_transform.c.obj
+[14/309] Building C object CMakeFiles/app.dir/src/sensors.c.obj
+[15/309] Building C object CMakeFiles/app.dir/src/pm.c.obj
+[16/309] Building C object CMakeFiles/app.dir/Users/vvx/toucan2-zmk-build/build-ws/zmk_driver_azoteq/drivers/input/tps43_idle_sleeper.c.obj
+[17/309] Building C object CMakeFiles/app.dir/src/event_manager.c.obj
+[18/309] Building C object CMakeFiles/app.dir/src/ext_power_generic.c.obj
+[19/309] Building C object CMakeFiles/app.dir/src/activity.c.obj
+[20/309] Building C object CMakeFiles/app.dir/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/src/cg_toggle.c.obj
+[21/309] Building C object CMakeFiles/app.dir/src/events/activity_state_changed.c.obj
+[22/309] Building C object CMakeFiles/app.dir/src/events/position_state_changed.c.obj
+[23/309] Building C object CMakeFiles/app.dir/src/events/sensor_event.c.obj
+[24/309] Building C object CMakeFiles/app.dir/src/events/usb_conn_state_changed.c.obj
+[25/309] Building C object CMakeFiles/app.dir/src/behavior.c.obj
+[26/309] Building C object CMakeFiles/app.dir/src/physical_layouts.c.obj
+[27/309] Building C object CMakeFiles/app.dir/src/pointing/input_processor_transform.c.obj
+[28/309] Building C object CMakeFiles/app.dir/src/behaviors/behavior_reset.c.obj
+[29/309] Building C object CMakeFiles/app.dir/src/pointing/input_processor_code_mapper.c.obj
+[30/309] Building C object CMakeFiles/app.dir/src/behaviors/behavior_ext_power.c.obj
+[31/309] Building C object CMakeFiles/app.dir/src/pointing/input_processor_scaler.c.obj
+[32/309] Building C object CMakeFiles/app.dir/Users/vvx/toucan2-zmk-build/build-ws/zmk-rgbled-widget/src/widget.c.obj
+[33/309] Building C object CMakeFiles/app.dir/src/pointing/input_split.c.obj
+[34/309] Building C object CMakeFiles/app.dir/src/events/battery_state_changed.c.obj
+[35/309] Building C object CMakeFiles/app.dir/src/events/split_peripheral_status_changed.c.obj
+[36/309] Building C object CMakeFiles/app.dir/src/pointing/input_processor_behaviors.c.obj
+[37/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/crc/crc32c_sw.c.obj
+[38/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/crc/crc32_sw.c.obj
+[39/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/crc/crc8_sw.c.obj
+[40/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/crc/crc16_sw.c.obj
+[41/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/crc/crc7_sw.c.obj
+[42/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/crc/crc4_sw.c.obj
+[43/309] Building C object CMakeFiles/app.dir/src/workqueue.c.obj
+[44/309] Building C object CMakeFiles/app.dir/src/settings/reset_settings_nvs.c.obj
+[45/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/dec.c.obj
+[46/309] Building C object CMakeFiles/app.dir/src/main.c.obj
+[47/309] Building C object CMakeFiles/app.dir/src/usb.c.obj
+[48/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/hex.c.obj
+[49/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/timeutil.c.obj
+[50/309] Building C object CMakeFiles/app.dir/src/battery.c.obj
+[51/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/printk.c.obj
+[52/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/thread_entry.c.obj
+[53/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/sem.c.obj
+[54/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/multi_heap.c.obj
+[55/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/cbprintf_packaged.c.obj
+[56/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/rb.c.obj
+[57/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/heap-validate.c.obj
+[58/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/heap.c.obj
+[59/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/notify.c.obj
+[60/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/bitarray.c.obj
+[61/309] Building C object CMakeFiles/app.dir/src/split/peripheral.c.obj
+[62/309] Building ASM object zephyr/CMakeFiles/zephyr.dir/soc/arm/nordic_nrf/common/soc_nrf_common.S.obj
+[63/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/cbprintf_nano.c.obj
+[64/309] Building C object zephyr/CMakeFiles/zephyr.dir/misc/generated/configs.c.obj
+[65/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/reboot.c.obj
+[66/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/poweroff.c.obj
+[67/309] Building C object CMakeFiles/app.dir/src/split/bluetooth/service.c.obj
+[68/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/assert.c.obj
+[69/309] Building C object CMakeFiles/app.dir/src/split/bluetooth/peripheral.c.obj
+[70/309] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/onoff.c.obj
+[71/309] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/tracing/tracing_none.c.obj
+[72/309] Building C object zephyr/CMakeFiles/zephyr.dir/soc/arm/nordic_nrf/validate_enabled_instances.c.obj
+[73/309] Building C object zephyr/CMakeFiles/zephyr.dir/soc/arm/nordic_nrf/validate_base_addresses.c.obj
+[74/309] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/storage/flash_map/flash_map_layout.c.obj
+[75/309] Building C object zephyr/CMakeFiles/zephyr.dir/soc/arm/nordic_nrf/common/poweroff.c.obj
+[76/309] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/mem_mgmt/mem_attr.c.obj
+[77/309] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/storage/flash_map/flash_map_default.c.obj
+[78/309] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/storage/flash_map/flash_map.c.obj
+[79/309] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/net/lib/utils/addr_utils.c.obj
+[80/309] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/pm/device.c.obj
+[81/309] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/crypto/tinycrypt/lib/source/utils.c.obj
+[82/309] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/settings/src/settings_init.c.obj
+[83/309] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/bluetooth/services/bas.c.obj
+[84/309] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/bluetooth/services/dis.c.obj
+[85/309] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/settings/src/settings_store.c.obj
+[86/309] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/crypto/tinycrypt/lib/source/ecc_dh.c.obj
+[87/309] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/settings/src/settings_line.c.obj
+[88/309] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/crypto/tinycrypt/lib/source/aes_encrypt.c.obj
+[89/309] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/crypto/tinycrypt/lib/source/aes_decrypt.c.obj
+[90/309] Generating linker_zephyr_pre0.cmd
+[91/309] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/settings/src/settings.c.obj
+[92/309] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/crypto/tinycrypt/lib/source/cmac_mode.c.obj
+[93/309] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/settings/src/settings_nvs.c.obj
+[94/309] Linking C static library zephyr/arch/common/libisr_tables.a
+[95/309] Building ASM object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/nmi_on_reset.S.obj
+[96/309] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/exc_exit.S.obj
+[97/309] Building C object zephyr/arch/common/CMakeFiles/arch__common.dir/sw_isr_common.c.obj
+[98/309] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fault_s.S.obj
+[99/309] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/nmi.c.obj
+[100/309] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/tls.c.obj
+[101/309] Building C object zephyr/CMakeFiles/zephyr.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/crypto/tinycrypt/lib/source/ecc.c.obj
+[102/309] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/reset.S.obj
+[103/309] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/usb/device/usb_transfer.c.obj
+[104/309] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/irq_init.c.obj
+[105/309] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fpu.c.obj
+[106/309] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/scb.c.obj
+[107/309] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/swap_helper.S.obj
+[108/309] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/fs/nvs/nvs.c.obj
+[109/309] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/vector_table.S.obj
+[110/309] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/fatal.c.obj
+[111/309] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/thread_abort.c.obj
+[112/309] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/cpu_idle.S.obj
+[113/309] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/__aeabi_read_tp.S.obj
+[114/309] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/swap.c.obj
+[115/309] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/isr_wrapper.S.obj
+[116/309] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/irq_manage.c.obj
+[117/309] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/usb/device/usb_descriptor.c.obj
+[118/309] Building C object zephyr/arch/arch/arm/core/mpu/CMakeFiles/arch__arm__core__mpu.dir/arm_core_mpu.c.obj
+[119/309] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/thread.c.obj
+[120/309] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/prep_c.c.obj
+[121/309] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/stdlib/abort.c.obj
+[122/309] Building C object zephyr/soc/soc/arm/common/cortex_m/CMakeFiles/soc__arm__common__cortex_m.dir/arm_mpu_regions.c.obj
+[123/309] Building C object zephyr/subsys/bluetooth/common/CMakeFiles/subsys__bluetooth__common.dir/addr.c.obj
+[124/309] Building C object zephyr/lib/libc/picolibc/CMakeFiles/lib__libc__picolibc.dir/libc-hooks.c.obj
+[125/309] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/stdlib/malloc.c.obj
+[126/309] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fault.c.obj
+[127/309] Building C object zephyr/soc/soc/arm/nordic_nrf/nrf52/CMakeFiles/soc__arm__nordic_nrf__nrf52.dir/soc.c.obj
+[128/309] Building C object zephyr/subsys/random/CMakeFiles/subsys__random.dir/rand32_xoshiro128.c.obj
+[129/309] Building C object zephyr/subsys/random/CMakeFiles/subsys__random.dir/rand32_entropy_device.c.obj
+[130/309] Building C object zephyr/subsys/bluetooth/common/CMakeFiles/subsys__bluetooth__common.dir/dummy.c.obj
+[131/309] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/addr.c.obj
+[132/309] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/uuid.c.obj
+[133/309] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/long_wq.c.obj
+[134/309] Building C object zephyr/arch/arch/arm/core/mpu/CMakeFiles/arch__arm__core__mpu.dir/arm_mpu.c.obj
+[135/309] Building C object zephyr/subsys/bluetooth/common/CMakeFiles/subsys__bluetooth__common.dir/bt_str.c.obj
+[136/309] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/buf.c.obj
+[137/309] Building C object zephyr/subsys/bluetooth/common/CMakeFiles/subsys__bluetooth__common.dir/rpa.c.obj
+[138/309] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/data.c.obj
+[139/309] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/hci_common.c.obj
+[140/309] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/hci_ecc.c.obj
+[141/309] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/ecc.c.obj
+[142/309] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/usb/device/usb_device.c.obj
+[143/309] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/settings.c.obj
+[144/309] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/adv.c.obj
+[145/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/util/mem.c.obj
+[146/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/util/memq.c.obj
+[147/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/util/mayfly.c.obj
+[148/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/util/dbuf.c.obj
+[149/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/util/util.c.obj
+[150/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ll_feat.c.obj
+[151/309] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/l2cap.c.obj
+[152/309] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/keys.c.obj
+[153/309] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/id.c.obj
+[154/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ll_tx_pwr.c.obj
+[155/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ll_addr.c.obj
+[156/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/lll_common.c.obj
+[157/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ticker/ticker.c.obj
+[158/309] Building C object zephyr/subsys/bluetooth/crypto/CMakeFiles/subsys__bluetooth__crypto.dir/bt_crypto.c.obj
+[159/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull.c.obj
+[160/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_llcp_enc.c.obj
+[161/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_adv.c.obj
+[162/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_tx_queue.c.obj
+[163/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/hci/hci_driver.c.obj
+[164/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_llcp_phy.c.obj
+[165/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_conn.c.obj
+[166/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_llcp_common.c.obj
+[167/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_llcp_local.c.obj
+[168/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_llcp.c.obj
+[169/309] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/conn.c.obj
+[170/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_llcp_pdu.c.obj
+[171/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_llcp_chmu.c.obj
+[172/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_chan.c.obj
+[173/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/hci/hci.c.obj
+[174/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_llcp_conn_upd.c.obj
+[175/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_llcp_remote.c.obj
+[176/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_peripheral.c.obj
+[177/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/lll_chan.c.obj
+[178/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/flash/soc_flash_nrf_ticker.c.obj
+[179/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/crypto/crypto.c.obj
+[180/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/lll/lll_clock.c.obj
+[181/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/lll/lll.c.obj
+[182/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/hal/nrf5/cntr.c.obj
+[183/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/lll/lll_peripheral.c.obj
+[184/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/hal/nrf5/ecb.c.obj
+[185/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/lll/lll_conn.c.obj
+[186/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/ull_filter.c.obj
+[187/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/hal/nrf5/mayfly.c.obj
+[188/309] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/smp.c.obj
+[189/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/hal/nrf5/ticker.c.obj
+[190/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/hci/nordic/hci_vendor.c.obj
+[191/309] Building C object zephyr/subsys/input/CMakeFiles/subsys__input.dir/input_utils.c.obj
+[192/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/lll/lll_adv.c.obj
+[193/309] Building C object zephyr/subsys/input/CMakeFiles/subsys__input.dir/input.c.obj
+[194/309] Building C object zephyr/drivers/adc/CMakeFiles/drivers__adc.dir/adc_common.c.obj
+[195/309] Building C object zephyr/drivers/entropy/CMakeFiles/drivers__entropy.dir/entropy_nrf5.c.obj
+[196/309] Building C object zephyr/drivers/entropy/CMakeFiles/drivers__entropy.dir/entropy_bt_hci.c.obj
+[197/309] Building C object zephyr/subsys/net/CMakeFiles/subsys__net.dir/buf.c.obj
+[198/309] Building C object zephyr/subsys/bluetooth/controller/CMakeFiles/subsys__bluetooth__controller.dir/ll_sw/nordic/hal/nrf5/radio/radio.c.obj
+[199/309] Building C object zephyr/subsys/net/CMakeFiles/subsys__net.dir/buf_simple.c.obj
+[200/309] Building C object zephyr/drivers/clock_control/CMakeFiles/drivers__clock_control.dir/clock_control_nrf.c.obj
+[201/309] Building C object zephyr/drivers/flash/CMakeFiles/drivers__flash.dir/flash_page_layout.c.obj
+[202/309] Building C object zephyr/drivers/adc/CMakeFiles/drivers__adc.dir/adc_nrfx_saadc.c.obj
+[203/309] Building C object zephyr/drivers/flash/CMakeFiles/drivers__flash.dir/jesd216.c.obj
+[204/309] Building C object zephyr/drivers/hwinfo/CMakeFiles/drivers__hwinfo.dir/hwinfo_weak_impl.c.obj
+[205/309] Building C object zephyr/drivers/kscan/CMakeFiles/drivers__kscan.dir/Users/vvx/toucan2-zmk-build/build-ws/zmk/app/module/drivers/kscan/kscan_gpio.c.obj
+[206/309] Building C object zephyr/drivers/flash/CMakeFiles/drivers__flash.dir/soc_flash_nrf.c.obj
+[207/309] Building C object zephyr/drivers/i2c/CMakeFiles/drivers__i2c.dir/i2c_common.c.obj
+[208/309] Building C object zephyr/drivers/hwinfo/CMakeFiles/drivers__hwinfo.dir/hwinfo_nrf.c.obj
+[209/309] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/att.c.obj
+[210/309] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/gatt.c.obj
+[211/309] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/common.c.obj
+[212/309] Building C object zephyr/drivers/i2c/CMakeFiles/drivers__i2c.dir/i2c_nrfx_twi.c.obj
+[213/309] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj
+[214/309] Building C object zephyr/drivers/led/CMakeFiles/drivers__led.dir/led_gpio.c.obj
+[215/309] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/mdk/system_nrf52840.c.obj
+[216/309] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/sys_clock_init.c.obj
+[217/309] Building C object modules/zmk-input-zoom/CMakeFiles/..__zmk-input-zoom.dir/src/input_processor_zoom.c.obj
+[218/309] Building C object zephyr/drivers/sensor/nrf5/CMakeFiles/drivers__sensor__nrf5.dir/temp_nrf5.c.obj
+[219/309] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/nrfx_glue.c.obj
+[220/309] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/nrf_rtc_timer.c.obj
+[221/309] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/helpers/nrfx_flag32_allocator.c.obj
+[222/309] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/drivers/src/nrfx_clock.c.obj
+[223/309] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/drivers/src/nrfx_nvmc.c.obj
+[224/309] Building C object zephyr/drivers/kscan/CMakeFiles/drivers__kscan.dir/Users/vvx/toucan2-zmk-build/build-ws/zmk/app/module/drivers/kscan/kscan_gpio_matrix.c.obj
+[225/309] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/drivers/src/nrfx_power.c.obj
+[226/309] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/pinctrl_nrf.c.obj
+[227/309] Building C object zephyr/drivers/flash/CMakeFiles/drivers__flash.dir/nrf_qspi_nor.c.obj
+[228/309] Building C object modules/module/lib/zmk_debounce/CMakeFiles/..__zmk__app__module__lib__zmk_debounce.dir/debounce.c.obj
+[229/309] Building C object modules/module/drivers/sensor/battery/CMakeFiles/..__zmk__app__module__drivers__sensor__battery.dir/battery_common.c.obj
+[230/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/main_weak.c.obj
+[231/309] Building C object zephyr/subsys/bluetooth/host/CMakeFiles/subsys__bluetooth__host.dir/hci_core.c.obj
+[232/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/banner.c.obj
+[233/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/busy_wait.c.obj
+[234/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/device.c.obj
+[235/309] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/drivers/src/nrfx_twi_twim.c.obj
+[236/309] Building C object modules/module/drivers/sensor/battery/CMakeFiles/..__zmk__app__module__drivers__sensor__battery.dir/battery_voltage_divider.c.obj
+[237/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/errno.c.obj
+[238/309] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/drivers/src/nrfx_qspi.c.obj
+[239/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/version.c.obj
+[240/309] Building C object zephyr/drivers/usb/device/CMakeFiles/drivers__usb__device.dir/usb_dc_nrfx.c.obj
+[241/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/kheap.c.obj
+[242/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mem_slab.c.obj
+[243/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/init.c.obj
+[244/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/fatal.c.obj
+[245/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/idle.c.obj
+[246/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj
+[247/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sem.c.obj
+[248/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/msg_q.c.obj
+[249/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj
+[250/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/stack.c.obj
+[251/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/system_work_q.c.obj
+[252/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj
+[253/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj
+[254/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/condvar.c.obj
+[255/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj
+[256/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj
+[257/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj
+[258/309] Building C object zephyr/CMakeFiles/zephyr_pre0.dir/misc/empty_file.c.obj
+[259/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mutex.c.obj
+[260/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj
+[261/309] Linking C static library app/libapp.a
+[262/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/poll.c.obj
+[263/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj
+[264/309] Linking C static library zephyr/arch/common/libarch__common.a
+[265/309] Linking C static library zephyr/libzephyr.a
+[266/309] Linking C static library zephyr/arch/arch/arm/core/libarch__arm__core.a
+[267/309] Linking C static library zephyr/arch/arch/arm/core/cortex_m/libarch__arm__core__cortex_m.a
+[268/309] Linking C static library zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a
+[269/309] Linking C static library zephyr/lib/libc/picolibc/liblib__libc__picolibc.a
+[270/309] Linking C static library zephyr/lib/libc/common/liblib__libc__common.a
+[271/309] Linking C static library zephyr/soc/soc/arm/common/cortex_m/libsoc__arm__common__cortex_m.a
+[272/309] Linking C static library zephyr/soc/soc/arm/nordic_nrf/nrf52/libsoc__arm__nordic_nrf__nrf52.a
+[273/309] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj
+[274/309] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/drivers/src/nrfx_usbd.c.obj
+[275/309] Linking C static library zephyr/subsys/random/libsubsys__random.a
+[276/309] Linking C static library zephyr/subsys/bluetooth/common/libsubsys__bluetooth__common.a
+[277/309] Linking C static library zephyr/subsys/bluetooth/crypto/libsubsys__bluetooth__crypto.a
+[278/309] Linking C static library zephyr/subsys/input/libsubsys__input.a
+[279/309] Linking C static library zephyr/subsys/bluetooth/host/libsubsys__bluetooth__host.a
+[280/309] Linking C static library zephyr/drivers/adc/libdrivers__adc.a
+[281/309] Linking C static library zephyr/drivers/usb/device/libdrivers__usb__device.a
+[282/309] Linking C static library zephyr/drivers/clock_control/libdrivers__clock_control.a
+[283/309] Linking C static library zephyr/subsys/net/libsubsys__net.a
+[284/309] Linking C static library zephyr/drivers/entropy/libdrivers__entropy.a
+[285/309] Linking C static library zephyr/drivers/flash/libdrivers__flash.a
+[286/309] Linking C static library zephyr/subsys/bluetooth/controller/libsubsys__bluetooth__controller.a
+[287/309] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a
+[288/309] Linking C static library zephyr/drivers/hwinfo/libdrivers__hwinfo.a
+[289/309] Linking C static library zephyr/drivers/i2c/libdrivers__i2c.a
+[290/309] Linking C static library zephyr/drivers/kscan/libdrivers__kscan.a
+[291/309] Linking C static library zephyr/drivers/led/libdrivers__led.a
+[292/309] Linking C static library zephyr/drivers/pinctrl/libdrivers__pinctrl.a
+[293/309] Linking C static library zephyr/drivers/sensor/nrf5/libdrivers__sensor__nrf5.a
+[294/309] Linking C static library zephyr/drivers/timer/libdrivers__timer.a
+[295/309] Linking C static library modules/zmk-input-zoom/lib..__zmk-input-zoom.a
+[296/309] Linking C static library modules/module/drivers/sensor/battery/lib..__zmk__app__module__drivers__sensor__battery.a
+[297/309] Linking C static library modules/module/lib/zmk_debounce/lib..__zmk__app__module__lib__zmk_debounce.a
+[298/309] Linking C static library zephyr/kernel/libkernel.a
+[299/309] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/drivers/src/nrfx_twi.c.obj
+[300/309] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/Users/vvx/toucan2-zmk-build/build-ws/modules/hal/nordic/nrfx/drivers/src/nrfx_gpiote.c.obj
+[301/309] Linking C static library modules/hal_nordic/nrfx/libmodules__hal_nordic__nrfx.a
+[302/309] Building C object zephyr/drivers/input/CMakeFiles/drivers__input.dir/Users/vvx/toucan2-zmk-build/build-ws/zmk_driver_azoteq/drivers/input/tps43.c.obj
+[303/309] Linking C static library zephyr/drivers/input/libdrivers__input.a
+[304/309] Linking C executable zephyr/zephyr_pre0.elf
+[305/309] Generating linker.cmd
+[306/309] Generating isr_tables.c, isrList.bin
+[307/309] Building C object zephyr/CMakeFiles/zephyr_final.dir/misc/empty_file.c.obj
+[308/309] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[309/309] Linking C executable zephyr/zmk.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:      194236 B       788 KB     24.07%
+             RAM:       38164 B       256 KB     14.56%
+        IDT_LIST:          0 GB         2 KB      0.00%
+Converted to uf2, output size: 388608, start address: 0x27000
+Wrote 388608 bytes to zmk.uf2
+==> /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/dist/toucan_right.uf2
+Done.

@@ -9,18 +9,30 @@ manifest:
     - name: beekeeb
       url-base: https://github.com/beekeeb
   projects:
+    # ZMK v0.3.0, the revision this repository is written against. Its
+    # app/west.yml pulls in Zephyr v3.5.0+zmk-fixes
+    # (dacab4875df72109b96cc8977547a0dc04875bcd).
     - name: zmk
       remote: zmkfirmware
       import: app/west.yml
-      revision: v0.3
+      revision: edf5c0814fd3ea202e43aad2d68fd32e882a518c
+    # Modules required by the upstream Toucan2 shields, pinned to the commits
+    # that were used to build and verify the firmware in dist/.
     - name: zmk-rgbled-widget
       remote: caksoylar
-      revision: v0.3
+      revision: 8756cb7b8114069fa3c25c6f6c990f24988fceff
     - name: zmk_driver_azoteq
       remote: beekeeb
-      revision: main
+      revision: c329f309b7481e5723603550b15f48e24d0c8a6a
     - name: zmk-input-zoom
       remote: beekeeb
-      revision: main
+      revision: 91bbe0c0e02145da50c9df798489479d28be1804
   self:
     path: config
+    # The "Toggle Ctrl GUI" module lives at the root of this repository
+    # (zephyr/module.yml, CMakeLists.txt, Kconfig, src/, dts/). ZMK's
+    # reusable build workflow adds the repository root as ZMK_EXTRA_MODULES
+    # automatically when zephyr/module.yml exists, so no separate project
+    # entry is needed here. For a manual build, pass
+    #   -DZMK_EXTRA_MODULES=<path to this repository>
+    # to west build (see docs/INSTALL.md).

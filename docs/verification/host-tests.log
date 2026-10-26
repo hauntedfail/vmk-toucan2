@@ -1,0 +1,3 @@
+PASS: cg_toggle modifier exchange (256 cases)
+PASS: cg_toggle HID report wrapper
+PASS: all host unit tests
