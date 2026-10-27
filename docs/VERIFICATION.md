@@ -7,7 +7,7 @@ document is a hardware test result.
 | Level | Status |
 | --- | --- |
 | Firmware build for both halves | **passes** |
-| Static checks of the build output (Kconfig, devicetree, link, ELF, UF2) | **29 + 22 checks pass** |
+| Static checks of the build output (Kconfig, devicetree, link, ELF, UF2) | **32 + 25 checks pass** |
 | Host unit tests (modifier exchange, report wrapper, toggle semantics) | **passes** |
 | Source-level tracing of every HID report path | **passes** (see `docs/research/zmk-pipeline-coverage.md`) |
 | ZMK native_posix test suite | **not runnable on macOS** (Zephyr 3.5 POSIX arch is Linux-only); recipe provided below |
@@ -40,27 +40,29 @@ Both halves were built from scratch (pristine, `-p`) with the module as
 
 | Half | Command summary | Flash | RAM | UF2 |
 | --- | --- | --- | --- | --- |
-| left (central, display, Studio) | `toucan_left rgbled_adapter nice_view_gem`, `-S studio-rpc-usb-uart`, `CONFIG_ZMK_STUDIO=y` | 342 916 B (42.50 %) | 155 986 B (59.50 %) | 686 080 B |
-| right (peripheral) | `toucan_right rgbled_adapter` | 194 236 B (24.07 %) | 38 164 B (14.56 %) | 388 608 B |
+| left (central, display, Studio) | `toucan_left rgbled_adapter nice_view_gem`, `-S studio-rpc-usb-uart`, `CONFIG_ZMK_STUDIO=y` | 343 328 B (42.55 %) | 156 010 B (59.51 %) | 687 104 B |
+| right (peripheral) | `toucan_right rgbled_adapter` | 194 256 B (24.07 %) | 38 164 B (14.56 %) | 388 608 B |
 | baseline left (upstream, no feature) | same left command without the module | 342 096 B (42.40 %) | 155 898 B (59.47 %) | — |
 
-The feature costs **820 bytes of flash and 88 bytes of RAM** on the left half
-compared with the upstream build.
+The feature costs **1232 bytes of flash and 112 bytes of RAM** on the left half
+compared with the upstream build. Of that, the Ctrl/GUI swap and its state cost
+820 bytes of flash / 88 bytes of RAM; the OS-aware pinch zoom behavior adds the
+rest.
 
 ### Generated artifacts
 
 | File | Size | SHA-256 |
 | --- | --- | --- |
-| `dist/toucan_left_zg_studio.uf2` | 686 080 | `4d5de68fa3d512ab7e3e6d39b36eb8b3ae5fdb12781fd3175b2da46d9920aad9` |
-| `dist/toucan_right.uf2` | 388 608 | `04331ab81c171db76c38c4986d8a94f5ff5da77d27d22c7ff83679ad2ef1c3c4` |
-| ELF of the left build (not shipped) | — | `910cd7cb8e6ddfe0fe91529803292babcc94b73ce6ec1632eca5f1bf4f379c11` |
-| ELF of the right build (not shipped) | — | `d2d81901a7ee3cbff63e23f3a67a394ac39f1b547e3a17d0962745d3fa006a78` |
+| `dist/toucan_left_zg_studio.uf2` | 687 104 | `1da1c0fb56669b17d6c6bef133beef1f897ab5c181d713ea1a631aa9d58e077c` |
+| `dist/toucan_right.uf2` | 388 608 | `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a` |
+| ELF of the left build (not shipped) | — | `4f9d333be4606e5c39f6aec345d463f40e62782ed424706834825b3338313a0b` |
+| ELF of the right build (not shipped) | — | `f831cb5e036393568a6363250681e14d8975a39247482efea78071a113fdf417` |
 
 `dist/*.info` and `docs/verification/` hold the details:
 
 * UF2 family ID `0xADA52840` (nRF52840), flash start `0x00027000` (the
   application partition).
-* Left image ends at `0x0007AC00`; right image ends at `0x00056700`.
+* Left image ends at `0x0007AE00`; right image ends at `0x00056700`.
 * Application partition: `0x00027000` + `0xC5000` (ends `0x000EC000`).
   Settings/storage partition starts at `0x000EC000`; the images are far below
   it, so a UF2 flash cannot touch the Studio keymap, BLE bonds or the persisted
@@ -71,12 +73,15 @@ compared with the upstream build.
 ## 3. Static checks (`scripts/verify-build.sh`)
 
 Run on both build directories; full logs in
-`docs/verification/verify-left.log` (29 checks) and `verify-right.log`
-(22 checks). Checked items:
+`docs/verification/verify-left.log` (32 checks) and `verify-right.log`
+(25 checks). Checked items:
 
 * `CONFIG_ZMK_CG_TOGGLE=y`, save delay configured, Studio build has
   `CONFIG_ZMK_STUDIO=y`, `CONFIG_ZMK_BEHAVIOR_METADATA=y`,
   `CONFIG_ZMK_BEHAVIOR_LOCAL_ID_TYPE_SETTINGS_TABLE=y`, `CONFIG_SETTINGS=y`.
+* The trackpad pinch processor is mapped to the two OS-aware zoom behaviors
+  (`bindings = <&cg_zoom_out>, <&cg_zoom_in>`) and both behavior nodes are
+  present.
 * Devicetree contains exactly three `zmk,behavior-cg-toggle` nodes with
   `#binding-cells = <0>`, the expected `display-name` values
   ("Toggle Ctrl GUI", "Ctrl GUI Swap On", "Ctrl GUI Swap Off") and
@@ -145,7 +150,7 @@ above; no test in this repository depends on a physical keyboard.
 | Studio behavior named "Toggle Ctrl GUI", zero arguments | devicetree nodes, display-name, `#binding-cells = <0>`, metadata build flags, behavior-local-ID entries (+3, 23→26) | passes (static) |
 | one press = one toggle, release does nothing | `cg_toggle_binding_pressed()` only path; release returns `ZMK_BEHAVIOR_OPAQUE`; target-state tests | passes (unit/static) |
 | unused behavior kept for Studio | no `/omit-if-no-ref/`, `BEHAVIOR_DT_INST_DEFINE`, Studio build `ZMK_BEHAVIORS_KEEP_ALL`; verify script | passes (static) |
-| never replaces existing bindings | `config/toucan.keymap` byte-identical to upstream; DT semantic comparison: 162 vs 159 nodes, only three added, 0 changed properties | passes |
+| never replaces existing bindings | `config/toucan.keymap` byte-identical to upstream; DT semantic comparison: 164 vs 159 nodes, five added behavior nodes, exactly one changed property (the trackpad pinch mapping) | passes |
 | layer independent, all input paths | report-level transform; four report call sites redirected; per-path matrix in `docs/research/zmk-pipeline-coverage.md` | passes (source/static) |
 | left/right separated, Shift/Alt/keys/mouse unchanged | exhaustive 256-case unit test; mouse report has no modifier byte | passes (unit) |
 | off = stock behaviour | wrapper returns the real pointer when off; unit test | passes |
@@ -153,7 +158,8 @@ above; no test in this repository depends on a physical keyboard.
 | no unnecessary flash writes | debounce coalesces rapid toggles; one write per burst | source verified |
 | toggle while keys held does not corrupt state | design (logical state untouched, report re-sent); unit test scenario | passes (unit/source); hardware test pending |
 | preserve Studio keymap and pairings | keymap unchanged; behavior device names unchanged (no `label`); settings-table local IDs load by name; UF2 range below storage partition | passes (static) |
-| existing features unaffected | semantic DT diff (only additions), config diff (only module options), size delta +820 B flash / +88 B RAM; upstream shields/drivers unchanged | passes (build/static) |
+| existing features unaffected | semantic DT diff (only additions + the intended pinch mapping change), config diff (only module options), size delta +1232 B flash / +112 B RAM; upstream shields/drivers unchanged | passes (build/static) |
+| trackpad pinch = view-only OS zoom | pinch processor bound to OS-aware zoom behaviors; chord selection follows the Ctrl/GUI mode; macOS Accessibility zoom / Windows Magnifier shortcuts | passes (static); hardware test pending |
 
 ## 6. Explicitly not verified
 
@@ -169,6 +175,11 @@ above; no test in this repository depends on a physical keyboard.
 * USB boot-protocol reports are wrapped in source but `CONFIG_ZMK_USB_BOOT` is
   off in the delivered build, so that code path was compiled out and not
   exercised.
+* The new pinch-to-zoom behavior (chord emission and the host's reaction) was
+  not exercised on hardware. In particular the macOS side needs Accessibility
+  → Zoom → "Use keyboard shortcuts to zoom" to be enabled, and the Windows
+  side needs the Magnifier. The exact "smart zoom" gesture of an Apple
+  trackpad cannot be emitted by ZMK at all (see DESIGN.md).
 
 ## 7. Residual risks
 
@@ -176,6 +187,7 @@ above; no test in this repository depends on a physical keyboard.
 | --- | --- |
 | `--wrap` silently absent from a future ZMK link line | `scripts/verify-build.sh` checks the ninja link line and the ELF symbols; build is pinned to ZMK v0.3.0 |
 | Settings write lost if power is removed within the debounce window | 1 s debounce instead of ZMK's 60 s global default, plus synchronous flush when entering deep sleep |
+| Pinch zoom depends on the OS zoom settings and on the "swap ON = macOS" assumption | documented in DESIGN.md; chords are a single line in `src/cg_zoom.c` if they need to be swapped |
 | Static report copy shared by concurrent readers | All v0.3 callers copy immediately; only USB `GET_REPORT`/notify could overlap in theory (single core, low risk); documented in DESIGN.md |
 | Behaviour/display-name changes in a fork | no `label` property, names are part of the verified build; verify script checks them |
 | Trackpad gesture chords with `LG`/`LC` follow the exchange | intended (embedded modifiers must be exchanged), documented for users |

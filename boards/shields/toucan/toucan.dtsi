@@ -102,11 +102,14 @@
             #input-processor-cells = <0>;
             event-code = <INPUT_REL_MISC>;
             sensitivity = <10>;
-#ifdef TOUCAN_WIN_MODE
-            bindings = <&kp LC(MINUS)>, <&kp LC(EQUAL)>;
-#else
-            bindings = <&kp LG(MINUS)>, <&kp LG(EQUAL)>;
-#endif
+            /*
+             * Pinch in/out is translated to the view-only zoom shortcut of
+             * the current OS mode (macOS Accessibility zoom while the
+             * Ctrl/GUI swap is on, Windows Magnifier while it is off).
+             * The behavior is provided by the module at the root of this
+             * repository; see src/cg_zoom.c.
+             */
+            bindings = <&cg_zoom_out>, <&cg_zoom_in>;
             track-remainders;
         };
 

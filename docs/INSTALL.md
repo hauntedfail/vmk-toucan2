@@ -278,9 +278,21 @@ right half; any key position can be used.
 13. **Studio keymap / pairing preserved:** the Studio keymap that existed
     before flashing is still shown in ZMK Studio and the keyboard still
     reconnects to the paired hosts.
-14. **Trackpad:** moving/scrolling/tapping is unchanged. Note that the
-    upstream gesture bindings that contain GUI or Ctrl (`LG(MINUS)`,
-    `LC(LG(UP))`, …) intentionally follow the exchange while it is on.
+14. **Trackpad motion/scroll/tap:** moving, scrolling and tapping are
+    unchanged. The swipe gesture bindings that contain GUI or Ctrl
+    (`LC(LG(UP))`, …) still follow the exchange while it is on.
+
+15. **Trackpad pinch (view-only OS zoom):**
+    * macOS: enable System Settings → Accessibility → Zoom → "Use keyboard
+      shortcuts to zoom". Pinch out/in on the trackpad should magnify the
+      screen (Option+Command+-/=) without re-laying out the page. With the
+      Ctrl/GUI swap on, the keys reach the host as Command+Option.
+    * Windows: pinch out/in should open/zoom the Magnifier (Win+Numpad -/+).
+    * This is the OS-level view zoom, not the Apple trackpad's two-finger
+      double-tap "smart zoom" gesture; ZMK cannot emit that gesture (see
+      [DESIGN.md](DESIGN.md#trackpad-pinch-view-only-os-zoom)).
+    * The pinch processing happens on the left (central) half, so only the
+      left firmware needs updating for this change.
 
 If a check fails, capture the build directory's `zephyr/.config`,
 `zephyr/zephyr.dts` and the serial log (`west build -t run` or

@@ -1,4 +1,4 @@
-verifying /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_left_zg_studio (central)
+verifying /Users/vvx/toucan2-zmk-build/build-ws/build/toucan_left (central)
   ok: CONFIG_ZMK_CG_TOGGLE=y
   ok: save delay configured
   ok: CONFIG_ZMK_STUDIO=y
@@ -18,6 +18,9 @@ verifying /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-tog
   ok: cg_toggle_off has display-name "Ctrl GUI Swap Off"
   ok: cg_toggle_off has toggle-mode "off"
   ok: cg_toggle_off is not omit-if-no-ref
+  ok: pinch zoom mapped to cg_zoom_out/cg_zoom_in
+  ok: cg_zoom_in behavior node present
+  ok: cg_zoom_out behavior node present
   ok: --wrap=zmk_hid_get_keyboard_report on the link line
   ok: --wrap=zmk_hid_get_boot_report on the link line
   ok: wrapped HID getter present in ELF
@@ -29,4 +32,4 @@ verifying /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-tog
   ok: UF2 starts at the code partition
   ok: UF2 payload fits in the code partition
 
-all 29 checks passed
+all 32 checks passed

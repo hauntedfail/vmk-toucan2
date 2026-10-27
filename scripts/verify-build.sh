@@ -103,6 +103,15 @@ for label, (mode, display_name) in expected.items():
         label in dts,
     )
 
+# 2b. Trackpad pinch is mapped to the OS-aware zoom behaviors.
+check(
+    "pinch zoom mapped to cg_zoom_out/cg_zoom_in",
+    "bindings = < &cg_zoom_out >, < &cg_zoom_in >" in dts,
+    "zip_zoom_mapper bindings",
+)
+for label in ("cg_zoom_in", "cg_zoom_out"):
+    check(f"{label} behavior node present", f"{label}: {label} {{" in dts)
+
 # 3. Link wrapper and ELF content.
 ninja = read(os.path.join(build_dir, "build.ninja"))
 if central:

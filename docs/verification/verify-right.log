@@ -1,4 +1,4 @@
-verifying /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/toucan_right (peripheral)
+verifying /Users/vvx/toucan2-zmk-build/build-ws/build/toucan_right (peripheral)
   ok: CONFIG_ZMK_CG_TOGGLE=y
   ok: save delay configured
   ok: three cg-toggle behavior nodes
@@ -14,6 +14,9 @@ verifying /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-tog
   ok: cg_toggle_off has display-name "Ctrl GUI Swap Off"
   ok: cg_toggle_off has toggle-mode "off"
   ok: cg_toggle_off is not omit-if-no-ref
+  ok: pinch zoom mapped to cg_zoom_out/cg_zoom_in
+  ok: cg_zoom_in behavior node present
+  ok: cg_zoom_out behavior node present
   ok: no HID wrap flags on the peripheral link line
   ok: no HID report wrapper on the peripheral half
   ok: behavior driver is compiled on the peripheral half
@@ -22,4 +25,4 @@ verifying /Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-tog
   ok: UF2 starts at the code partition
   ok: UF2 payload fits in the code partition
 
-all 22 checks passed
+all 25 checks passed

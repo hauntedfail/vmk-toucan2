@@ -114,6 +114,44 @@ them.
 * The state is global for all outputs (USB, all BLE profiles). Per-profile
   state and OS detection are intentionally out of scope.
 
+## Trackpad pinch → view-only OS zoom
+
+Upstream maps the trackpad's pinch gesture to `&kp LG(MINUS)` / `&kp LG(EQUAL)`
+(macOS page zoom) via the `zmk-input-zoom` input processor
+(`boards/shields/toucan/toucan.dtsi`, `zip_zoom_mapper`). Page zoom re-lays out
+the page, which is not the same as the OS-level, view-only magnification that
+the Apple trackpad provides in some apps.
+
+The bindings now point at two new zero-argument behaviors, `&cg_zoom_out` and
+`&cg_zoom_in` (`src/cg_zoom.c`). They emit a complete chord on each pinch step:
+
+| Ctrl/GUI mode | zoom out | zoom in |
+| --- | --- | --- |
+| swap ON (macOS) | Option+Command+- | Option+Command+= |
+| swap OFF (Windows) | Win+Numpad - | Win+Numpad + |
+
+The macOS chord is emitted as Ctrl+Alt+-/= and the report-level Ctrl/GUI
+exchange turns the Ctrl bit into GUI before the report reaches the host; this
+keeps the chord independent of how the rest of the Ctrl/GUI feature works. The
+behavior is only compiled on the central half, because the trackpad input
+processors run there.
+
+Limitations:
+
+* ZMK cannot emit an Apple multitouch "smart zoom" / magnification gesture.
+  Hosts receive gestures of that kind from multitouch digitizers, and ZMK's
+  pointing stack only supports mouse movement, wheel and keyboard/consumer
+  keys. Logitech-style "smart zoom" buttons are implemented by host software
+  (Logi Options+), not by the device firmware.
+* The macOS side requires Accessibility → Zoom → "Use keyboard shortcuts to
+  zoom" to be enabled. Without it, the chord has no effect.
+* The Windows side uses the built-in Magnifier. It zooms the whole screen
+  rather than the page.
+* The mode is taken from the Ctrl/GUI swap state (swap ON is treated as the
+  macOS mode, which matches the intended use: physical Ctrl produces Command).
+  A user who uses the swap in the opposite direction would get the opposite
+  zoom shortcuts.
+
 ## ZMK Studio integration
 
 * Three devicetree behaviors with `compatible = "zmk,behavior-cg-toggle"`,
@@ -212,9 +250,9 @@ narrowest choke point that has all information at once.
 * The exchange only affects the keyboard report modifiers. It cannot change
   what a host OS does with them, and it is not an OS layout remap.
 * Keys whose *keycode* embeds Ctrl/GUI are exchanged as required (e.g.
-  `LC(A)` → GUI+A). The upstream trackpad zoom/swipe gestures use `LG(...)` and
-  `LC(LG(...))` chords; while the exchange is on those chords are exchanged
-  too (QMK's `CG_TOGG` behaves the same way).
+  `LC(A)` → GUI+A). The trackpad swipe gestures still use `LC(LG(...))` chords
+  and follow the exchange, as before. The pinch gesture no longer uses a
+  `LG(...)` chord; see "Trackpad pinch → view-only OS zoom" below.
 * Persistence requires `CONFIG_SETTINGS`. The delivered left firmware has it
   (ZMK Studio selects it). A non-Studio build still compiles the behavior but
   the state resets to off on boot; this is documented rather than silently

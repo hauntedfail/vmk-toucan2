@@ -46,5 +46,23 @@
             toggle-mode = "off";
             display-name = "Ctrl GUI Swap Off";
         };
+
+        /*
+         * OS-aware zoom used by the trackpad pinch mapper. The current OS
+         * mode is taken from the Ctrl/GUI swap state (swap on = macOS).
+         */
+        cg_zoom_in: cg_zoom_in {
+            compatible = "zmk,behavior-cg-zoom";
+            #binding-cells = <0>;
+            direction = "in";
+            display-name = "OS Zoom In";
+        };
+
+        cg_zoom_out: cg_zoom_out {
+            compatible = "zmk,behavior-cg-zoom";
+            #binding-cells = <0>;
+            direction = "out";
+            display-name = "OS Zoom Out";
+        };
     };
 };

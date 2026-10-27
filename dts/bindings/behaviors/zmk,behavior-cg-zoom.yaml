@@ -1,0 +1,23 @@
+# Copyright (c) 2024 The ZMK Contributors
+# SPDX-License-Identifier: MIT
+
+description: |
+  OS-aware zoom behavior for the Toucan2 trackpad pinch gesture.
+
+  Emits the view-only zoom shortcut of the current OS mode (macOS
+  Accessibility zoom while the Ctrl/GUI swap is on, Windows Magnifier while it
+  is off). This is used by the touchpad's zmk,input-processor-zoom bindings.
+
+compatible: "zmk,behavior-cg-zoom"
+
+include: zero_param.yaml
+
+properties:
+  direction:
+    type: string
+    required: true
+    enum:
+      - "in"
+      - "out"
+    description: |
+      "in" for zoom in, "out" for zoom out.

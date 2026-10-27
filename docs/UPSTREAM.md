@@ -9,12 +9,18 @@ Upstream base: beekeeb/zmk-keyboard-toucan2 commit `6882c95bec5be89988e90feb621f
 - `src/cg_toggle.c`
 - `src/cg_toggle.h`
 - `src/cg_toggle_report.c`
+- `src/cg_zoom.c` (OS-aware pinch zoom behavior)
 - `dts/cg_toggle.dtsi`
 - `dts/bindings/behaviors/zmk,behavior-cg-toggle.yaml`
+- `dts/bindings/behaviors/zmk,behavior-cg-zoom.yaml`
 - `config/toucan_left.overlay`
 - `config/toucan_right.overlay`
 
 ## Modified files (functional)
+
+- `boards/shields/toucan/toucan.dtsi` — `zip_zoom_mapper` bindings now use the
+  OS-aware `&cg_zoom_out` / `&cg_zoom_in` behaviors instead of `&kp LG(...)`
+- `dts/cg_toggle.dtsi` — adds the two zoom behavior nodes
 
 - `zephyr/module.yml` — adds `cmake`, `kconfig` and `dts_root`; keeps `board_root`
 - `config/west.yml` — pins the verified upstream dependency commits; documents ZMK_EXTRA_MODULES

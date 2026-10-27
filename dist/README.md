@@ -7,8 +7,8 @@ No physical Toucan2 was available for a hardware test; see the checklist in
 
 | File | Half / role | Size (bytes) | SHA-256 |
 | --- | --- | --- | --- |
-| `toucan_left_zg_studio.uf2` | left half: central, display, trackpad, ZMK Studio over USB | 686 080 | `4d5de68fa3d512ab7e3e6d39b36eb8b3ae5fdb12781fd3175b2da46d9920aad9` |
-| `toucan_right.uf2` | right half: peripheral, trackpad | 388 608 | `04331ab81c171db76c38c4986d8a94f5ff5da77d27d22c7ff83679ad2ef1c3c4` |
+| `toucan_left_zg_studio.uf2` | left half: central, display, trackpad, ZMK Studio over USB | 687 104 | `1da1c0fb56669b17d6c6bef133beef1f897ab5c181d713ea1a631aa9d58e077c` |
+| `toucan_right.uf2` | right half: peripheral, trackpad | 388 608 | `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a` |
 
 The `.sha256` files can be checked with
 `shasum -a 256 -c <file>.sha256` (or `sha256sum -c`). The hashes of the
@@ -22,7 +22,7 @@ traceability; the ELF files themselves are not shipped.
 | --- | --- | --- |
 | UF2 family ID | `0xADA52840` (nRF52840) | `0xADA52840` (nRF52840) |
 | Flash start | `0x00027000` (application partition) | `0x00027000` |
-| Flash end of image | `0x0007AC00` | `0x00056700` |
+| Flash end of image | `0x0007AE00` | `0x00056700` |
 | Application partition | `0x00027000` + `0xC5000` | same |
 | Settings/storage partition | starts at `0x000EC000` — not touched by the image | same |
 | Build target | `seeeduino_xiao_ble`, shield `toucan_left rgbled_adapter nice_view_gem`, snippet `studio-rpc-usb-uart`, `CONFIG_ZMK_STUDIO=y` | `seeeduino_xiao_ble`, shield `toucan_right rgbled_adapter` |

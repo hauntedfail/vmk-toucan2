@@ -1,4 +1,5 @@
-baseline nodes=159 feature nodes=162
-added nodes: ['behaviors/cg_toggle', 'behaviors/cg_toggle_off', 'behaviors/cg_toggle_on']
+baseline nodes=159 feature nodes=164
+added nodes: ['behaviors/cg_toggle', 'behaviors/cg_toggle_off', 'behaviors/cg_toggle_on', 'behaviors/cg_zoom_in', 'behaviors/cg_zoom_out']
 removed nodes: []
-common-node property differences: 0
+common-node property differences: 1
+('input_processors/zip_zoom_mapper', 'bindings', '< &kp 0x807002d >, < &kp 0x807002e >', '< &cg_zoom_out >, < &cg_zoom_in >')
