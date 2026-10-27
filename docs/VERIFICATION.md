@@ -40,29 +40,28 @@ Both halves were built from scratch (pristine, `-p`) with the module as
 
 | Half | Command summary | Flash | RAM | UF2 |
 | --- | --- | --- | --- | --- |
-| left (central, display, Studio) | `toucan_left rgbled_adapter nice_view_gem`, `-S studio-rpc-usb-uart`, `CONFIG_ZMK_STUDIO=y` | 343 328 B (42.55 %) | 156 010 B (59.51 %) | 687 104 B |
+| left (central, display, Studio) | `toucan_left rgbled_adapter nice_view_gem`, `-S studio-rpc-usb-uart`, `CONFIG_ZMK_STUDIO=y` | 343 288 B (42.54 %) | 156 010 B (59.51 %) | 686 592 B |
 | right (peripheral) | `toucan_right rgbled_adapter` | 194 256 B (24.07 %) | 38 164 B (14.56 %) | 388 608 B |
 | baseline left (upstream, no feature) | same left command without the module | 342 096 B (42.40 %) | 155 898 B (59.47 %) | — |
 
-The feature costs **1232 bytes of flash and 112 bytes of RAM** on the left half
+The feature costs **1192 bytes of flash and 112 bytes of RAM** on the left half
 compared with the upstream build. Of that, the Ctrl/GUI swap and its state cost
-820 bytes of flash / 88 bytes of RAM; the OS-aware pinch zoom behavior adds the
-rest.
+820 bytes of flash / 88 bytes of RAM; the pinch zoom behavior adds the rest.
 
 ### Generated artifacts
 
 | File | Size | SHA-256 |
 | --- | --- | --- |
-| `dist/toucan_left_zg_studio.uf2` | 687 104 | `1da1c0fb56669b17d6c6bef133beef1f897ab5c181d713ea1a631aa9d58e077c` |
+| `dist/toucan_left_zg_studio.uf2` | 686 592 | `68cb341861df71aa2cc1b94279717758146d2409da335b80235a317a365b9f70` |
 | `dist/toucan_right.uf2` | 388 608 | `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a` |
-| ELF of the left build (not shipped) | — | `4f9d333be4606e5c39f6aec345d463f40e62782ed424706834825b3338313a0b` |
+| ELF of the left build (not shipped) | — | `aecee386421f1ddc475a3345d08a99c172effd54ba68cefb98daa9437a7e6253` |
 | ELF of the right build (not shipped) | — | `f831cb5e036393568a6363250681e14d8975a39247482efea78071a113fdf417` |
 
 `dist/*.info` and `docs/verification/` hold the details:
 
 * UF2 family ID `0xADA52840` (nRF52840), flash start `0x00027000` (the
   application partition).
-* Left image ends at `0x0007AE00`; right image ends at `0x00056700`.
+* Left image ends at `0x0007AD00`; right image ends at `0x00056700`.
 * Application partition: `0x00027000` + `0xC5000` (ends `0x000EC000`).
   Settings/storage partition starts at `0x000EC000`; the images are far below
   it, so a UF2 flash cannot touch the Studio keymap, BLE bonds or the persisted
@@ -79,9 +78,11 @@ Run on both build directories; full logs in
 * `CONFIG_ZMK_CG_TOGGLE=y`, save delay configured, Studio build has
   `CONFIG_ZMK_STUDIO=y`, `CONFIG_ZMK_BEHAVIOR_METADATA=y`,
   `CONFIG_ZMK_BEHAVIOR_LOCAL_ID_TYPE_SETTINGS_TABLE=y`, `CONFIG_SETTINGS=y`.
-* The trackpad pinch processor is mapped to the two OS-aware zoom behaviors
+* The trackpad pinch processor is mapped to the two zoom behaviors
   (`bindings = <&cg_zoom_out>, <&cg_zoom_in>`) and both behavior nodes are
-  present.
+  present. The behavior emits an F20 marker followed by the standard zoom
+  chord; without the optional host app the standard browser zoom is the
+  fallback.
 * Devicetree contains exactly three `zmk,behavior-cg-toggle` nodes with
   `#binding-cells = <0>`, the expected `display-name` values
   ("Toggle Ctrl GUI", "Ctrl GUI Swap On", "Ctrl GUI Swap Off") and
@@ -159,7 +160,7 @@ above; no test in this repository depends on a physical keyboard.
 | toggle while keys held does not corrupt state | design (logical state untouched, report re-sent); unit test scenario | passes (unit/source); hardware test pending |
 | preserve Studio keymap and pairings | keymap unchanged; behavior device names unchanged (no `label`); settings-table local IDs load by name; UF2 range below storage partition | passes (static) |
 | existing features unaffected | semantic DT diff (only additions + the intended pinch mapping change), config diff (only module options), size delta +1232 B flash / +112 B RAM; upstream shields/drivers unchanged | passes (build/static) |
-| trackpad pinch = view-only OS zoom | pinch processor bound to OS-aware zoom behaviors; chord selection follows the Ctrl/GUI mode; macOS Accessibility zoom / Windows Magnifier shortcuts | passes (static); hardware test pending |
+| trackpad pinch has a standard-zoom fallback | pinch processor bound to the zoom behaviors; each step emits F20 + the standard zoom chord; without a host app the chord does the browser's normal zoom | passes (static); hardware test pending |
 
 ## 6. Explicitly not verified
 
@@ -175,11 +176,11 @@ above; no test in this repository depends on a physical keyboard.
 * USB boot-protocol reports are wrapped in source but `CONFIG_ZMK_USB_BOOT` is
   off in the delivered build, so that code path was compiled out and not
   exercised.
-* The new pinch-to-zoom behavior (chord emission and the host's reaction) was
-  not exercised on hardware. In particular the macOS side needs Accessibility
-  → Zoom → "Use keyboard shortcuts to zoom" to be enabled, and the Windows
-  side needs the Magnifier. The exact "smart zoom" gesture of an Apple
-  trackpad cannot be emitted by ZMK at all (see DESIGN.md).
+* The pinch-to-zoom behavior (F20 marker plus chord emission) was not
+  exercised on hardware. The optional host app described in HOST-APP.md is
+  design-only: it is not implemented, built or tested here. The real "smart
+  zoom" gesture of an Apple trackpad cannot be emitted by ZMK or by a
+  user-space host app through public APIs (see HOST-APP.md).
 
 ## 7. Residual risks
 
@@ -187,7 +188,8 @@ above; no test in this repository depends on a physical keyboard.
 | --- | --- |
 | `--wrap` silently absent from a future ZMK link line | `scripts/verify-build.sh` checks the ninja link line and the ELF symbols; build is pinned to ZMK v0.3.0 |
 | Settings write lost if power is removed within the debounce window | 1 s debounce instead of ZMK's 60 s global default, plus synchronous flush when entering deep sleep |
-| Pinch zoom depends on the OS zoom settings and on the "swap ON = macOS" assumption | documented in DESIGN.md; chords are a single line in `src/cg_zoom.c` if they need to be swapped |
+| Pinch zoom standard chord depends on the "swap ON = macOS" assumption | documented in DESIGN.md; the chord is one line in `src/cg_zoom.c` if it needs to be swapped |
+| Host app not implemented; F20 marker visible to hosts without the app | documented in HOST-APP.md; marker is a plain F20 tap with no standard meaning |
 | Static report copy shared by concurrent readers | All v0.3 callers copy immediately; only USB `GET_REPORT`/notify could overlap in theory (single core, low risk); documented in DESIGN.md |
 | Behaviour/display-name changes in a fork | no `label` property, names are part of the verified build; verify script checks them |
 | Trackpad gesture chords with `LG`/`LC` follow the exchange | intended (embedded modifiers must be exchanged), documented for users |

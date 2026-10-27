@@ -5,22 +5,26 @@
  */
 
 /*
- * OS-aware zoom behaviors for the Toucan2 trackpad pinch gesture.
+ * Zoom behaviors for the Toucan2 trackpad pinch gesture, with a fallback
+ * for hosts that do not run a companion app.
  *
  * The trackpad's pinch is turned into key presses by the zmk-input-zoom
- * input processor. ZMK cannot emit an Apple-style multitouch zoom gesture,
- * so the closest equivalent is the operating system's view-only zoom
- * shortcut:
+ * input processor. Each step emits:
  *
- *   - macOS:   Accessibility zoom (Option+Command+= / Option+Command+-)
- *   - Windows: Magnifier (Win+Numpad + / Win+Numpad -)
+ *   1. an F20 press/release marker that a companion host app can intercept,
+ *   2. the standard browser zoom chord: Command+= / Command+- on macOS,
+ *      Ctrl+= / Ctrl+- on Windows.
  *
- * Which one to send is derived from the existing Ctrl/GUI swap state:
- * swap ON is the "macOS mode" (physical Ctrl reports as GUI/Command) and
- * swap OFF is the Windows mode. Because the Ctrl/GUI exchange is applied to
- * the final HID report, the macOS chord is emitted as Ctrl+Alt+... and the
- * report wrapper turns the Ctrl bit into GUI (Command) before it reaches the
- * host.
+ * Without a companion app the marker is ignored (F20 has no standard
+ * meaning) and the browser's normal zoom works. With the companion app the
+ * marker tells it to upgrade the following chord to the app-specific action
+ * and suppress the standard chord. Because the Ctrl/GUI exchange is applied
+ * to the final HID report, the chord is emitted as Ctrl+=/- and becomes
+ * Command+=/- while the Ctrl/GUI swap is on (macOS mode).
+ *
+ * The companion app design (including the macOS limitation: the Apple
+ * "smart zoom" gesture cannot be synthesized through public APIs) is
+ * documented in docs/HOST-APP.md.
  */
 
 #define DT_DRV_COMPAT zmk_behavior_cg_zoom
@@ -58,23 +62,24 @@ struct cg_zoom_config {
     enum cg_zoom_direction direction;
 };
 
-static uint32_t cg_zoom_encoded_keycode(enum cg_zoom_direction direction) {
-    bool mac_mode = cg_toggle_is_enabled();
+/*
+ * Standard zoom chord. The Ctrl/GUI exchange turns the Ctrl bit into GUI when
+ * the macOS mode is active, so the same encoded chord produces Command+= on
+ * macOS and Ctrl+= on Windows.
+ */
+static uint32_t cg_zoom_standard_keycode(enum cg_zoom_direction direction) {
+    return APPLY_MODS(MOD_LCTL, direction == CG_ZOOM_IN ? EQUAL : MINUS);
+}
 
-    if (direction == CG_ZOOM_IN) {
-        /*
-         * macOS Accessibility zoom in is Option+Command+=. While the
-         * Ctrl/GUI exchange is on, a Ctrl bit is reported as GUI, so emit
-         * Ctrl+Alt+=.
-         *
-         * Windows Magnifier zoom in is Win+Numpad+.
-         */
-        return mac_mode ? APPLY_MODS(MOD_LCTL | MOD_LALT, EQUAL)
-                        : APPLY_MODS(MOD_LGUI, KP_PLUS);
+/* Marker intercepted by the companion app; harmless without it. */
+static const uint32_t CG_ZOOM_MARKER = F20;
+
+static int cg_zoom_raise_tap(uint32_t encoded, int64_t timestamp) {
+    int err = raise_zmk_keycode_state_changed_from_encoded(encoded, true, timestamp);
+    if (err < 0) {
+        return err;
     }
-
-    return mac_mode ? APPLY_MODS(MOD_LCTL | MOD_LALT, MINUS)
-                    : APPLY_MODS(MOD_LGUI, KP_MINUS);
+    return raise_zmk_keycode_state_changed_from_encoded(encoded, false, timestamp);
 }
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
@@ -87,13 +92,15 @@ static int cg_zoom_binding_pressed(struct zmk_behavior_binding *binding,
     }
 
     const struct cg_zoom_config *config = dev->config;
-    uint32_t encoded = cg_zoom_encoded_keycode(config->direction);
 
-    int err = raise_zmk_keycode_state_changed_from_encoded(encoded, true, event.timestamp);
+    /* Marker first: a running companion app suppresses the chord that follows
+     * it and performs the app-specific action. */
+    int err = cg_zoom_raise_tap(CG_ZOOM_MARKER, event.timestamp);
     if (err < 0) {
         return err;
     }
-    return raise_zmk_keycode_state_changed_from_encoded(encoded, false, event.timestamp);
+
+    return cg_zoom_raise_tap(cg_zoom_standard_keycode(config->direction), event.timestamp);
 }
 
 static int cg_zoom_binding_released(struct zmk_behavior_binding *binding,

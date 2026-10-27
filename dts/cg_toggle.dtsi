@@ -55,14 +55,14 @@
             compatible = "zmk,behavior-cg-zoom";
             #binding-cells = <0>;
             direction = "in";
-            display-name = "OS Zoom In";
+            display-name = "Pinch Zoom In";
         };
 
         cg_zoom_out: cg_zoom_out {
             compatible = "zmk,behavior-cg-zoom";
             #binding-cells = <0>;
             direction = "out";
-            display-name = "OS Zoom Out";
+            display-name = "Pinch Zoom Out";
         };
     };
 };

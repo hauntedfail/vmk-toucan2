@@ -5,20 +5,20 @@ feature build:            28
 === size comparison
    text	   data	    bss	    dec	    hex	filename
  300080	  42000	 148612	 490692	  77cc4	baseline_left/zephyr/zmk.elf
- 301080	  42242	 148675	 491997	  781dd	toucan_left/zephyr/zmk.elf
+ 301032	  42250	 148675	 491957	  781b5	toucan_left/zephyr/zmk.elf
  177776	  16469	  33814	 228059	  37adb	toucan_right/zephyr/zmk.elf
 
 === --wrap references in the final dispatch (objdump)
-<__wrap_zmk_hid_get_keyboard_report>:    2b9c6:	f000 fecd 	bl	2c764 <zmk_hid_get_keyboard_report>
-<send_keyboard_report>:    2d3da:	f7fe faf3 	bl	2b9c4 <__wrap_zmk_hid_get_keyboard_report>
-<read_hids_input_report>:    5cc18:	f7ce fed4 	bl	2b9c4 <__wrap_zmk_hid_get_keyboard_report>
-<get_report_cb>:    5cdcc:	f7ce fdfa 	bl	2b9c4 <__wrap_zmk_hid_get_keyboard_report>
-<zmk_usb_hid_send_keyboard_report>:    5cdea:	f7ce fdeb 	bl	2b9c4 <__wrap_zmk_hid_get_keyboard_report>
+<__wrap_zmk_hid_get_keyboard_report>:    2b99e:	f000 fecd 	bl	2c73c <zmk_hid_get_keyboard_report>
+<send_keyboard_report>:    2d3b2:	f7fe faf3 	bl	2b99c <__wrap_zmk_hid_get_keyboard_report>
+<read_hids_input_report>:    5cbe8:	f7ce fed8 	bl	2b99c <__wrap_zmk_hid_get_keyboard_report>
+<get_report_cb>:    5cd9c:	f7ce fdfe 	bl	2b99c <__wrap_zmk_hid_get_keyboard_report>
+<zmk_usb_hid_send_keyboard_report>:    5cdba:	f7ce fdef 	bl	2b99c <__wrap_zmk_hid_get_keyboard_report>
 
 === behavior display names in the ELF
 cg_toggle/enabled
 Ctrl GUI Swap Off
 Ctrl GUI Swap On
-OS Zoom In
-OS Zoom Out
+Pinch Zoom In
+Pinch Zoom Out
 Toggle Ctrl GUI

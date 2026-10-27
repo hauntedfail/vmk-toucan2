@@ -282,17 +282,14 @@ right half; any key position can be used.
     unchanged. The swipe gesture bindings that contain GUI or Ctrl
     (`LC(LG(UP))`, …) still follow the exchange while it is on.
 
-15. **Trackpad pinch (view-only OS zoom):**
-    * macOS: enable System Settings → Accessibility → Zoom → "Use keyboard
-      shortcuts to zoom". Pinch out/in on the trackpad should magnify the
-      screen (Option+Command+-/=) without re-laying out the page. With the
-      Ctrl/GUI swap on, the keys reach the host as Command+Option.
-    * Windows: pinch out/in should open/zoom the Magnifier (Win+Numpad -/+).
-    * This is the OS-level view zoom, not the Apple trackpad's two-finger
-      double-tap "smart zoom" gesture; ZMK cannot emit that gesture (see
-      [DESIGN.md](DESIGN.md#trackpad-pinch-view-only-os-zoom)).
-    * The pinch processing happens on the left (central) half, so only the
-      left firmware needs updating for this change.
+15. **Trackpad pinch (standard zoom fallback):** the default behaviour is the
+    browser's normal page zoom. On macOS the chord is Command+=/-; on Windows
+    it is Ctrl+=/-. The Ctrl/GUI swap selects the modifier, as before. If the
+    optional host app from [HOST-APP.md](HOST-APP.md) is running it replaces
+    the action per application; without it the standard zoom is the fallback.
+    The pinch processor runs on the left (central) half, so only the left
+    firmware needs updating for this change. The real Apple "smart zoom"
+    gesture is not reproducible from a HID keyboard, even with a host app.
 
 If a check fails, capture the build directory's `zephyr/.config`,
 `zephyr/zephyr.dts` and the serial log (`west build -t run` or
