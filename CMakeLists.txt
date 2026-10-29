@@ -21,6 +21,7 @@ project(zmk-keyboard-toucan2)
 if(CONFIG_ZMK_CG_TOGGLE)
   target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/cg_toggle.c)
   target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/cg_zoom.c)
+  target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/cg_nav.c)
 
   # HID reports are only produced on the central half (or on a non-split
   # build); the peripheral half sends split events instead and has no HID

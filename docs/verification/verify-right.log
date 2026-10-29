@@ -17,6 +17,8 @@ verifying /Users/vvx/toucan2-zmk-build/build-ws/build/toucan_right (peripheral)
   ok: pinch zoom mapped to cg_zoom_out/cg_zoom_in
   ok: cg_zoom_in behavior node present
   ok: cg_zoom_out behavior node present
+  ok: cg_back behavior node present
+  ok: cg_forward behavior node present
   ok: no HID wrap flags on the peripheral link line
   ok: no HID report wrapper on the peripheral half
   ok: behavior driver is compiled on the peripheral half
@@ -25,4 +27,4 @@ verifying /Users/vvx/toucan2-zmk-build/build-ws/build/toucan_right (peripheral)
   ok: UF2 starts at the code partition
   ok: UF2 payload fits in the code partition
 
-all 25 checks passed
+all 27 checks passed

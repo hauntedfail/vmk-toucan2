@@ -51,6 +51,10 @@ per-OS feasibility (including the macOS limitation that the real "smart zoom"
 gesture cannot be synthesized through public APIs) are in
 [docs/HOST-APP.md](docs/HOST-APP.md).
 
+Browser back/forward works without any app. `&cg_back` and `&cg_forward`
+send Command+[ / Command+] in macOS mode and Alt+Left / Alt+Right in Windows
+mode, all from the firmware; the host only sees the Toucan2 HID device.
+
 
 ## ZMK Studio
 
@@ -99,7 +103,7 @@ dist/                      prebuilt UF2 files and checksums
 
 | file | half | SHA-256 |
 | --- | --- | --- |
-| `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `68cb341861df71aa2cc1b94279717758146d2409da335b80235a317a365b9f70` |
+| `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `b2236663dd479980acbae3ae19032ec31603e55d255329b7b368dca06e9d36f4` |
 | `toucan_right.uf2` | right (peripheral, trackpad) | `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a` |
 
 See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the exact versions,

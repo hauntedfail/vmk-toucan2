@@ -21,6 +21,8 @@ verifying /Users/vvx/toucan2-zmk-build/build-ws/build/toucan_left (central)
   ok: pinch zoom mapped to cg_zoom_out/cg_zoom_in
   ok: cg_zoom_in behavior node present
   ok: cg_zoom_out behavior node present
+  ok: cg_back behavior node present
+  ok: cg_forward behavior node present
   ok: --wrap=zmk_hid_get_keyboard_report on the link line
   ok: --wrap=zmk_hid_get_boot_report on the link line
   ok: wrapped HID getter present in ELF
@@ -32,4 +34,4 @@ verifying /Users/vvx/toucan2-zmk-build/build-ws/build/toucan_left (central)
   ok: UF2 starts at the code partition
   ok: UF2 payload fits in the code partition
 
-all 32 checks passed
+all 34 checks passed

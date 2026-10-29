@@ -109,7 +109,7 @@ check(
     "bindings = < &cg_zoom_out >, < &cg_zoom_in >" in dts,
     "zip_zoom_mapper bindings",
 )
-for label in ("cg_zoom_in", "cg_zoom_out"):
+for label in ("cg_zoom_in", "cg_zoom_out", "cg_back", "cg_forward"):
     check(f"{label} behavior node present", f"{label}: {label} {{" in dts)
 
 # 3. Link wrapper and ELF content.

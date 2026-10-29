@@ -75,6 +75,23 @@ works.
 * Actions: `uinput` to emit `Ctrl+wheel` or the browser zoom shortcuts, or
   the desktop's own magnifier shortcuts (desktop-specific).
 
+## Browser back/forward fallback (firmware only)
+
+Browser back/forward does not need the companion app at all. Two zero-argument
+behaviors, `&cg_back` and `&cg_forward` (`src/cg_nav.c`), send the shortcut of
+the current Ctrl/GUI mode:
+
+| mode | back | forward |
+| --- | --- | --- |
+| swap ON (macOS) | Command+[ | Command+] |
+| swap OFF (Windows) | Alt+Left | Alt+Right |
+
+The macOS chord is emitted as Ctrl+[ / Ctrl+] and the report-level Ctrl/GUI
+exchange turns it into Command. Everything stays inside the firmware: the
+host sees only the Toucan2 HID device, and no virtual device or driver is
+created. An optional companion app could still intercept and change the
+action, but it is not required.
+
 ## Protocol details
 
 | Property | Value |

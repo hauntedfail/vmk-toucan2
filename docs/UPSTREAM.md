@@ -10,9 +10,11 @@ Upstream base: beekeeb/zmk-keyboard-toucan2 commit `6882c95bec5be89988e90feb621f
 - `src/cg_toggle.h`
 - `src/cg_toggle_report.c`
 - `src/cg_zoom.c` (pinch zoom: F20 marker + standard chord fallback)
+- `src/cg_nav.c` (OS-aware browser back/forward behavior)
 - `dts/cg_toggle.dtsi`
 - `dts/bindings/behaviors/zmk,behavior-cg-toggle.yaml`
 - `dts/bindings/behaviors/zmk,behavior-cg-zoom.yaml`
+- `dts/bindings/behaviors/zmk,behavior-cg-nav.yaml`
 - `config/toucan_left.overlay`
 - `config/toucan_right.overlay`
 

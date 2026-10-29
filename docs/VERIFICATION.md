@@ -7,7 +7,7 @@ document is a hardware test result.
 | Level | Status |
 | --- | --- |
 | Firmware build for both halves | **passes** |
-| Static checks of the build output (Kconfig, devicetree, link, ELF, UF2) | **32 + 25 checks pass** |
+| Static checks of the build output (Kconfig, devicetree, link, ELF, UF2) | **34 + 27 checks pass** |
 | Host unit tests (modifier exchange, report wrapper, toggle semantics) | **passes** |
 | Source-level tracing of every HID report path | **passes** (see `docs/research/zmk-pipeline-coverage.md`) |
 | ZMK native_posix test suite | **not runnable on macOS** (Zephyr 3.5 POSIX arch is Linux-only); recipe provided below |
@@ -40,28 +40,28 @@ Both halves were built from scratch (pristine, `-p`) with the module as
 
 | Half | Command summary | Flash | RAM | UF2 |
 | --- | --- | --- | --- | --- |
-| left (central, display, Studio) | `toucan_left rgbled_adapter nice_view_gem`, `-S studio-rpc-usb-uart`, `CONFIG_ZMK_STUDIO=y` | 343 288 B (42.54 %) | 156 010 B (59.51 %) | 686 592 B |
+| left (central, display, Studio) | `toucan_left rgbled_adapter nice_view_gem`, `-S studio-rpc-usb-uart`, `CONFIG_ZMK_STUDIO=y` | 343 712 B (42.60 %) | 156 034 B (59.52 %) | 687 616 B |
 | right (peripheral) | `toucan_right rgbled_adapter` | 194 256 B (24.07 %) | 38 164 B (14.56 %) | 388 608 B |
 | baseline left (upstream, no feature) | same left command without the module | 342 096 B (42.40 %) | 155 898 B (59.47 %) | — |
 
-The feature costs **1192 bytes of flash and 112 bytes of RAM** on the left half
-compared with the upstream build. Of that, the Ctrl/GUI swap and its state cost
-820 bytes of flash / 88 bytes of RAM; the pinch zoom behavior adds the rest.
+The feature costs **1616 bytes of flash and 136 bytes of RAM** on the left half
+compared with the upstream build. That covers the Ctrl/GUI swap and its state,
+the pinch zoom behavior and the browser back/forward behaviors.
 
 ### Generated artifacts
 
 | File | Size | SHA-256 |
 | --- | --- | --- |
-| `dist/toucan_left_zg_studio.uf2` | 686 592 | `68cb341861df71aa2cc1b94279717758146d2409da335b80235a317a365b9f70` |
+| `dist/toucan_left_zg_studio.uf2` | 687 616 | `b2236663dd479980acbae3ae19032ec31603e55d255329b7b368dca06e9d36f4` |
 | `dist/toucan_right.uf2` | 388 608 | `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a` |
-| ELF of the left build (not shipped) | — | `aecee386421f1ddc475a3345d08a99c172effd54ba68cefb98daa9437a7e6253` |
-| ELF of the right build (not shipped) | — | `f831cb5e036393568a6363250681e14d8975a39247482efea78071a113fdf417` |
+| ELF of the left build (not shipped) | — | `de5ac98c512c7d2e4cc707adfe66f4fc3a8311bb1840b8664911e36036630c80` |
+| ELF of the right build (not shipped) | — | `0e43727115d3c1ec97b70d952e1663479dbb2fa4c35e8880fbd5d89f18df44d7` |
 
 `dist/*.info` and `docs/verification/` hold the details:
 
 * UF2 family ID `0xADA52840` (nRF52840), flash start `0x00027000` (the
   application partition).
-* Left image ends at `0x0007AD00`; right image ends at `0x00056700`.
+* Left image ends at `0x0007AF00`; right image ends at `0x00056700`.
 * Application partition: `0x00027000` + `0xC5000` (ends `0x000EC000`).
   Settings/storage partition starts at `0x000EC000`; the images are far below
   it, so a UF2 flash cannot touch the Studio keymap, BLE bonds or the persisted
@@ -72,12 +72,15 @@ compared with the upstream build. Of that, the Ctrl/GUI swap and its state cost
 ## 3. Static checks (`scripts/verify-build.sh`)
 
 Run on both build directories; full logs in
-`docs/verification/verify-left.log` (32 checks) and `verify-right.log`
-(25 checks). Checked items:
+`docs/verification/verify-left.log` (34 checks) and `verify-right.log`
+(27 checks). Checked items:
 
 * `CONFIG_ZMK_CG_TOGGLE=y`, save delay configured, Studio build has
   `CONFIG_ZMK_STUDIO=y`, `CONFIG_ZMK_BEHAVIOR_METADATA=y`,
   `CONFIG_ZMK_BEHAVIOR_LOCAL_ID_TYPE_SETTINGS_TABLE=y`, `CONFIG_SETTINGS=y`.
+* The OS-aware browser back/forward behaviors (`cg_back`, `cg_forward`) are
+  present in the devicetree; they send Command+[ / Command+] or Alt+Left /
+  Alt+Right depending on the Ctrl/GUI mode, entirely in firmware.
 * The trackpad pinch processor is mapped to the two zoom behaviors
   (`bindings = <&cg_zoom_out>, <&cg_zoom_in>`) and both behavior nodes are
   present. The behavior emits an F20 marker followed by the standard zoom
@@ -160,6 +163,7 @@ above; no test in this repository depends on a physical keyboard.
 | toggle while keys held does not corrupt state | design (logical state untouched, report re-sent); unit test scenario | passes (unit/source); hardware test pending |
 | preserve Studio keymap and pairings | keymap unchanged; behavior device names unchanged (no `label`); settings-table local IDs load by name; UF2 range below storage partition | passes (static) |
 | existing features unaffected | semantic DT diff (only additions + the intended pinch mapping change), config diff (only module options), size delta +1232 B flash / +112 B RAM; upstream shields/drivers unchanged | passes (build/static) |
+| browser back/forward without a host app | `&cg_back` / `&cg_forward` firmware behaviors; host sees only the Toucan2 HID device | passes (static); hardware test pending |
 | trackpad pinch has a standard-zoom fallback | pinch processor bound to the zoom behaviors; each step emits F20 + the standard zoom chord; without a host app the chord does the browser's normal zoom | passes (static); hardware test pending |
 
 ## 6. Explicitly not verified
@@ -176,8 +180,8 @@ above; no test in this repository depends on a physical keyboard.
 * USB boot-protocol reports are wrapped in source but `CONFIG_ZMK_USB_BOOT` is
   off in the delivered build, so that code path was compiled out and not
   exercised.
-* The pinch-to-zoom behavior (F20 marker plus chord emission) was not
-  exercised on hardware. The optional host app described in HOST-APP.md is
+* The browser back/forward behaviors and the pinch-to-zoom behavior (F20
+  marker plus chord emission) were not exercised on hardware. The optional host app described in HOST-APP.md is
   design-only: it is not implemented, built or tested here. The real "smart
   zoom" gesture of an Apple trackpad cannot be emitted by ZMK or by a
   user-space host app through public APIs (see HOST-APP.md).

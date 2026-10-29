@@ -64,5 +64,24 @@
             direction = "out";
             display-name = "Pinch Zoom Out";
         };
+
+        /*
+         * OS-aware browser navigation: Command+[ / Command+] in macOS mode,
+         * Alt+Left / Alt+Right in Windows mode. Assign these to the keys you
+         * want to use for browser back/forward.
+         */
+        cg_back: cg_back {
+            compatible = "zmk,behavior-cg-nav";
+            #binding-cells = <0>;
+            direction = "back";
+            display-name = "Browser Back";
+        };
+
+        cg_forward: cg_forward {
+            compatible = "zmk,behavior-cg-nav";
+            #binding-cells = <0>;
+            direction = "forward";
+            display-name = "Browser Forward";
+        };
     };
 };

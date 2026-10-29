@@ -1,0 +1,23 @@
+# Copyright (c) 2024 The ZMK Contributors
+# SPDX-License-Identifier: MIT
+
+description: |
+  OS-aware browser back/forward behavior.
+
+  Emits Command+[ / Command+] while the Ctrl/GUI swap is on (macOS mode) and
+  Alt+Left / Alt+Right while it is off (Windows mode). The host only sees the
+  Toucan2 HID device; no host software is involved.
+
+compatible: "zmk,behavior-cg-nav"
+
+include: zero_param.yaml
+
+properties:
+  direction:
+    type: string
+    required: true
+    enum:
+      - "back"
+      - "forward"
+    description: |
+      "back" for browser back, "forward" for browser forward.
