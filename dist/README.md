@@ -7,7 +7,7 @@ No physical Toucan2 was available for a hardware test; see the checklist in
 
 | File | Half / role | Size (bytes) | SHA-256 |
 | --- | --- | --- | --- |
-| `toucan_left_zg_studio.uf2` | left half: central, display, trackpad, ZMK Studio over USB | 687 616 | `b2236663dd479980acbae3ae19032ec31603e55d255329b7b368dca06e9d36f4` |
+| `toucan_left_zg_studio.uf2` | left half: central, display, trackpad, ZMK Studio over USB | 687 616 | `aca645d40508d1c18a2b995f82ce9681fe299b82afaefbb62e500e1cd9b93033` |
 | `toucan_right.uf2` | right half: peripheral, trackpad | 388 608 | `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a` |
 
 The `.sha256` files can be checked with
@@ -30,6 +30,7 @@ traceability; the ELF files themselves are not shipped.
 | Zephyr | `dacab4875df72109b96cc8977547a0dc04875bcd` (`v3.5.0+zmk-fixes`) | same |
 | Zephyr SDK | 0.16.8 `macos-aarch64` | same |
 | ZMK Studio behavior name | "Toggle Ctrl GUI" (also "Ctrl GUI Swap On"/"Ctrl GUI Swap Off") | not applicable (no Studio on the peripheral) |
+| Mod-Tap quick tap | `quick-tap-ms = <250>` on `&mt` (`config/toucan.keymap`) | same |
 
 `*.uf2.info` contains the machine-readable version of the identification data.
 

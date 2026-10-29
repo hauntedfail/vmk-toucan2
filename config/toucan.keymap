@@ -80,3 +80,23 @@
         };
     };
 };
+
+/*
+ * QMK-style quick tap for Mod-Tap keys (QMK's QUICK_TAP_TERM).
+ *
+ * ZMK leaves quick tap disabled by default (`quick-tap-ms` = -1), so tapping
+ * a Mod-Tap key and then pressing it again resolves to the hold. QMK enables
+ * it by default, which is what the thumb key that taps Backspace and holds
+ * Command is expected to do: tap, then press and hold straight away, and the
+ * host auto-repeats Backspace instead of switching to Command.
+ *
+ * This has to live in the keymap file rather than in a config overlay: the
+ * keymap is the overlay that includes behaviors.dtsi, and the `mt` label does
+ * not exist yet when config/toucan_left.overlay is processed.
+ *
+ * ZMK measures the window from press to press, QMK from release to press, so
+ * the value is larger than QMK's 200 ms default.
+ */
+&mt {
+    quick-tap-ms = <250>;
+};

@@ -7,7 +7,7 @@ document is a hardware test result.
 | Level | Status |
 | --- | --- |
 | Firmware build for both halves | **passes** |
-| Static checks of the build output (Kconfig, devicetree, link, ELF, UF2) | **34 + 27 checks pass** |
+| Static checks of the build output (Kconfig, devicetree, link, ELF, UF2) | **35 + 27 checks pass** |
 | Host unit tests (modifier exchange, report wrapper, toggle semantics) | **passes** |
 | Source-level tracing of every HID report path | **passes** (see `docs/research/zmk-pipeline-coverage.md`) |
 | ZMK native_posix test suite | **not runnable on macOS** (Zephyr 3.5 POSIX arch is Linux-only); recipe provided below |
@@ -52,9 +52,9 @@ the pinch zoom behavior and the browser back/forward behaviors.
 
 | File | Size | SHA-256 |
 | --- | --- | --- |
-| `dist/toucan_left_zg_studio.uf2` | 687 616 | `b2236663dd479980acbae3ae19032ec31603e55d255329b7b368dca06e9d36f4` |
+| `dist/toucan_left_zg_studio.uf2` | 687 616 | `aca645d40508d1c18a2b995f82ce9681fe299b82afaefbb62e500e1cd9b93033` |
 | `dist/toucan_right.uf2` | 388 608 | `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a` |
-| ELF of the left build (not shipped) | — | `de5ac98c512c7d2e4cc707adfe66f4fc3a8311bb1840b8664911e36036630c80` |
+| ELF of the left build (not shipped) | — | `cda0e4742377bfc23ee6e75d156649c7b6b9b5b84a25bf0d167fded7aeadefb7` |
 | ELF of the right build (not shipped) | — | `0e43727115d3c1ec97b70d952e1663479dbb2fa4c35e8880fbd5d89f18df44d7` |
 
 `dist/*.info` and `docs/verification/` hold the details:
@@ -72,7 +72,7 @@ the pinch zoom behavior and the browser back/forward behaviors.
 ## 3. Static checks (`scripts/verify-build.sh`)
 
 Run on both build directories; full logs in
-`docs/verification/verify-left.log` (34 checks) and `verify-right.log`
+`docs/verification/verify-left.log` (35 checks) and `verify-right.log`
 (27 checks). Checked items:
 
 * `CONFIG_ZMK_CG_TOGGLE=y`, save delay configured, Studio build has
@@ -86,6 +86,11 @@ Run on both build directories; full logs in
   present. The behavior emits an F20 marker followed by the standard zoom
   chord; without the optional host app the standard browser zoom is the
   fallback.
+* The built-in Mod-Tap behavior has QMK's quick tap enabled
+  (`quick-tap-ms = <250>` on `&mt` in `config/toucan.keymap`). The check reads
+  the property from the generated devicetree of the central build; a tap
+  followed by a press-and-hold therefore repeats the tap keycode (for example
+  Backspace) instead of resolving to the hold (Command).
 * Devicetree contains exactly three `zmk,behavior-cg-toggle` nodes with
   `#binding-cells = <0>`, the expected `display-name` values
   ("Toggle Ctrl GUI", "Ctrl GUI Swap On", "Ctrl GUI Swap Off") and
@@ -151,26 +156,27 @@ above; no test in this repository depends on a physical keyboard.
 
 | Requirement | Evidence | Status |
 | --- | --- | --- |
-| Studio behavior named "Toggle Ctrl GUI", zero arguments | devicetree nodes, display-name, `#binding-cells = <0>`, metadata build flags, behavior-local-ID entries (+3, 23→26) | passes (static) |
+| Studio behavior named "Toggle Ctrl GUI", zero arguments | devicetree nodes, display-name, `#binding-cells = <0>`, metadata build flags, behavior-local-ID entries (+7, 23→30) | passes (static) |
 | one press = one toggle, release does nothing | `cg_toggle_binding_pressed()` only path; release returns `ZMK_BEHAVIOR_OPAQUE`; target-state tests | passes (unit/static) |
 | unused behavior kept for Studio | no `/omit-if-no-ref/`, `BEHAVIOR_DT_INST_DEFINE`, Studio build `ZMK_BEHAVIORS_KEEP_ALL`; verify script | passes (static) |
-| never replaces existing bindings | `config/toucan.keymap` byte-identical to upstream; DT semantic comparison: 164 vs 159 nodes, five added behavior nodes, exactly one changed property (the trackpad pinch mapping) | passes |
+| never replaces existing bindings | no binding is changed in `config/toucan.keymap` (the only addition is the `&mt` quick-tap property); DT semantic comparison: 173 vs 180 nodes, seven added behavior nodes, exactly two property differences (the trackpad pinch mapping and `mod_tap`'s `quick-tap-ms`) | passes |
 | layer independent, all input paths | report-level transform; four report call sites redirected; per-path matrix in `docs/research/zmk-pipeline-coverage.md` | passes (source/static) |
 | left/right separated, Shift/Alt/keys/mouse unchanged | exhaustive 256-case unit test; mouse report has no modifier byte | passes (unit) |
 | off = stock behaviour | wrapper returns the real pointer when off; unit test | passes |
 | persistent state, default off, survives reboot / power / deep sleep | settings handler + `settings_save_one`, key `cg_toggle/enabled` in ELF, 1 s debounce, deep-sleep flush listener in ELF; boot loads settings in `main.c` | source/build verified; hardware test pending |
 | no unnecessary flash writes | debounce coalesces rapid toggles; one write per burst | source verified |
 | toggle while keys held does not corrupt state | design (logical state untouched, report re-sent); unit test scenario | passes (unit/source); hardware test pending |
-| preserve Studio keymap and pairings | keymap unchanged; behavior device names unchanged (no `label`); settings-table local IDs load by name; UF2 range below storage partition | passes (static) |
-| existing features unaffected | semantic DT diff (only additions + the intended pinch mapping change), config diff (only module options), size delta +1232 B flash / +112 B RAM; upstream shields/drivers unchanged | passes (build/static) |
+| preserve Studio keymap and pairings | no key binding changed; behavior device names unchanged (no `label`); settings-table local IDs load by name; UF2 range below storage partition | passes (static) |
+| existing features unaffected | semantic DT diff (only additions + the intended pinch mapping and quick-tap property changes), config diff (only module options), size delta +1616 B flash / +136 B RAM; upstream shields/drivers unchanged | passes (build/static) |
+| QMK-style quick tap on Mod-Tap | `quick-tap-ms = <250>` on `&mt` in `config/toucan.keymap`; property present in the generated devicetree; `scripts/verify-build.sh` check "mod-tap quick-tap-ms enabled"; ZMK v0.3 holds the tap keycode down at the quick-tap decision, so the host auto-repeats it | passes (static/source); hardware test pending |
 | browser back/forward without a host app | `&cg_back` / `&cg_forward` firmware behaviors; host sees only the Toucan2 HID device | passes (static); hardware test pending |
 | trackpad pinch has a standard-zoom fallback | pinch processor bound to the zoom behaviors; each step emits F20 + the standard zoom chord; without a host app the chord does the browser's normal zoom | passes (static); hardware test pending |
 
 ## 6. Explicitly not verified
 
 * No physical Toucan2 was flashed. Everything about actual host-visible
-  behaviour (including modifier timings, BLE reconnection, display and
-  trackpad) is covered by the checklist in
+  behaviour (including modifier timings, the Mod-Tap quick-tap window, BLE
+  reconnection, display and trackpad) is covered by the checklist in
   [INSTALL.md](INSTALL.md#6-hardware-smoke-test-after-flashing) and remains
   unverified here.
 * No ZMK `native_posix_64` run (macOS host limitation, see section 4).
@@ -197,6 +203,7 @@ above; no test in this repository depends on a physical keyboard.
 | Static report copy shared by concurrent readers | All v0.3 callers copy immediately; only USB `GET_REPORT`/notify could overlap in theory (single core, low risk); documented in DESIGN.md |
 | Behaviour/display-name changes in a fork | no `label` property, names are part of the verified build; verify script checks them |
 | Trackpad gesture chords with `LG`/`LC` follow the exchange | intended (embedded modifiers must be exchanged), documented for users |
+| Quick-tap window (250 ms, measured press to press) may not suit every typing speed | ordinary devicetree property in `config/toucan.keymap`; documented in the README with the effect table, tune and rebuild |
 
 ## 8. Evidence files
 

@@ -291,6 +291,15 @@ right half; any key position can be used.
     firmware needs updating for this change. The real Apple "smart zoom"
     gesture is not reproducible from a HID keyboard, even with a host app.
 
+16. **Mod-Tap quick tap:** use a key that is assigned Mod-Tap (`&mt`, hold
+    Command, tap Backspace), for example from ZMK Studio. Tap it once (one
+    Backspace), then press it again within 250 ms and keep holding: the host
+    must receive repeated Backspace from the operating system's auto-repeat
+    instead of Command. Press and hold the same key without a recent tap: the
+    host must see Command held and no Backspace. The window is the
+    `quick-tap-ms = <250>` property on `&mt` in `config/toucan.keymap`; rebuild
+    after changing it.
+
 If a check fails, capture the build directory's `zephyr/.config`,
 `zephyr/zephyr.dts` and the serial log (`west build -t run` or
 `zmk-usb-logging` snippet) and report it with the firmware hashes.

@@ -112,6 +112,21 @@ check(
 for label in ("cg_zoom_in", "cg_zoom_out", "cg_back", "cg_forward"):
     check(f"{label} behavior node present", f"{label}: {label} {{" in dts)
 
+# 2c. Mod-Tap quick tap (QMK QUICK_TAP_TERM equivalent) is enabled on the
+# central half, so tapping the key and pressing it again straight away and
+# holding repeats the tap keycode instead of activating the hold.
+if central:
+    mt_body = ""
+    for m in re.finditer(r"(\w+):\s+(\w+)\s*\{([^{}]*)\}", dts):
+        if m.group(1) == "mt":
+            mt_body = m.group(3)
+    quick_tap = re.search(r"quick-tap-ms = < 0x([0-9a-f]+) >", mt_body)
+    check(
+        "mod-tap quick-tap-ms enabled",
+        quick_tap is not None and int(quick_tap.group(1), 16) > 0,
+        mt_body or "no mt node",
+    )
+
 # 3. Link wrapper and ELF content.
 ninja = read(os.path.join(build_dir, "build.ninja"))
 if central:

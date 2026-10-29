@@ -3,12 +3,14 @@
 This repository is a ZMK v0.3 configuration/module for the
 [beekeeb Toucan2](https://github.com/beekeeb/zmk-keyboard-toucan2) split
 keyboard, extended with a "Toggle Ctrl GUI" feature equivalent to QMK's
-`CG_TOGG` / BMP's `CG_TOGG`.
+`CG_TOGG` / BMP's `CG_TOGG`, and with a QMK-style quick tap for Mod-Tap keys
+(see "Mod-Tap quick tap" below).
 
 It is based on the upstream `beekeeb/zmk-keyboard-toucan2` repository at the
-state that pins ZMK v0.3. The keymap, both shields, the trackpad support, the
-display, the RGB LED widget, BLE/USB and ZMK Studio support are kept exactly as
-upstream; the feature is additive.
+state that pins ZMK v0.3. The keymap bindings, both shields, the trackpad
+support, the display, the RGB LED widget, BLE/USB and ZMK Studio support are
+kept exactly as upstream; the changes are additive apart from one devicetree
+property on `&mt` (see "Mod-Tap quick tap" below).
 
 ## What the feature does
 
@@ -75,13 +77,35 @@ ZMK Studio keeps working.
 
 See [docs/STUDIO.md](docs/STUDIO.md) for the exact steps.
 
+## Mod-Tap quick tap
+
+ZMK leaves the hold-tap "quick tap" window disabled by default
+(`quick-tap-ms` = -1 on `&mt`), so tapping a Mod-Tap key and then pressing it
+again resolves to the hold. QMK enables it by default (`QUICK_TAP_TERM` =
+`TAPPING_TERM`). This firmware enables it to match: `config/toucan.keymap`
+sets `quick-tap-ms = <250>` on `&mt`.
+
+Effect on a key that taps Backspace and holds Command:
+
+| input | result |
+| --- | --- |
+| tap | one Backspace |
+| tap, then press again within 250 ms and hold | Backspace repeated by the host auto-repeat (deletes continuously) |
+| press and hold with no recent tap | Command held |
+
+ZMK measures the window from press to press, QMK from release to press, hence
+250 ms rather than QMK's 200 ms default. The value is an ordinary devicetree
+property: change it in `config/toucan.keymap` and rebuild if the window feels
+too long or too short. It is a property of the built-in `&mt` behavior, not a
+keymap binding, so it also applies to a Mod-Tap key assigned from ZMK Studio.
+
 ## Repository layout
 
 ```
 config/                    ZMK config directory (west.yml, keymap, overlays, conf)
   toucan_left.overlay      includes the new behavior nodes (central half)
   toucan_right.overlay     includes the new behavior nodes (peripheral half)
-  toucan.keymap            unmodified upstream keymap (fallback layout only)
+  toucan.keymap            upstream keymap + the &mt quick-tap property (fallback layout only)
 boards/shields/            Toucan2 shields, display shield (unmodified upstream)
 src/                       the module implementation
   cg_toggle.c              toggle behavior, persistence, deep-sleep flush
@@ -103,7 +127,7 @@ dist/                      prebuilt UF2 files and checksums
 
 | file | half | SHA-256 |
 | --- | --- | --- |
-| `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `b2236663dd479980acbae3ae19032ec31603e55d255329b7b368dca06e9d36f4` |
+| `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `aca645d40508d1c18a2b995f82ce9681fe299b82afaefbb62e500e1cd9b93033` |
 | `toucan_right.uf2` | right (peripheral, trackpad) | `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a` |
 
 See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the exact versions,

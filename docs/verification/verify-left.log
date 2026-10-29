@@ -1,4 +1,4 @@
-verifying /Users/vvx/toucan2-zmk-build/build-ws/build/toucan_left (central)
+verifying /Users/vvx/toucan2-zmk-build/build-ws/build/toucan_left_zg_studio (central)
   ok: CONFIG_ZMK_CG_TOGGLE=y
   ok: save delay configured
   ok: CONFIG_ZMK_STUDIO=y
@@ -23,6 +23,7 @@ verifying /Users/vvx/toucan2-zmk-build/build-ws/build/toucan_left (central)
   ok: cg_zoom_out behavior node present
   ok: cg_back behavior node present
   ok: cg_forward behavior node present
+  ok: mod-tap quick-tap-ms enabled
   ok: --wrap=zmk_hid_get_keyboard_report on the link line
   ok: --wrap=zmk_hid_get_boot_report on the link line
   ok: wrapped HID getter present in ELF
@@ -34,4 +35,4 @@ verifying /Users/vvx/toucan2-zmk-build/build-ws/build/toucan_left (central)
   ok: UF2 starts at the code partition
   ok: UF2 payload fits in the code partition
 
-all 34 checks passed
+all 35 checks passed

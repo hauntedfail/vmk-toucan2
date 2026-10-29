@@ -26,10 +26,14 @@ Upstream base: beekeeb/zmk-keyboard-toucan2 commit `6882c95bec5be89988e90feb621f
 
 - `zephyr/module.yml` — adds `cmake`, `kconfig` and `dts_root`; keeps `board_root`
 - `config/west.yml` — pins the verified upstream dependency commits; documents ZMK_EXTRA_MODULES
+- `config/toucan.keymap` — appends an `&mt { quick-tap-ms = <250>; };` property
+  override (QMK's `QUICK_TAP_TERM` equivalent). No key binding is changed; the
+  override has to sit in the keymap file because that is the overlay which
+  includes `behaviors.dtsi` and therefore defines the `mt` label.
 
 ## Unchanged (byte-identical to upstream)
 
-- `config/toucan.keymap`, `config/toucan.json`
+- `config/toucan.json`
 - `boards/shields/toucan/**`, `boards/shields/nice_view_gem/**`
 - `build.yaml`, `.github/workflows/build.yml`
 

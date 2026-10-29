@@ -1,5 +1,7 @@
-baseline nodes=159 feature nodes=166
+node counts include every node of the generated devicetree.
+baseline nodes=173 feature nodes=180
 added nodes: ['behaviors/cg_back', 'behaviors/cg_forward', 'behaviors/cg_toggle', 'behaviors/cg_toggle_off', 'behaviors/cg_toggle_on', 'behaviors/cg_zoom_in', 'behaviors/cg_zoom_out']
 removed nodes: []
-common-node property differences: 1
+common-node property differences: 2
+('behaviors/mod_tap', 'quick-tap-ms', '<absent>', '< 0xfa >')
 ('input_processors/zip_zoom_mapper', 'bindings', '< &kp 0x807002d >, < &kp 0x807002e >', '< &cg_zoom_out >, < &cg_zoom_in >')

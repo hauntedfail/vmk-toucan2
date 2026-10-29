@@ -5,15 +5,18 @@ feature build:            30
 === size comparison
    text	   data	    bss	    dec	    hex	filename
  300080	  42000	 148612	 490692	  77cc4	baseline_left/zephyr/zmk.elf
- 301364	  42334	 148677	 492375	  78357	toucan_left/zephyr/zmk.elf
+ 301364	  42334	 148677	 492375	  78357	toucan_left_zg_studio/zephyr/zmk.elf
  177776	  16469	  33814	 228059	  37adb	toucan_right/zephyr/zmk.elf
 
 === --wrap references in the final dispatch (objdump)
-<__wrap_zmk_hid_get_keyboard_report>:    2ba0e:	f000 fecd 	bl	2c7ac <zmk_hid_get_keyboard_report>
-<send_keyboard_report>:    2d422:	f7fe faf3 	bl	2ba0c <__wrap_zmk_hid_get_keyboard_report>
-<read_hids_input_report>:    5ccd4:	f7ce fe9a 	bl	2ba0c <__wrap_zmk_hid_get_keyboard_report>
-<get_report_cb>:    5ce88:	f7ce fdc0 	bl	2ba0c <__wrap_zmk_hid_get_keyboard_report>
-<zmk_usb_hid_send_keyboard_report>:    5cea6:	f7ce fdb1 	bl	2ba0c <__wrap_zmk_hid_get_keyboard_report>
+0002ba0c <__wrap_zmk_hid_get_keyboard_report>:
+   2ba18:	b1d8      	cbz	r0, 2ba52 <__wrap_zmk_hid_get_keyboard_report+0x46>
+   2ba1a:	490f      	ldr	r1, [pc, #60]	; (2ba58 <__wrap_zmk_hid_get_keyboard_report+0x4c>)
+   2ba4e:	4c02      	ldr	r4, [pc, #8]	; (2ba58 <__wrap_zmk_hid_get_keyboard_report+0x4c>)
+   2d422:	f7fe faf3 	bl	2ba0c <__wrap_zmk_hid_get_keyboard_report>
+   5ccd4:	f7ce fe9a 	bl	2ba0c <__wrap_zmk_hid_get_keyboard_report>
+   5ce88:	f7ce fdc0 	bl	2ba0c <__wrap_zmk_hid_get_keyboard_report>
+   5cea6:	f7ce fdb1 	bl	2ba0c <__wrap_zmk_hid_get_keyboard_report>
 
 === behavior display names in the ELF
 Browser Back

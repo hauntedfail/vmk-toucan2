@@ -68,6 +68,16 @@ when the keyboard goes to deep sleep. It survives reboots and power cycles, and
 is global (the same state applies to USB and all Bluetooth profiles; per-profile
 states are not implemented).
 
+## Mod-Tap quick tap
+
+The built-in **Mod-Tap** behavior is in the picker as well. This firmware sets
+`quick-tap-ms = <250>` on `&mt`, so a key assigned Mod-Tap (hold Command, tap
+Backspace) repeats Backspace when it is tapped and then pressed and held
+within 250 ms, instead of resolving to Command. See "Mod-Tap quick tap" in
+[../README.md](../README.md) for the details. The property is compiled into
+the firmware, so an existing stored Mod-Tap assignment picks it up without
+being reassigned.
+
 ## Notes
 
 * The stored keymap from ZMK Studio is kept across firmware updates, and this
