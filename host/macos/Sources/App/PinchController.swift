@@ -9,6 +9,7 @@ import Foundation
 enum Setting {
     static let enabled = "enabled"
     static let sensitivity = "sensitivity"
+    static let chromiumPriming = "chromiumPriming"
 }
 
 enum HelperStatus: Equatable {
@@ -30,13 +31,22 @@ final class PinchController {
     var onStatusChange: (() -> Void)?
 
     private(set) var stepsConverted = 0
+    /// The application the last gesture went to, for the menu.
+    private(set) var lastTarget: PointerTargetInfo?
 
-    init(poster: GesturePoster, defaults: UserDefaults = .standard) {
+    /// Looks up the application under the pointer when a gesture begins.
+    private let target: () -> PointerTargetInfo?
+
+    init(poster: GesturePoster, defaults: UserDefaults = .standard,
+         target: @escaping () -> PointerTargetInfo? = PointerTarget().current) {
         self.poster = poster
         self.defaults = defaults
+        self.target = target
         defaults.register(defaults: [Setting.enabled: true,
-                                     Setting.sensitivity: Sensitivity.medium.rawValue])
+                                     Setting.sensitivity: Sensitivity.medium.rawValue,
+                                     Setting.chromiumPriming: true])
         isEnabled = defaults.bool(forKey: Setting.enabled)
+        primesChromium = defaults.bool(forKey: Setting.chromiumPriming)
         smoother = ZoomSmoother(stepMagnification: Self.sensitivity(in: defaults).stepMagnification)
     }
 
@@ -46,6 +56,17 @@ final class PinchController {
     var isEnabled: Bool {
         didSet {
             defaults.set(isEnabled, forKey: Setting.enabled)
+            onStatusChange?()
+        }
+    }
+
+    /// Whether a gesture over a Chromium application starts with the frame
+    /// that takes the browser to its zoom threshold. Off, a Chromium browser
+    /// reacts only to a long pinch; on, a page that handles zoom itself
+    /// (maps, drawing tools) sees that frame as one large zoom step.
+    var primesChromium: Bool {
+        didSet {
+            defaults.set(primesChromium, forKey: Setting.chromiumPriming)
             onStatusChange?()
         }
     }
@@ -173,6 +194,12 @@ final class PinchController {
     }
 
     private func tick() {
+        if smoother.isAboutToBegin {
+            // A Chromium browser under the pointer needs its threshold primed;
+            // anything else must not get the priming frame.
+            lastTarget = target()
+            smoother.primesChromiumThreshold = primesChromium && (lastTarget?.isChromium ?? false)
+        }
         for frame in smoother.tick(at: ProcessInfo.processInfo.systemUptime) {
             poster.post(frame)
         }

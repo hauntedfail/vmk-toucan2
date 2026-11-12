@@ -33,9 +33,32 @@ PASS opposite steps cancel
 PASS reversing mid-gesture conserves the total
 PASS no frame is larger than what is pending
 PASS finish ends a running gesture at once
+PASS without priming Chromium ignores a short pinch
+PASS primed zoom-in works in Chromium
+PASS primed zoom-out works in Chromium
+PASS priming is off by default
+PASS priming frame stands alone
+PASS every gesture is primed again
+PASS reversal right after priming still zooms
+PASS priming setting does not change a running gesture
+PASS reversal after the threshold needs no second priming
+PASS default output is exactly the unprimed one
+PASS topmost window under the pointer wins
+PASS floating panel above a browser is the target
+PASS windows that cannot be the target are skipped
+PASS window on a display with negative coordinates
 PASS sensitivity presets
-pinch helper core: 36 tests, 129 checks, 0 failed
+pinch helper core: 50 tests, 396 checks, 0 failed
 ~/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/host-app-tests/host-macos/Toucan 2 Helper.app: replacing existing signature
+ok   a Chromium browser bundle is recognised
+ok   an Electron app bundle is recognised
+ok   a Chrome web app shim is recognised
+ok   an app with other frameworks is not Chromium
+ok   an app without frameworks is not Chromium
+ok   a missing bundle is not Chromium
+ok   Safari is not Chromium
+ok   Google Chrome.app is recognised as Chromium
+ok   Helium.app is recognised as Chromium
 Accessibility permission for this process: yes
 ok   Command+= without a marker is passed through
 ok   all 24 events of the marked steps are swallowed
@@ -51,4 +74,9 @@ ok   after the tap was switched off a half-seen step is passed through
 ok   a gesture was open when quitting
 ok   quitting closes the open gesture
 ok   the undelivered rest of the step is dropped
+ok   Chromium target: priming frame plus the step arrive (0.5795, expected 0.5795)
+ok   the priming frame arrives as one event, not merged with a real frame
+ok   the target is remembered for the menu
+ok   correction off: only the step arrives (0.0800, expected 0.0800)
+application under the pointer right now: Dock
 PASS: pinch helper self-test

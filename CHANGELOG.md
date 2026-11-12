@@ -10,6 +10,33 @@ The firmware does not report its version; identify an image by the SHA-256 of
 its UF2 (`dist/*.uf2.sha256`). The macOS helper in `host/macos` carries the
 version of the release it was added or changed in.
 
+## 1.8.2 (2026-11-13)
+
+Fix: the helper's pinch did nothing in Chromium browsers (Helium, Chrome,
+Edge, Brave, Arc, Electron apps).
+
+- Chromium ignores a pinch until its updates multiply to more than 1.5 or
+  less than 0.667 within one gesture. The helper's steps (0.05 to 0.12 each,
+  gesture closed a quarter of a second after the last one) stayed inside that
+  dead zone unless the pinch was long. The helper's own test window and
+  applications without such a threshold were not affected, which is why the
+  self-test of 1.8.0 passed.
+- The helper now looks up the application under the pointer when a gesture
+  begins. For a Chromium application the gesture starts with one extra frame
+  that moves the browser to the edge of its threshold, so the first real step
+  already zooms. Other applications get no extra frame.
+- Chromium is recognised by the contents of the application bundle, not by a
+  list of names. The menu shows the application the last pinch went to.
+- Known side effect: a page that zooms by itself (maps, drawing tools) gets
+  the extra frame as one large zoom step at the start of each pinch, because
+  Chromium forwards every pinch update to the page. The menu item
+  "Chromium 系 browser の補正" switches the extra frame off.
+- `install.sh` clears the Accessibility permission of the previous build, so
+  macOS asks again for the new one.
+- Tests: the unit tests now include a model of Chromium's threshold taken
+  from its source; with it a short pinch fails without the fix.
+- Firmware unchanged.
+
 ## 1.8.1 (2026-11-12)
 
 The macOS helper is renamed from "Toucan Pinch" to **Toucan 2 Helper**

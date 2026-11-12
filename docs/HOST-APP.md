@@ -61,6 +61,11 @@ Implemented as "Toucan 2 Helper" (`host/macos`).
   An earlier version of this document judged it out of scope; that was wrong.
   The layout is not guaranteed by Apple, so the helper has a `--self-test`
   that checks it against the running macOS.
+* Chromium browsers apply a pinch only after it has passed a threshold
+  (product of the updates above 1.5 or below 0.667 within one gesture,
+  `RenderWidgetHostViewMac::PinchEvent`). The helper primes that threshold
+  with one extra frame when the window under the pointer belongs to a
+  Chromium application; see `host/macos/README.md`.
 * Not produced: the two-finger double-tap "smart zoom"
   (`NSEventTypeSmartMagnify`) and rotation. The same technique would cover
   them, but the keyboard has no gesture to map to them.

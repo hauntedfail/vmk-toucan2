@@ -27,6 +27,12 @@ mkdir -p "${target_dir}"
 rm -rf "${target}" "${target_dir}/Toucan Pinch.app"
 cp -R "${built}" "${target}"
 codesign --verify --strict "${target}"
+
+# The app is signed ad hoc, so macOS ties its Accessibility permission to the
+# exact build. A permission given to an earlier build looks switched on in
+# System Settings but does not apply to this one. Forget it, so macOS asks
+# again for the build that is actually installed.
+tccutil reset Accessibility local.toucan2.helper >/dev/null 2>&1 || true
 open "${target}"
 echo "==> started ${target}"
 echo "Allow it under System Settings > Privacy & Security > Accessibility if macOS asks."

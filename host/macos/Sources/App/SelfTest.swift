@@ -50,6 +50,57 @@ enum SelfTest {
         return swallowed
     }
 
+    /// The Chromium check on made-up bundles: by content, not by name.
+    private static func checkChromiumDetection() {
+        let fileManager = FileManager.default
+        let root = fileManager.temporaryDirectory
+            .appendingPathComponent("toucan2-helper-selftest-\(getpid())")
+        defer { try? fileManager.removeItem(at: root) }
+
+        func bundle(_ name: String, files: [String]) -> URL {
+            let url = root.appendingPathComponent("\(name).app")
+            for file in files {
+                let path = url.appendingPathComponent(file)
+                try? fileManager.createDirectory(at: path.deletingLastPathComponent(),
+                                                 withIntermediateDirectories: true)
+                fileManager.createFile(atPath: path.path, contents: nil)
+            }
+            return url
+        }
+
+        let browser = bundle("Browser", files: [
+            "Contents/MacOS/Browser",
+            "Contents/Frameworks/Browser Framework.framework/Versions/1.2.3/Helpers/chrome_crashpad_handler",
+        ])
+        let electron = bundle("Editor", files: [
+            "Contents/Frameworks/Electron Framework.framework/Helpers/chrome_crashpad_handler",
+        ])
+        let shim = bundle("Web App", files: ["Contents/MacOS/app_mode_loader"])
+        let native = bundle("Native", files: [
+            "Contents/MacOS/Native", "Contents/Frameworks/Other.framework/Versions/A/Other",
+        ])
+        let bare = bundle("Bare", files: ["Contents/MacOS/Bare"])
+
+        check(ChromiumDetector.isChromium(bundleURL: browser), "a Chromium browser bundle is recognised")
+        check(ChromiumDetector.isChromium(bundleURL: electron), "an Electron app bundle is recognised")
+        check(ChromiumDetector.isChromium(bundleURL: shim), "a Chrome web app shim is recognised")
+        check(!ChromiumDetector.isChromium(bundleURL: native), "an app with other frameworks is not Chromium")
+        check(!ChromiumDetector.isChromium(bundleURL: bare), "an app without frameworks is not Chromium")
+        check(!ChromiumDetector.isChromium(bundleURL: root.appendingPathComponent("Missing.app")),
+              "a missing bundle is not Chromium")
+
+        // The real thing, where installed. Safari is always there.
+        let safari = URL(fileURLWithPath: "/Applications/Safari.app")
+        if fileManager.fileExists(atPath: safari.path) {
+            check(!ChromiumDetector.isChromium(bundleURL: safari), "Safari is not Chromium")
+        }
+        for path in ["/Applications/Google Chrome.app", "/Applications/Helium.app"]
+            where fileManager.fileExists(atPath: path) {
+            check(ChromiumDetector.isChromium(bundleURL: URL(fileURLWithPath: path)),
+                  "\((path as NSString).lastPathComponent) is recognised as Chromium")
+        }
+    }
+
     static func run() -> Never {
         setbuf(stdout, nil)
         let app = NSApplication.shared
@@ -61,7 +112,11 @@ enum SelfTest {
             exit(1)
         }
         defaults.removePersistentDomain(forName: suiteName)
-        let controller = PinchController(poster: GesturePoster(target: .ownProcess), defaults: defaults)
+        var targetIsChromium = false
+        let controller = PinchController(poster: GesturePoster(target: .ownProcess), defaults: defaults) {
+            PointerTargetInfo(name: "self-test", isChromium: targetIsChromium)
+        }
+        checkChromiumDetection()
         let step = controller.sensitivity.stepMagnification
 
         print("Accessibility permission for this process: \(AXIsProcessTrusted() ? "yes" : "no")")
@@ -130,6 +185,39 @@ enum SelfTest {
             check(received.last?.phase.contains(.ended) == true, "quitting closes the open gesture")
             let delivered = received.reduce(0.0) { $0 + $1.magnification }
             check(delivered < 0 && delivered > -step, "the undelivered rest of the step is dropped")
+
+            // A Chromium browser under the pointer: the gesture is primed.
+            received.removeAll()
+            targetIsChromium = true
+            _ = feedStep(controller, key: KeyCode.equal)
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) {
+            let primed = received.reduce(0.0) { $0 + $1.magnification }
+            let expected = step + 0.4995
+            check(abs(primed - expected) < 0.002,
+                  String(format: "Chromium target: priming frame plus the step arrive (%.4f, expected %.4f)",
+                         primed, expected))
+            check(received.filter { $0.magnification > 0.4 }.count == 1,
+                  "the priming frame arrives as one event, not merged with a real frame")
+            check(controller.lastTarget?.isChromium == true, "the target is remembered for the menu")
+
+            // The correction switched off in the menu: no priming frame.
+            received.removeAll()
+            controller.primesChromium = false
+            _ = feedStep(controller, key: KeyCode.equal)
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
+            let plain = received.reduce(0.0) { $0 + $1.magnification }
+            check(abs(plain - step) < 0.002,
+                  String(format: "correction off: only the step arrives (%.4f, expected %.4f)", plain, step))
+
+            // The pointer lookup itself must work without any permission.
+            let pointer = PointerTarget().current()
+            print("application under the pointer right now: \(pointer?.name ?? "none")"
+                + (pointer?.isChromium == true ? " (Chromium)" : ""))
+
             defaults.removePersistentDomain(forName: suiteName)
             print(failures == 0 ? "PASS: pinch helper self-test" : "FAIL: \(failures) self-test check(s)")
             exit(failures == 0 ? 0 : 1)

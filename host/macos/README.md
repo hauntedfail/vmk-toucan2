@@ -32,6 +32,30 @@ by hand has no marker in front of it and is never touched.
 If the helper is not running, is switched off, or has no Accessibility
 permission, nothing is swallowed and the chord performs the ordinary zoom.
 
+### Chromium browsers
+
+Chrome, Helium, Edge, Brave, Arc and other Chromium browsers ignore a pinch
+until it has zoomed by more than 1.5x (or below 0.667x) within one gesture,
+"to avoid accidental pinches". Fingers on a trackpad cross that with one
+movement; a few pinch steps from the keyboard do not, and nothing would
+happen. When the window under the pointer belongs to a Chromium application,
+the helper therefore starts the gesture with one extra frame that takes the
+browser to the edge of that threshold. The frame is not applied as zoom; the
+first real step is. Whether an application is Chromium is read from its
+bundle (it ships Chromium's crash handler), so no list of browser names has
+to be kept. Applications that are not Chromium never get the extra frame:
+they would zoom by it.
+
+The menu shows which application the last pinch went to and whether it was
+treated as Chromium. "Chromium 系 browser の補正" switches the extra frame
+off and on.
+
+The extra frame has one side effect. Chromium also passes every pinch update
+to the page as a Ctrl+wheel event, so that pages which zoom by themselves
+(maps, drawing tools) can do so. Such a page sees the extra frame as one
+large zoom step at the start of each pinch. Switch the correction off for
+those pages; an ordinary page then needs a long pinch before it reacts.
+
 ## Build and install
 
 Needs the Swift compiler (Command Line Tools); no Xcode project.
@@ -47,8 +71,9 @@ marker and to post the gesture. The menu bar icon shows a warning sign until
 the permission is granted; conversion starts by itself once it is.
 
 The app is signed ad hoc. macOS ties the permission of such an app to its
-exact contents: after a rebuild, remove the old "Toucan 2 Helper" entry from the
-Accessibility list and allow the new one.
+exact contents, so it has to be given again after every rebuild.
+`install.sh` clears the old permission, and macOS asks again when the new
+build starts.
 
 ## Menu
 
@@ -57,6 +82,7 @@ Accessibility list and allow the new one.
 | first line | converting / switched off / permission missing |
 | pinch を変換する | switch conversion on or off |
 | 感度 | how far one pinch step zooms (弱 0.05, 中 0.08, 強 0.12) |
+| Chromium 系 browser の補正 | the extra first frame for Chromium browsers (see above) |
 | テスト画面を開く | a window that shows the gestures it receives; pinch over it |
 | ログイン時に起動 | start the helper at login |
 | 終了 | quit; the keyboard's ordinary zoom is back at once |
@@ -75,9 +101,13 @@ touched. It fails if a macOS update changes how magnify events are encoded.
 ## Privacy
 
 The helper sees every key event, as any event tap does. It looks at the key
-code of F20, `=` and `-` and at the modifier flags, and at nothing else. It
-does not log, store or transmit anything, and it opens no network connection.
-Its settings are two values in its preferences: on/off and the sensitivity.
+code of F20, `=` and `-` and at the modifier flags, and at nothing else. When
+a pinch begins it asks the system which application owns the window under the
+pointer (position and owner only; no window title or content, which is why no
+Screen Recording permission is involved) and looks into that application's
+bundle. It does not log, store or transmit anything, and it opens no network
+connection. Its settings are three values in its preferences: on/off, the sensitivity
+and the Chromium correction.
 
 ## Limits
 

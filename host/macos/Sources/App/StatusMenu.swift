@@ -68,6 +68,15 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         }
         menu.addItem(disabled(statusText))
         menu.addItem(disabled("変換した pinch: \(controller.stepsConverted) 回"))
+        if let target = controller.lastTarget {
+            let kind: String
+            if !target.isChromium {
+                kind = "補正なし"
+            } else {
+                kind = controller.primesChromium ? "Chromium 系: 補正あり" : "Chromium 系: 補正は off"
+            }
+            menu.addItem(disabled("直前の対象: \(target.name) (\(kind))"))
+        }
         menu.addItem(.separator())
 
         if controller.status == .needsPermission {
@@ -88,6 +97,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         }
         sensitivity.submenu = submenu
         menu.addItem(sensitivity)
+
+        let priming = action("Chromium 系 browser の補正", #selector(togglePriming))
+        priming.state = controller.primesChromium ? .on : .off
+        menu.addItem(priming)
 
         menu.addItem(action("テスト画面を開く", #selector(openTestWindow)))
         menu.addItem(.separator())
@@ -112,6 +125,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
     @objc private func toggleEnabled() {
         controller.isEnabled.toggle()
+    }
+
+    @objc private func togglePriming() {
+        controller.primesChromium.toggle()
     }
 
     @objc private func chooseSensitivity(_ sender: NSMenuItem) {

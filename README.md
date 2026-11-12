@@ -165,7 +165,7 @@ dist/                      prebuilt UF2 files and checksums
 | `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `895b60b3e6a70a11c33dd365aa7ac5b1592f41d398e6e65d1e634f060d905b6f` |
 | `toucan_right.uf2` | right (peripheral, trackpad) | `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a` |
 
-This is version 1.8.1; the history is in [CHANGELOG.md](CHANGELOG.md).
+This is version 1.8.2; the history is in [CHANGELOG.md](CHANGELOG.md).
 
 See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the exact versions,
 identification data and the verification performed. The per-device Ctrl/GUI

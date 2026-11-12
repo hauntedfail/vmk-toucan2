@@ -62,8 +62,54 @@ func frames(_ smoother: inout ZoomSmoother, from start: Double, ticks: Int, ever
     return out
 }
 
+/// The magnification the pinch steps asked for: priming frames are not part of it.
 func total(_ frames: [GestureFrame]) -> Double {
-    frames.filter { $0.phase == .changed }.reduce(0) { $0 + $1.magnification }
+    frames.filter { $0.phase == .changed && !$0.primesThreshold }.reduce(0) { $0 + $1.magnification }
+}
+
+/// What an application without any threshold zooms to: every real frame counts.
+func plainZoom(_ frames: [GestureFrame]) -> Double {
+    frames.filter { $0.phase == .changed && !$0.primesThreshold }
+        .reduce(1.0) { $0 * (1 + $1.magnification) }
+}
+
+/// How a Chromium browser treats a pinch, after RenderWidgetHostViewMac::PinchEvent:
+/// within one gesture the updates are ignored until their product leaves
+/// 0.667...1.5; the update that crosses and the later ones are applied.
+struct ChromiumPinch {
+    var zoom = 1.0
+    var appliedScales: [Double] = []
+    private var reached = false
+    private var unused: Float = 1
+
+    mutating func receive(_ frame: GestureFrame) {
+        switch frame.phase {
+        case .began:
+            reached = false
+            unused = 1
+        case .changed:
+            let scale = Float(1 + frame.magnification)
+            if !reached {
+                unused *= scale
+                // As in the C++: a float compared against double literals.
+                if Double(unused) < 0.667 || Double(unused) > 1.5 {
+                    reached = true
+                }
+            }
+            if reached {
+                zoom *= Double(scale)
+                appliedScales.append(Double(scale))
+            }
+        case .ended:
+            break
+        }
+    }
+
+    mutating func receive(_ frames: [GestureFrame]) {
+        for frame in frames {
+            receive(frame)
+        }
+    }
 }
 
 // ---- marker filter ---------------------------------------------------------
@@ -443,6 +489,228 @@ func testFinishEndsARunningGestureAtOnce() {
     check(smoother.finish().isEmpty, "finishing twice ends once")
 }
 
+// ---- Chromium zoom threshold ----------------------------------------------
+
+func testWithoutPrimingChromiumIgnoresAShortPinch() {
+    // The reason priming exists: three steps stay inside Chromium's dead zone.
+    var smoother = ZoomSmoother(stepMagnification: 0.08)
+    var chromium = ChromiumPinch()
+    var t = 1.0
+    for _ in 0..<3 {
+        smoother.add(.zoomIn, at: t)
+        chromium.receive(frames(&smoother, from: t, ticks: 10))
+        t += 0.08
+    }
+    chromium.receive(frames(&smoother, from: t, ticks: 200))
+    check(chromium.zoom == 1.0, "unprimed: Chromium does not zoom at all")
+}
+
+func checkPrimedPinch(_ direction: ZoomDirection, steps: Int, stepMagnification: Double,
+                      line: Int = #line) {
+    var smoother = ZoomSmoother(stepMagnification: stepMagnification)
+    smoother.primesChromiumThreshold = true
+    var chromium = ChromiumPinch()
+    var all: [GestureFrame] = []
+    var t = 1.0
+    for _ in 0..<steps {
+        smoother.add(direction, at: t)
+        all += frames(&smoother, from: t, ticks: 10)
+        t += 0.08
+    }
+    all += frames(&smoother, from: t, ticks: 300)
+    chromium.receive(all)
+
+    let wanted = plainZoom(all)
+    check(abs(chromium.zoom / wanted - 1) < 0.005,
+          "Chromium zooms as far as an app without a threshold: \(chromium.zoom) vs \(wanted)", line: line)
+    check(all.filter { $0.primesThreshold }.count == 1, "one priming frame per gesture", line: line)
+    let expected = Double(steps) * stepMagnification * (direction == .zoomIn ? 1 : -1)
+    check(abs(total(all) - expected) < 1e-9, "priming is not counted as zoom", line: line)
+    // No visible jump: nothing Chromium applies is larger than a real frame.
+    let largestReal = all.filter { $0.phase == .changed && !$0.primesThreshold }
+        .map { abs($0.magnification) }.max() ?? 0
+    check(chromium.appliedScales.allSatisfy { abs($0 - 1) <= largestReal + 1e-6 },
+          "the priming frame itself is never applied", line: line)
+    check(all.first?.phase == .began && all.last?.phase == .ended, line: line)
+}
+
+func testPrimedZoomInWorksInChromium() {
+    checkPrimedPinch(.zoomIn, steps: 1, stepMagnification: Sensitivity.low.stepMagnification)
+    checkPrimedPinch(.zoomIn, steps: 1, stepMagnification: Sensitivity.medium.stepMagnification)
+    checkPrimedPinch(.zoomIn, steps: 4, stepMagnification: Sensitivity.high.stepMagnification)
+}
+
+func testPrimedZoomOutWorksInChromium() {
+    checkPrimedPinch(.zoomOut, steps: 1, stepMagnification: Sensitivity.low.stepMagnification)
+    checkPrimedPinch(.zoomOut, steps: 1, stepMagnification: Sensitivity.medium.stepMagnification)
+    checkPrimedPinch(.zoomOut, steps: 4, stepMagnification: Sensitivity.high.stepMagnification)
+}
+
+func testPrimingIsOffByDefault() {
+    var smoother = ZoomSmoother()
+    check(!smoother.primesChromiumThreshold)
+    smoother.add(.zoomIn, at: 1.0)
+    check(!frames(&smoother, from: 1.0, ticks: 200).contains { $0.primesThreshold })
+}
+
+func testPrimingFrameStandsAlone() {
+    // Applications merge magnify events that queue up. If the priming frame
+    // and a real frame were merged, the sum would cross the threshold in one
+    // event and Chromium would apply all of it: a 1.5x jump. So the priming
+    // frame goes out on its own, and the real frame only after a pause.
+    var smoother = ZoomSmoother(stepMagnification: 0.08)
+    smoother.primesChromiumThreshold = true
+    smoother.add(.zoomIn, at: 1.0)
+
+    var primeTime: Double?
+    var firstRealTime: Double?
+    for i in 0..<200 {
+        let time = 1.0 + Double(i) * 0.008
+        let out = smoother.tick(at: time)
+        check(out.count <= 1, "one frame per tick")
+        if out.contains(where: { $0.primesThreshold }) {
+            primeTime = time
+        } else if out.contains(where: { $0.phase == .changed }), firstRealTime == nil {
+            firstRealTime = time
+        }
+    }
+    check(primeTime != nil && firstRealTime != nil)
+    if let primeTime, let firstRealTime {
+        check(firstRealTime - primeTime >= 0.02, "pause after priming: \(firstRealTime - primeTime)")
+    }
+}
+
+func testEveryGestureIsPrimedAgain() {
+    var smoother = ZoomSmoother(stepMagnification: 0.08)
+    smoother.primesChromiumThreshold = true
+    var chromium = ChromiumPinch()
+    smoother.add(.zoomIn, at: 1.0)
+    let first = frames(&smoother, from: 1.0, ticks: 300)
+    smoother.add(.zoomOut, at: 10.0)
+    let second = frames(&smoother, from: 10.0, ticks: 300)
+    chromium.receive(first + second)
+    check(first.filter { $0.primesThreshold }.count == 1)
+    check(second.filter { $0.primesThreshold }.count == 1)
+    check(abs(chromium.zoom / (plainZoom(first) * plainZoom(second)) - 1) < 0.005,
+          "in then out in two gestures: \(chromium.zoom)")
+}
+
+func testReversalRightAfterPrimingStillZooms() {
+    // Primed for zooming in, but the pinch turns before the first real frame.
+    var smoother = ZoomSmoother(stepMagnification: 0.08)
+    smoother.primesChromiumThreshold = true
+    var chromium = ChromiumPinch()
+    smoother.add(.zoomIn, at: 1.0)
+    var all = frames(&smoother, from: 1.0, ticks: 2) // began, priming frame
+    check(all.last?.primesThreshold == true)
+    smoother.add(.zoomOut, at: 1.016)
+    smoother.add(.zoomOut, at: 1.016)
+    all += frames(&smoother, from: 1.016, ticks: 300)
+    chromium.receive(all)
+    check(abs(total(all) + 0.08) < 1e-9)
+    check(abs(chromium.zoom / plainZoom(all) - 1) < 0.005,
+          "a turned pinch still zooms out: \(chromium.zoom) vs \(plainZoom(all))")
+
+    // It does so by closing the gesture and starting a new one, so the target
+    // is looked up again and no priming frame is larger than the ordinary one.
+    check(all.filter { $0.phase == .began }.count == 2, "the turned pinch is a new gesture")
+    check(all.filter { $0.phase == .ended }.count == 2)
+    check(all.last?.phase == .ended)
+    let primes = all.filter { $0.primesThreshold }.map { $0.magnification }
+    check(primes.count == 2)
+    check(primes.allSatisfy { $0 > -0.34 && $0 < 0.51 },
+          "priming frames stay at their ordinary size: \(primes)")
+}
+
+func testReversalAfterTheThresholdNeedsNoSecondPriming() {
+    var smoother = ZoomSmoother(stepMagnification: 0.08)
+    smoother.primesChromiumThreshold = true
+    var chromium = ChromiumPinch()
+    smoother.add(.zoomIn, at: 1.0)
+    var all = frames(&smoother, from: 1.0, ticks: 12) // primed, crossed, zooming
+    smoother.add(.zoomOut, at: 1.096)
+    smoother.add(.zoomOut, at: 1.096)
+    smoother.add(.zoomOut, at: 1.096)
+    all += frames(&smoother, from: 1.096, ticks: 300)
+    chromium.receive(all)
+    check(all.filter { $0.primesThreshold }.count == 1, "the threshold is crossed once per gesture")
+    check(all.filter { $0.phase == .began }.count == 1)
+    check(abs(total(all) + 0.16) < 1e-9, "got \(total(all))")
+    check(abs(chromium.zoom / plainZoom(all) - 1) < 0.005)
+}
+
+func testDefaultOutputIsExactlyTheUnprimedOne() {
+    // Applications without a threshold must see what they saw before priming
+    // existed: began, the eased frames of the step, ended. Nothing else.
+    var smoother = ZoomSmoother(stepMagnification: 0.08, easing: 0.5, smallestFrame: 0.02)
+    smoother.add(.zoomIn, at: 1.0)
+    let out = frames(&smoother, from: 1.0, ticks: 100)
+    let expected = [GestureFrame(phase: .began, magnification: 0),
+                    GestureFrame(phase: .changed, magnification: 0.04),
+                    GestureFrame(phase: .changed, magnification: 0.02),
+                    GestureFrame(phase: .changed, magnification: 0.02),
+                    GestureFrame(phase: .ended, magnification: 0)]
+    check(out.count == expected.count, "\(out)")
+    for (got, want) in zip(out, expected) {
+        check(got.phase == want.phase && abs(got.magnification - want.magnification) < 1e-12
+            && !got.primesThreshold, "\(got) vs \(want)")
+    }
+}
+
+// ---- window under the pointer ----------------------------------------------
+
+func window(_ pid: Int32, layer: Int = 0, alpha: Double = 1,
+            x: Double, y: Double, w: Double, h: Double) -> WindowEntry {
+    WindowEntry(layer: layer, alpha: alpha, bounds: CGRect(x: x, y: y, width: w, height: h),
+                ownerPID: pid)
+}
+
+func testTopmostWindowUnderThePointerWins() {
+    // Front to back, as the system lists them.
+    let windows = [window(10, x: 100, y: 100, w: 300, h: 200),
+                   window(20, x: 0, y: 0, w: 1000, h: 800)]
+    check(WindowPicker.owner(at: CGPoint(x: 150, y: 150), in: windows) == 10)
+    check(WindowPicker.owner(at: CGPoint(x: 600, y: 600), in: windows) == 20)
+    check(WindowPicker.owner(at: CGPoint(x: 2000, y: 600), in: windows) == nil)
+    check(WindowPicker.owner(at: CGPoint(x: 150, y: 150), in: []) == nil)
+}
+
+func testFloatingPanelAboveABrowserIsTheTarget() {
+    // A picture-in-picture or always-on-top panel (layer 3) over a browser:
+    // the gesture goes to the panel, so the panel decides about priming.
+    let windows = [window(30, layer: 3, x: 100, y: 100, w: 200, h: 150),
+                   window(20, x: 0, y: 0, w: 1000, h: 800)]
+    check(WindowPicker.owner(at: CGPoint(x: 150, y: 150), in: windows) == 30)
+    check(WindowPicker.owner(at: CGPoint(x: 500, y: 500), in: windows) == 20)
+}
+
+func testWindowsThatCannotBeTheTargetAreSkipped() {
+    let windows = [window(1, layer: 25, x: 0, y: 0, w: 3000, h: 2000),   // status / overlay level
+                   window(2, layer: 24, x: 0, y: 0, w: 3000, h: 24),     // menu bar
+                   window(3, alpha: 0, x: 0, y: 0, w: 3000, h: 2000),    // invisible
+                   window(4, layer: -2147483603, x: 0, y: 0, w: 3000, h: 2000), // desktop
+                   window(5, x: 0, y: 0, w: 1000, h: 800)]
+    check(WindowPicker.owner(at: CGPoint(x: 10, y: 10), in: windows) == 5)
+    check(WindowPicker.owner(at: CGPoint(x: 2000, y: 1000), in: windows) == nil,
+          "over the bare desktop there is no target")
+}
+
+func testWindowOnADisplayWithNegativeCoordinates() {
+    // A display placed left of or above the main one.
+    let windows = [window(7, x: -1920, y: -200, w: 1920, h: 1080)]
+    check(WindowPicker.owner(at: CGPoint(x: -500, y: 100), in: windows) == 7)
+    check(WindowPicker.owner(at: CGPoint(x: 5, y: 100), in: windows) == nil)
+}
+
+func testPrimingSettingDoesNotChangeARunningGesture() {
+    var smoother = ZoomSmoother(stepMagnification: 0.08)
+    smoother.add(.zoomIn, at: 1.0)
+    var all = frames(&smoother, from: 1.0, ticks: 3)
+    smoother.primesChromiumThreshold = true // the pointer moved over another app
+    all += frames(&smoother, from: 1.024, ticks: 300)
+    check(!all.contains { $0.primesThreshold }, "decided when the gesture begins")
+}
+
 func testSensitivityPresets() {
     check(Sensitivity.allCases.count == 3)
     check(Sensitivity.low.stepMagnification < Sensitivity.medium.stepMagnification)
@@ -489,6 +757,20 @@ let tests: [(String, () -> Void)] = [
     ("reversing mid-gesture conserves the total", testReversingMidGestureConservesTheTotal),
     ("no frame is larger than what is pending", testNoFrameIsLargerThanWhatIsPending),
     ("finish ends a running gesture at once", testFinishEndsARunningGestureAtOnce),
+    ("without priming Chromium ignores a short pinch", testWithoutPrimingChromiumIgnoresAShortPinch),
+    ("primed zoom-in works in Chromium", testPrimedZoomInWorksInChromium),
+    ("primed zoom-out works in Chromium", testPrimedZoomOutWorksInChromium),
+    ("priming is off by default", testPrimingIsOffByDefault),
+    ("priming frame stands alone", testPrimingFrameStandsAlone),
+    ("every gesture is primed again", testEveryGestureIsPrimedAgain),
+    ("reversal right after priming still zooms", testReversalRightAfterPrimingStillZooms),
+    ("priming setting does not change a running gesture", testPrimingSettingDoesNotChangeARunningGesture),
+    ("reversal after the threshold needs no second priming", testReversalAfterTheThresholdNeedsNoSecondPriming),
+    ("default output is exactly the unprimed one", testDefaultOutputIsExactlyTheUnprimedOne),
+    ("topmost window under the pointer wins", testTopmostWindowUnderThePointerWins),
+    ("floating panel above a browser is the target", testFloatingPanelAboveABrowserIsTheTarget),
+    ("windows that cannot be the target are skipped", testWindowsThatCannotBeTheTargetAreSkipped),
+    ("window on a display with negative coordinates", testWindowOnADisplayWithNegativeCoordinates),
     ("sensitivity presets", testSensitivityPresets),
 ]
 

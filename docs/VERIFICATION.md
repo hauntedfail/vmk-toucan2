@@ -6,9 +6,38 @@ section 1 onwards and the logs directly in `docs/verification/` record the
 original Ctrl/GUI feature build. Current artifact hashes are in `dist/*.sha256`.
 A passing build or host test is not a claim about physical typing.
 
-## Current: macOS pinch helper "Toucan 2 Helper" (1.8.1)
+## Current: macOS pinch helper "Toucan 2 Helper" (1.8.2)
 
-Added in 1.8.0 as "Toucan Pinch" and renamed in 1.8.1; nothing else changed.
+Added in 1.8.0 as "Toucan Pinch", renamed in 1.8.1, fixed for Chromium
+browsers in 1.8.2.
+
+- **Owner's result with 1.8.1 (2026-11-12): failed in the browser.** The
+  gesture showed in the helper's test window but did nothing in the browser
+  (Helium). Cause: Chromium applies a pinch only after its updates multiply
+  to more than 1.5 or less than 0.667 within one gesture
+  (`RenderWidgetHostViewMac::PinchEvent`); a few steps of 0.08 never get
+  there. The checks of 1.8.0 did not catch it because they only showed that
+  magnify events arrive, not what a browser does with them.
+- Fix in 1.8.2: for a Chromium application under the pointer the gesture
+  starts with a priming frame. The unit tests contain a model of the
+  Chromium logic written from its source: without priming a three-step pinch
+  leaves its zoom at 1.0 (this test reproduces the failure); with priming it
+  zooms as far as an application without a threshold, in both directions and
+  at all three sensitivities, and the priming frame itself is never applied.
+  The self-test checks that the priming frame arrives as an event of its own
+  and that Chrome, Helium and Safari are told apart by their bundles.
+- Review of the fix: no critical finding; it re-read the Chromium sources
+  (including the builder that turns the event into a pinch update) and
+  confirmed the model. Changed after it: the window under the pointer is
+  picked among floating panels too, not only ordinary windows; a pinch that
+  turns before it crossed the threshold starts a new gesture instead of
+  sending a larger priming frame; only positive Chromium results are cached.
+  Read from the Chromium sources afterwards: a priming frame cannot be merged
+  with a real frame into one applied update, but it does reach the page as a
+  Ctrl+wheel event, which pages that zoom by themselves act on (documented;
+  the correction can be switched off in the menu).
+- Still a model, not the browser: whether Helium zooms has to be seen on the
+  keyboard.
 
 Requirement: on macOS the trackpad pinch must zoom like an Apple trackpad's
 pinch (the view under the pointer, not the page size), over USB and
@@ -18,8 +47,8 @@ the Mac by `host/macos`.
 - Feasibility on the running system (macOS 26.6.2): a `CGEvent` of type 29
   with the zoom fields set arrives in AppKit as `NSEventTypeMagnify` with the
   phases began / changed / ended.
-- Unit tests of the pure logic (`host/macos/Sources/Core`, no AppKit): 36
-  tests, 129 checks. They cover which key events are swallowed (only a chord
+- Unit tests of the pure logic (`host/macos/Sources/Core`, no AppKit): 50
+  tests (36 before the Chromium fix). They cover which key events are swallowed (only a chord
   directly after the F20 marker, both modifier orders, held modifiers,
   key repeat, a lost key-up, the 150 ms window, disabling in the middle) and
   the gesture frames (began once, ended once, magnification adds up exactly,
