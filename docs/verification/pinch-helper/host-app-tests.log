@@ -23,6 +23,9 @@ PASS disabling in the middle forgets the marker
 PASS two markers in a row are one step
 PASS marker auto-repeat is swallowed
 PASS shifted chord still counts
+PASS smart zoom marker is swallowed and reported once
+PASS smart zoom marker passes when conversion is unavailable
+PASS smart zoom marker leaves a pinch step alone
 PASS idle smoother emits nothing
 PASS one step is one complete gesture
 PASS zoom out is negative
@@ -48,7 +51,7 @@ PASS floating panel above a browser is the target
 PASS windows that cannot be the target are skipped
 PASS window on a display with negative coordinates
 PASS sensitivity presets
-pinch helper core: 50 tests, 396 checks, 0 failed
+pinch helper core: 53 tests, 408 checks, 0 failed
 ~/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/host-app-tests/host-macos/Toucan 2 Helper.app: replacing existing signature
 ok   a Chromium browser bundle is recognised
 ok   an Electron app bundle is recognised
@@ -60,10 +63,15 @@ ok   Safari is not Chromium
 ok   Google Chrome.app is recognised as Chromium
 ok   Helium.app is recognised as Chromium
 Accessibility permission for this process: yes
+ok   the smart zoom marker is swallowed
+ok   and so is its key-up
 ok   Command+= without a marker is passed through
+ok   one smart magnify event arrives (1 received)
+ok   smart zoom produces no pinch
+ok   it is counted for the menu
 ok   all 24 events of the marked steps are swallowed
 ok   4 steps converted
-ok   magnify events arrive (31 received)
+ok   magnify events arrive (32 received)
 ok   the gesture starts with phase began
 ok   the gesture finishes with phase ended
 ok   one gesture for the whole pinch

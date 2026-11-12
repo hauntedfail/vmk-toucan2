@@ -46,7 +46,11 @@ ${cc} ${common_flags} \
 # src/cg_nav.c compiled for real against ZMK's own key macros; needs ZMK_APP).
 "${repo_dir}/scripts/test-cg-keys.sh"
 
-# 5. Hold-tap resolver (src/behavior_hold_tap_qmk.c compiled for real). With
+# 5. Two-finger double tap on the trackpad (src/input_processor_double_tap.c
+# compiled for real).
+"${repo_dir}/scripts/test-double-tap.sh"
+
+# 5b. Hold-tap resolver (src/behavior_hold_tap_qmk.c compiled for real). With
 # ZMK_APP set it is also compared against the upstream ZMK resolver.
 "${repo_dir}/scripts/test-hold-tap.sh"
 

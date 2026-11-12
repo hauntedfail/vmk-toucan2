@@ -66,6 +66,19 @@
         };
 
         /*
+         * Smart zoom (macOS: zoom to the content under the pointer, and
+         * back). Sends the F19 marker for the helper app; without the helper
+         * it does nothing. Used by the two-finger double tap of the trackpad
+         * and assignable to a key in ZMK Studio.
+         */
+        cg_smart_zoom: cg_smart_zoom {
+            compatible = "zmk,behavior-cg-zoom";
+            #binding-cells = <0>;
+            direction = "smart";
+            display-name = "Smart Zoom";
+        };
+
+        /*
          * OS-aware browser navigation: Command+[ / Command+] in macOS mode,
          * Alt+Left / Alt+Right in Windows mode. Assign these to the keys you
          * want to use for browser back/forward.

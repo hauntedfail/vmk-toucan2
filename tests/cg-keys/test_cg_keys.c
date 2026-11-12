@@ -59,10 +59,12 @@ bool cg_toggle_is_enabled(void) { return host_mac_mode; }
 
 static struct cg_zoom_config host_zoom_in = {.direction = CG_ZOOM_IN};
 static struct cg_zoom_config host_zoom_out = {.direction = CG_ZOOM_OUT};
+static struct cg_zoom_config host_zoom_smart = {.direction = CG_ZOOM_SMART};
 static struct cg_nav_config host_nav_back = {.direction = CG_NAV_BACK};
 static struct cg_nav_config host_nav_forward = {.direction = CG_NAV_FORWARD};
 static const struct device host_zoom_in_device = {.config = &host_zoom_in};
 static const struct device host_zoom_out_device = {.config = &host_zoom_out};
+static const struct device host_zoom_smart_device = {.config = &host_zoom_smart};
 static const struct device host_nav_back_device = {.config = &host_nav_back};
 static const struct device host_nav_forward_device = {.config = &host_nav_forward};
 
@@ -72,6 +74,9 @@ const struct device *zmk_behavior_get_binding(const char *name) {
     }
     if (strcmp(name, "zoom_out") == 0) {
         return &host_zoom_out_device;
+    }
+    if (strcmp(name, "zoom_smart") == 0) {
+        return &host_zoom_smart_device;
     }
     if (strcmp(name, "nav_back") == 0) {
         return &host_nav_back_device;
@@ -156,6 +161,25 @@ static void test_zoom_chord_is_the_same_in_both_modes(void) {
     CHECK(host_events[2].encoded == LC(MINUS));
 }
 
+/* Smart zoom: the F19 marker alone, no chord (there is no shortcut for it). */
+static void test_smart_zoom_is_the_f19_marker_alone(void) {
+    reset();
+    CHECK(press(&cg_zoom_driver_api, "zoom_smart") == 0);
+    CHECK(host_event_count == 2);
+    check_tap(0, F19);
+    CHECK(SELECT_MODS(host_events[0].encoded) == 0);
+    CHECK(F19 != F20);
+
+    reset();
+    host_fail_at = 0;
+    CHECK(press(&cg_zoom_driver_api, "zoom_smart") == -ENOMEM);
+    CHECK(host_event_count == 1);
+
+    CHECK(CG_ZOOM_DIRECTION_FROM_STR("in") == CG_ZOOM_IN);
+    CHECK(CG_ZOOM_DIRECTION_FROM_STR("out") == CG_ZOOM_OUT);
+    CHECK(CG_ZOOM_DIRECTION_FROM_STR("smart") == CG_ZOOM_SMART);
+}
+
 static void test_zoom_errors(void) {
     reset();
     CHECK(press(&cg_zoom_driver_api, "missing") == -ENODEV);
@@ -203,6 +227,7 @@ int main(void) {
     test_zoom_out_is_ctrl_minus();
     test_zoom_directions_differ();
     test_zoom_chord_is_the_same_in_both_modes();
+    test_smart_zoom_is_the_f19_marker_alone();
     test_zoom_errors();
     test_nav_keys();
 

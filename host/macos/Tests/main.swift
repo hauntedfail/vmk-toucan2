@@ -366,6 +366,41 @@ func testShiftedChordStillCounts() {
     check(decisions.compactMap { $0.step } == [.zoomIn])
 }
 
+// ---- smart zoom marker -----------------------------------------------------
+
+let smartZoom = FilterDecision(swallow: true, step: nil, smartZoom: true)
+
+func testSmartZoomMarkerIsSwallowedAndReportedOnce() {
+    // The firmware sends F19 for a two-finger double tap on the trackpad.
+    var filter = MarkerFilter()
+    check(filter.handle(down(KeyCode.f19, at: 1.0), canConvert: true) == smartZoom)
+    check(filter.handle(down(KeyCode.f19, at: 1.4, isRepeat: true), canConvert: true) == swallow,
+          "auto-repeat is not a second smart zoom")
+    check(filter.handle(up(KeyCode.f19, at: 1.5), canConvert: true) == swallow)
+    check(filter.handle(down(KeyCode.f19, at: 2.0), canConvert: true) == smartZoom)
+    check(filter.handle(up(KeyCode.f19, at: 2.01), canConvert: true) == swallow)
+}
+
+func testSmartZoomMarkerPassesWhenConversionIsUnavailable() {
+    var filter = MarkerFilter()
+    check(filter.handle(down(KeyCode.f19, at: 1.0), canConvert: false) == pass)
+    check(filter.handle(up(KeyCode.f19, at: 1.01), canConvert: false) == pass)
+    // A key-up whose key-down was passed is passed too.
+    check(filter.handle(down(KeyCode.f19, at: 2.0), canConvert: false) == pass)
+    check(filter.handle(up(KeyCode.f19, at: 2.01), canConvert: true) == pass)
+}
+
+func testSmartZoomMarkerLeavesAPinchStepAlone() {
+    var filter = MarkerFilter()
+    _ = filter.handle(down(KeyCode.f19, at: 1.0), canConvert: true)
+    _ = filter.handle(up(KeyCode.f19, at: 1.01), canConvert: true)
+    let decisions = run(&filter, pinchStep(KeyCode.equal, cmd, at: 1.02))
+    check(decisions.allSatisfy { $0.swallow && !$0.smartZoom })
+    check(decisions.compactMap { $0.step } == [.zoomIn])
+    // And a pinch marker does not turn the next key into a smart zoom.
+    check(filter.handle(down(keyA, at: 2.0), canConvert: true) == pass)
+}
+
 // ---- zoom smoother ---------------------------------------------------------
 
 func testIdleSmootherEmitsNothing() {
@@ -747,6 +782,9 @@ let tests: [(String, () -> Void)] = [
     ("two markers in a row are one step", testTwoMarkersInARowAreOneStep),
     ("marker auto-repeat is swallowed", testMarkerAutoRepeatIsSwallowed),
     ("shifted chord still counts", testShiftedChordStillCounts),
+    ("smart zoom marker is swallowed and reported once", testSmartZoomMarkerIsSwallowedAndReportedOnce),
+    ("smart zoom marker passes when conversion is unavailable", testSmartZoomMarkerPassesWhenConversionIsUnavailable),
+    ("smart zoom marker leaves a pinch step alone", testSmartZoomMarkerLeavesAPinchStepAlone),
     ("idle smoother emits nothing", testIdleSmootherEmitsNothing),
     ("one step is one complete gesture", testOneStepIsOneCompleteGesture),
     ("zoom out is negative", testZoomOutIsNegative),

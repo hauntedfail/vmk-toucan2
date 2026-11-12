@@ -30,6 +30,14 @@ final class MagnifyView: NSView {
         needsDisplay = true
     }
 
+    /// Smart zoom toggles between the plain view and a zoomed one.
+    override func smartMagnify(with event: NSEvent) {
+        eventCount += 1
+        scale = scale > 1.01 ? 1.0 : 2.0
+        lastPhase = "smart zoom"
+        needsDisplay = true
+    }
+
     func reset() {
         scale = 1.0
         eventCount = 0
@@ -66,7 +74,7 @@ final class TestWindowController: NSObject {
             let created = NSWindow(contentRect: view.frame,
                                    styleMask: [.titled, .closable, .resizable],
                                    backing: .buffered, defer: false)
-            created.title = "Toucan 2 Helper テスト: この上で pinch する"
+            created.title = "Toucan 2 Helper テスト: この上で 2 本指 double tap / pinch"
             created.contentView = view
             created.isReleasedWhenClosed = false
             created.center()

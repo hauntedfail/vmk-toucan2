@@ -19,5 +19,8 @@ properties:
     enum:
       - "in"
       - "out"
+      - "smart"
     description: |
-      "in" for zoom in, "out" for zoom out.
+      "in" for zoom in, "out" for zoom out. "smart" sends only the F19
+      marker, which the macOS helper turns into the system's smart zoom
+      (the two-finger double tap of an Apple trackpad).

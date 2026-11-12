@@ -62,11 +62,12 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         let statusText: String
         switch controller.status {
-        case .converting: statusText = "動作中: pinch を gesture に変換している"
-        case .disabled: statusText = "停止中: pinch は keyboard の zoom のまま"
+        case .converting: statusText = "動作中"
+        case .disabled: statusText = "停止中: 変換していない"
         case .needsPermission: statusText = "アクセシビリティ権限が必要"
         }
         menu.addItem(disabled(statusText))
+        menu.addItem(disabled("スマートズーム: \(controller.smartZoomsConverted) 回"))
         menu.addItem(disabled("変換した pinch: \(controller.stepsConverted) 回"))
         if let target = controller.lastTarget {
             let kind: String
@@ -82,7 +83,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         if controller.status == .needsPermission {
             menu.addItem(action("アクセシビリティ設定を開く…", #selector(openAccessibilitySettings)))
         } else {
-            let toggle = action("pinch を変換する", #selector(toggleEnabled))
+            let toggle = action("変換する (スマートズームと pinch)", #selector(toggleEnabled))
             toggle.state = controller.isEnabled ? .on : .off
             menu.addItem(toggle)
         }

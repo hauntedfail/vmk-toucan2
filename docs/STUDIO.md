@@ -73,6 +73,12 @@ the computer: after pairing a profile with a different computer, press the
 toggle key once if that computer needs the other setting. "Browser Back",
 "Browser Forward" and the pinch zoom use the same per-device state.
 
+## Smart Zoom
+
+"Smart Zoom" sends the marker that Toucan 2 Helper turns into macOS smart
+zoom at the pointer. The trackpad's two-finger double tap already uses it; it
+can also be assigned to a key. Without the helper it does nothing.
+
 ## Mod-Tap quick tap
 
 The existing **Mod-Tap** (`mod_tap`, `&mt`) keeps its device name, compatible,

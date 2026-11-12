@@ -17,6 +17,8 @@ enum GestureEventLayout {
     static let magnificationField: UInt32 = 113
     static let phaseField: UInt32 = 132
     static let hidEventTypeZoom: Int64 = 8
+    /// "Zoom toggle": the two-finger double tap, NSEventTypeSmartMagnify.
+    static let hidEventTypeZoomToggle: Int64 = 22
 
     /// IOHIDEventPhaseBits.
     static func phaseBits(_ phase: GesturePhase) -> Int64 {
@@ -38,6 +40,32 @@ enum GestureTarget {
 struct GesturePoster {
     let target: GestureTarget
 
+    /// Smart zoom at the pointer: the application zooms to the content under
+    /// it, or back out. One event, no phases.
+    @discardableResult
+    func postSmartZoom() -> Bool {
+        guard let event = CGEvent(source: nil),
+              let type = CGEventType(rawValue: GestureEventLayout.gestureEventType),
+              let hidType = CGEventField(rawValue: GestureEventLayout.hidEventTypeField)
+        else {
+            return false
+        }
+        event.type = type
+        event.flags = []
+        event.setIntegerValueField(hidType, value: GestureEventLayout.hidEventTypeZoomToggle)
+        send(event)
+        return true
+    }
+
+    private func send(_ event: CGEvent) {
+        switch target {
+        case .system:
+            event.post(tap: .cghidEventTap)
+        case .ownProcess:
+            event.postToPid(getpid())
+        }
+    }
+
     /// Returns false when the event could not be created.
     @discardableResult
     func post(_ frame: GestureFrame) -> Bool {
@@ -58,13 +86,7 @@ struct GesturePoster {
         event.setIntegerValueField(hidType, value: GestureEventLayout.hidEventTypeZoom)
         event.setDoubleValueField(magnification, value: frame.magnification)
         event.setIntegerValueField(phase, value: GestureEventLayout.phaseBits(frame.phase))
-
-        switch target {
-        case .system:
-            event.post(tap: .cghidEventTap)
-        case .ownProcess:
-            event.postToPid(getpid())
-        }
+        send(event)
         return true
     }
 }

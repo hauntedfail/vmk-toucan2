@@ -66,9 +66,12 @@ Implemented as "Toucan 2 Helper" (`host/macos`).
   `RenderWidgetHostViewMac::PinchEvent`). The helper primes that threshold
   with one extra frame when the window under the pointer belongs to a
   Chromium application; see `host/macos/README.md`.
-* Not produced: the two-finger double-tap "smart zoom"
-  (`NSEventTypeSmartMagnify`) and rotation. The same technique would cover
-  them, but the keyboard has no gesture to map to them.
+* Smart zoom (`NSEventTypeSmartMagnify`, the two-finger double tap of an
+  Apple trackpad) is produced the same way, with HID event type "zoom
+  toggle". The firmware recognises a two-finger double tap on the trackpad
+  and sends an F19 marker (`src/input_processor_double_tap.c`,
+  `&cg_smart_zoom`); the helper swallows it and posts the event.
+* Not produced: rotation. The keyboard has no gesture to map to it.
 * Why not on the keyboard alone: macOS recognises gestures only for Apple's
   own trackpads, whose driver takes raw finger contacts in a proprietary
   format. A keyboard would have to impersonate a Magic Trackpad completely.
@@ -114,6 +117,7 @@ action, but it is not required.
 | Property | Value |
 | --- | --- |
 | Marker | HID keyboard usage F20 (0x6F), tap |
+| Smart zoom marker | HID keyboard usage F19 (0x6E), tap, nothing after it |
 | Standard chord | `Ctrl+=` / `Ctrl+-`; becomes `Command+=/-` with the Ctrl/GUI swap on |
 | Order | marker tap, then chord tap, per pinch step |
 | Suppression window | app-defined; 250–500 ms suggested |

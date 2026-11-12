@@ -3,6 +3,7 @@
 #include <dt-bindings/zmk/input_transform.h>
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/matrix_transform.h>
+#include <dt-bindings/zmk/pointing.h>
 #include <physical_layouts.dtsi>
 
 //#define TOUCAN_WIN_MODE
@@ -121,6 +122,24 @@
             bindings  = <&mo 4>;            // Activate Layer 4 while held &mo 4
         };
 
+        /*
+         * Two-finger tap. The trackpad reports it as the right mouse button.
+         * While the Ctrl/GUI swap is on (the host is a Mac), two of them in
+         * quick succession are smart zoom, as on an Apple trackpad, and a
+         * single one is the right click after a short wait. On other hosts
+         * the tap stays an immediate right click. Enabled on the left half;
+         * see src/input_processor_double_tap.c.
+         */
+        two_finger_double_tap: two_finger_double_tap {
+            compatible = "zmk,input-processor-double-tap";
+            status = "disabled";
+            #input-processor-cells = <0>;
+            code = <INPUT_BTN_1>;
+            window-ms = <250>;
+            bindings = <&mkp RCLK>, <&cg_smart_zoom>;
+            require-cg-swap;
+        };
+
         swipe_button_mapper: swipe_button_mapper {
             compatible = "zmk,input-processor-behaviors";
             #input-processor-cells = <0>;
@@ -148,7 +167,7 @@
         compatible = "zmk,input-listener";
         status = "disabled";
         device = <&trackpad_split>;
-        input-processors = <&zip_xy_scaler 100 100>, <&zip_scroll_scaler 1 20>, <&zip_zoom_mapper>, <&is_touching_processor>, <&swipe_button_mapper>;
+        input-processors = <&zip_xy_scaler 100 100>, <&zip_scroll_scaler 1 20>, <&zip_zoom_mapper>, <&is_touching_processor>, <&two_finger_double_tap>, <&swipe_button_mapper>;
         scroller {
             layers = <1 2>;
             input-processors = <

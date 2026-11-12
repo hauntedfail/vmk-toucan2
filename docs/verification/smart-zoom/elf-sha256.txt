@@ -1,0 +1,2 @@
+ff8a1c7b90e04f6085f58e4bbbc494b39bd24ff2b262cdcd4573f85abb81342d  toucan_left_zg_studio/zephyr/zmk.elf
+e43919cc56c2063a508581283f3e409577b0037dd1700ff512de2283d2cf6f0e  toucan_right/zephyr/zmk.elf

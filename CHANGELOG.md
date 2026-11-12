@@ -10,6 +10,33 @@ The firmware does not report its version; identify an image by the SHA-256 of
 its UF2 (`dist/*.uf2.sha256`). The macOS helper in `host/macos` carries the
 version of the release it was added or changed in.
 
+## 1.9.0 (2026-11-13)
+
+macOS smart zoom from the trackpad: two-finger double tap zooms to the
+content under the pointer, and back, as on an Apple trackpad.
+
+- Firmware: a new input processor (`src/input_processor_double_tap.c`) on the
+  left half. The trackpad reports a two-finger tap as the right mouse button.
+  On an endpoint whose Ctrl/GUI swap is on (the host is a Mac), two such taps
+  within 250 ms send the smart zoom marker (F19); a single tap is the right
+  click, 250 ms later than before. On other endpoints nothing changes: the
+  right click is immediate.
+- Firmware: new behavior "Smart Zoom" (`&cg_smart_zoom`), also assignable to a
+  key in ZMK Studio. Existing saved bindings keep their behavior IDs.
+- Helper (Toucan 2 Helper 1.9.0): the F19 marker is swallowed and answered
+  with the system's smart magnify event at the pointer. Without the helper a
+  double tap does nothing on a Mac (there is no shortcut to fall back on).
+- While a layer with its own trackpad processors is held (the scroll layers
+  1 and 2), a two-finger tap stays an immediate right click.
+- The pinch conversion of 1.8.x is unchanged.
+- Left UF2: 690176 bytes, SHA-256
+  `7d6cd18a52c46d2a0ead17d26443776f910626225b2a11f14ca51a9f8ace4773`.
+  Right UF2 unchanged:
+  `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a`.
+- The rollback image is the 1.7.1 left UF2
+  (`895b60b3e6a70a11c33dd365aa7ac5b1592f41d398e6e65d1e634f060d905b6f`,
+  `git show v1.7.1:dist/toucan_left_zg_studio.uf2`).
+
 ## 1.8.2 (2026-11-13)
 
 Fix: the helper's pinch did nothing in Chromium browsers (Helium, Chrome,

@@ -125,6 +125,23 @@ enum SelfTest {
             received.append((Double(event.magnification), event.phase))
             return event
         }
+        var smartZooms = 0
+        NSEvent.addLocalMonitorForEvents(matching: [.smartMagnify]) { event in
+            smartZooms += 1
+            return event
+        }
+
+        // Smart zoom: the F19 marker becomes one smart magnify event.
+        if let down = keyEvent(KeyCode.f19, down: true, flags: []),
+           let up = keyEvent(KeyCode.f19, down: false, flags: []) {
+            check(controller.handle(type: .keyDown, event: down) == nil, "the smart zoom marker is swallowed")
+            check(controller.handle(type: .keyUp, event: up) == nil, "and so is its key-up")
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            check(smartZooms == 1, "one smart magnify event arrives (\(smartZooms) received)")
+            check(received.isEmpty, "smart zoom produces no pinch")
+            check(controller.smartZoomsConverted == 1, "it is counted for the menu")
+        }
 
         // A chord typed by hand: no marker, must pass.
         if let typed = keyEvent(KeyCode.equal, down: true, flags: .maskCommand) {

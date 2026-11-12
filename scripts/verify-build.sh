@@ -199,6 +199,14 @@ if central:
                  - int(config.get("CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS", "0")))
     check("six endpoints (USB + five BLE profiles), as the host tests assume",
           config.get("CONFIG_ZMK_BLE") == "y" and endpoints == 6, str(endpoints))
+    check("two-finger double tap processor is linked on the central half",
+          "ip_double_tap_handle_event" in defined and "ip_double_tap_window_closed" in defined)
+    check("two-finger double tap is wired: right click, then smart zoom, macOS only",
+          re.search(r"two_finger_double_tap\s*\{[^}]*compatible = \"zmk,input-processor-double-tap\";"
+                    r"[^}]*bindings = < &mkp 0x2 >, < &cg_smart_zoom >;[^}]*require-cg-swap;", dts, re.S)
+          is not None)
+    check("the trackpad listener runs the double tap processor",
+          re.search(r"input-processors = <[^;]*&two_finger_double_tap[^;]*;", dts) is not None)
     check(
         "Ctrl/GUI swap state is kept per endpoint on the central half",
         "cg_toggle_endpoint_states" in defined and "cg_toggle_endpoint_states_known" in defined,
@@ -216,6 +224,8 @@ else:
         "no HID report wrapper on the peripheral half",
         "__wrap_zmk_hid_get_keyboard_report" not in symbols,
     )
+    check("no double tap processor on the peripheral half",
+          "ip_double_tap_handle_event" not in symbols)
     check(
         "no per-endpoint Ctrl/GUI swap state on the peripheral half",
         "cg_toggle_endpoint_states" not in symbols and "cg_toggle_state" in symbols,

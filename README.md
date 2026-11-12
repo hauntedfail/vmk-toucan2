@@ -63,6 +63,18 @@ pointer and the page size does not change. It works over USB and Bluetooth
 alike and needs no firmware change. The protocol and why the gesture cannot
 come from the keyboard alone are in [docs/HOST-APP.md](docs/HOST-APP.md).
 
+### Smart zoom
+
+Two-finger double tap on the trackpad is macOS smart zoom: the application
+zooms to the content under the pointer, and back on the next double tap. The
+firmware recognises the double tap (`src/input_processor_double_tap.c`) and
+sends an F19 marker; Toucan 2 Helper turns it into the system's smart magnify
+event. This is active on endpoints whose Ctrl/GUI swap is on. There, a single
+two-finger tap is still the right click, 250 ms later than before, because
+the keyboard has to wait for a possible second tap; macOS does the same on
+its own trackpads. On other endpoints the tap is an immediate right click.
+"Smart Zoom" can also be put on a key in ZMK Studio.
+
 Browser back/forward works without any app. `&cg_back` and `&cg_forward`
 send Command+[ / Command+] in macOS mode and Alt+Left / Alt+Right in Windows
 mode, all from the firmware; the host only sees the Toucan2 HID device.
@@ -141,7 +153,8 @@ boards/shields/            Toucan2 shields, display shield (unmodified upstream)
 src/                       the module implementation
   cg_toggle.c              toggle behavior, persistence, deep-sleep flush
   cg_toggle_report.c       HID report wrapper (the actual exchange)
-  cg_zoom.c                pinch zoom behavior (F20 marker + standard chord)
+  cg_zoom.c                pinch zoom behavior (F20 marker + standard chord), smart zoom marker
+  input_processor_double_tap.c  two-finger tap vs double tap on the trackpad
   cg_toggle.h              modifier exchange and state helper functions
   behavior_hold_tap_qmk.c  ZMK hold-tap resolver + release-based quick tap
 dts/                       behavior DT binding and cg_toggle.dtsi
@@ -162,15 +175,15 @@ dist/                      prebuilt UF2 files and checksums
 
 | file | half | SHA-256 |
 | --- | --- | --- |
-| `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `895b60b3e6a70a11c33dd365aa7ac5b1592f41d398e6e65d1e634f060d905b6f` |
+| `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `7d6cd18a52c46d2a0ead17d26443776f910626225b2a11f14ca51a9f8ace4773` |
 | `toucan_right.uf2` | right (peripheral, trackpad) | `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a` |
 
-This is version 1.8.2; the history is in [CHANGELOG.md](CHANGELOG.md).
+This is version 1.9.0; the history is in [CHANGELOG.md](CHANGELOG.md).
 
 See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the exact versions,
 identification data and the verification performed. The per-device Ctrl/GUI
-state (1.7.0), the pinch zoom fix (1.7.1) and the Mod-Tap quick tap (1.6.0)
-have not been accepted on the keyboard yet; use the procedure in
+state (1.7.0), the pinch zoom fix (1.7.1), smart zoom (1.9.0) and the Mod-Tap
+quick tap (1.6.0) have not been accepted on the keyboard yet; use the procedure in
 [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Building

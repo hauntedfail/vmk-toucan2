@@ -2,8 +2,9 @@
 
 These files were built from the source in this repository with the pinned
 toolchain and dependencies listed in [../docs/VERIFICATION.md](../docs/VERIFICATION.md).
-This is version 1.7.1 (see [../CHANGELOG.md](../CHANGELOG.md)). The left image
-keeps the Ctrl/GUI swap state per connected device (USB and each Bluetooth
+This is version 1.9.0 (see [../CHANGELOG.md](../CHANGELOG.md)). The left image
+recognises the trackpad's two-finger double tap (smart zoom on macOS), keeps
+the Ctrl/GUI swap state per connected device (USB and each Bluetooth
 profile), sends the correct pinch zoom chord, and contains the release-based
 Mod-Tap quick tap of 1.6.0. Host
 tests, build and static checks pass. It has not been accepted on the keyboard
@@ -13,13 +14,13 @@ The right image is byte-identical to the previous one.
 
 | File | Half / role | Size (bytes) | SHA-256 |
 | --- | --- | --- | --- |
-| `toucan_left_zg_studio.uf2` | left half: central, display, trackpad, ZMK Studio over USB | 688 640 | `895b60b3e6a70a11c33dd365aa7ac5b1592f41d398e6e65d1e634f060d905b6f` |
+| `toucan_left_zg_studio.uf2` | left half: central, display, trackpad, ZMK Studio over USB | 690 176 | `7d6cd18a52c46d2a0ead17d26443776f910626225b2a11f14ca51a9f8ace4773` |
 | `toucan_right.uf2` | right half: peripheral, trackpad | 388 608 | `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a` |
 
 The `.sha256` files can be checked with
 `shasum -a 256 -c <file>.sha256` (or `sha256sum -c`). The hashes of the
 unstripped ELF build outputs are recorded in
-[../docs/verification/pinch-zoom-keys/elf-sha256.txt](../docs/verification/pinch-zoom-keys/elf-sha256.txt) for
+[../docs/verification/smart-zoom/elf-sha256.txt](../docs/verification/smart-zoom/elf-sha256.txt) for
 traceability; the ELF files themselves are not shipped.
 
 ## Identification data
@@ -28,7 +29,7 @@ traceability; the ELF files themselves are not shipped.
 | --- | --- | --- |
 | UF2 family ID | `0xADA52840` (nRF52840) | `0xADA52840` (nRF52840) |
 | Flash start | `0x00027000` (application partition) | `0x00027000` |
-| Flash end of image | `0x0007B100` | `0x00056700` |
+| Flash end of image | `0x0007B400` | `0x00056700` |
 | Application partition | `0x00027000` + `0xC5000` | same |
 | Settings/storage partition | starts at `0x000EC000` — not touched by the image | same |
 | Build target | `seeeduino_xiao_ble`, shield `toucan_left rgbled_adapter nice_view_gem`, snippet `studio-rpc-usb-uart`, `CONFIG_ZMK_STUDIO=y` | `seeeduino_xiao_ble`, shield `toucan_right rgbled_adapter` |

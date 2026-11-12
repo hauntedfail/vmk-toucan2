@@ -322,11 +322,25 @@ right half; any key position can be used.
        their own state.
     5. With the left half on a USB cable, the USB host has its own state too.
 
+18. **Smart zoom (macOS, with Toucan 2 Helper running):** on an endpoint
+    whose Ctrl/GUI swap is on,
+    1. two-finger double tap over a web page: the page zooms to the block
+       under the pointer; another double tap zooms back.
+    2. One two-finger tap: the context menu opens, a moment later than
+       before.
+    3. Switch to a Windows endpoint (swap off): a two-finger tap is an
+       immediate right click and a double tap is two right clicks.
+    4. The helper's menu counts the smart zooms it converted.
+
 If a check fails, capture the build directory's `zephyr/.config`,
 `zephyr/zephyr.dts` and the serial log (`west build -t run` or
 `zmk-usb-logging` snippet) and report it with the firmware hashes.
 
 ## 7. Rolling back
+
+For a regression in smart zoom or the two-finger tap, flash the 1.7.1 central
+UF2 (SHA-256 `895b60b3e6a70a11c33dd365aa7ac5b1592f41d398e6e65d1e634f060d905b6f`,
+`git show v1.7.1:dist/toucan_left_zg_studio.uf2 > toucan_left_zg_studio.uf2`).
 
 For a regression in the per-device Ctrl/GUI state or in pinch zoom, flash the 1.6.0 central UF2
 (SHA-256 `44f445338a155e1e8862fbcf0f316c74cc27c9bcf4fc4292fd930331212a0116`,

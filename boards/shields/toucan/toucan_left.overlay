@@ -50,3 +50,7 @@ nice_view_spi: &spi0 {
 &zip_zoom_mapper {
     status = "okay";
 };
+
+&two_finger_double_tap {
+    status = "okay";
+};

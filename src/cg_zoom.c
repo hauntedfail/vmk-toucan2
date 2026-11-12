@@ -56,6 +56,8 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 enum cg_zoom_direction {
     CG_ZOOM_IN,
     CG_ZOOM_OUT,
+    /* Not a direction: the smart zoom toggle, which is the marker alone. */
+    CG_ZOOM_SMART,
 };
 
 struct cg_zoom_config {
@@ -80,6 +82,12 @@ static uint32_t cg_zoom_standard_keycode(enum cg_zoom_direction direction) {
 /* Marker intercepted by the companion app; harmless without it. */
 static const uint32_t CG_ZOOM_MARKER = F20;
 
+/*
+ * Smart zoom has no keyboard shortcut to fall back on, so it is a marker of
+ * its own with no chord after it. Without the companion app nothing happens.
+ */
+static const uint32_t CG_SMART_ZOOM_MARKER = F19;
+
 static int cg_zoom_raise_tap(uint32_t encoded, int64_t timestamp) {
     int err = raise_zmk_keycode_state_changed_from_encoded(encoded, true, timestamp);
     if (err < 0) {
@@ -98,6 +106,10 @@ static int cg_zoom_binding_pressed(struct zmk_behavior_binding *binding,
     }
 
     const struct cg_zoom_config *config = dev->config;
+
+    if (config->direction == CG_ZOOM_SMART) {
+        return cg_zoom_raise_tap(CG_SMART_ZOOM_MARKER, event.timestamp);
+    }
 
     /* Marker first: a running companion app suppresses the chord that follows
      * it and performs the app-specific action. */
@@ -124,7 +136,8 @@ static const struct behavior_driver_api cg_zoom_driver_api = {
 };
 
 #define CG_ZOOM_DIRECTION_FROM_STR(str)                                                          \
-    (strcmp(str, "in") == 0 ? CG_ZOOM_IN : CG_ZOOM_OUT)
+    (strcmp(str, "in") == 0 ? CG_ZOOM_IN                                                         \
+                            : (strcmp(str, "smart") == 0 ? CG_ZOOM_SMART : CG_ZOOM_OUT))
 
 #define CG_ZOOM_INST(n)                                                                           \
     static struct cg_zoom_config cg_zoom_config_##n;                                              \

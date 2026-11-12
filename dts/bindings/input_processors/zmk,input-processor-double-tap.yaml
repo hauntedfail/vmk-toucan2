@@ -1,0 +1,33 @@
+# Copyright (c) 2024 The ZMK Contributors
+# SPDX-License-Identifier: MIT
+
+description: |
+  Input processor that tells a single tap from two taps in quick succession.
+
+  A tap is a press and release of one input button, as a trackpad reports a
+  two-finger tap. The tap is held back for `window-ms`. A second tap within
+  the window invokes the second binding; a tap that stays alone invokes the
+  first binding when the window closes.
+
+compatible: "zmk,input-processor-double-tap"
+
+include: ip_zero_param.yaml
+
+properties:
+  code:
+    type: int
+    required: true
+    description: Input key code of the tap (INPUT_EV_KEY), e.g. INPUT_BTN_1.
+  window-ms:
+    type: int
+    default: 250
+    description: How long a tap waits for a second one, in milliseconds.
+  bindings:
+    type: phandle-array
+    required: true
+    description: Two behaviors, <single tap>, <double tap>. Each is tapped.
+  require-cg-swap:
+    type: boolean
+    description: |
+      Only act while the Ctrl/GUI swap of the selected endpoint is on (the
+      host is a Mac). Otherwise events pass through untouched, without delay.

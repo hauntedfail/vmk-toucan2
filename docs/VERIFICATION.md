@@ -6,7 +6,49 @@ section 1 onwards and the logs directly in `docs/verification/` record the
 original Ctrl/GUI feature build. Current artifact hashes are in `dist/*.sha256`.
 A passing build or host test is not a claim about physical typing.
 
-## Current: macOS pinch helper "Toucan 2 Helper" (1.8.2)
+## Current: smart zoom from a two-finger double tap (1.9.0)
+
+Requirement (the owner, 2026-11-13): what was wanted all along is macOS
+smart zoom, the two-finger double tap that zooms to the content under the
+pointer, not the pinch conversion built in 1.8.x.
+
+- Firmware: `src/input_processor_double_tap.c` holds a two-finger tap (the
+  trackpad's BTN_1 press and release) back for 250 ms on an endpoint whose
+  Ctrl/GUI swap is on. A second tap in the window taps `&cg_smart_zoom`
+  (an F19 marker); a lone tap becomes `&mkp RCLK`. On other endpoints the
+  events pass through unchanged.
+- Host tests (`scripts/test-double-tap.sh`, real C on a mocked platform), 11
+  cases: single tap, double tap, three taps, two slow taps, other events,
+  other OS untouched, endpoint change in the middle, a release that never
+  arrived, always-on mode, behavior error. `scripts/test-cg-keys.sh` checks
+  that "smart" sends F19 alone. Written before the code.
+- Helper: F19 is swallowed and answered with a `CGEvent` of type 29 whose HID
+  event type is "zoom toggle" (22). The self-test shows that it arrives in
+  AppKit as `NSEventTypeSmartMagnify` on macOS 26.6.2. 53 unit tests and the
+  self-test pass.
+- Both halves build without a compiler warning from this module. Static
+  checks: left 60, right 35 (new: the processor is linked on the central half
+  only, the devicetree wires right click then smart zoom with the swap
+  requirement, the trackpad listener runs it). The right UF2 is
+  byte-identical to the previous one.
+- Independent review: no critical finding. It traced the event from the
+  trackpad driver through the split to the processor, confirmed the thread
+  model (input thread and system work queue, one atomic flag), that `&mkp`
+  needs no real key position, and that adding the "Smart Zoom" behavior
+  leaves the IDs of the behaviors saved by ZMK Studio unchanged (settings
+  table mode). Fixed after it: a release that was swallowed in another
+  processor chain can no longer be taken from a later, passed-through press.
+  Documented: without the helper a double tap does nothing on a Mac; on the
+  scroll layers the tap stays an immediate right click.
+- **Not verified yet: on the keyboard.** Not flashed. Acceptance is step 18
+  of the smoke test in INSTALL.md.
+
+Evidence: `docs/verification/smart-zoom/`. Left UF2: 690176 bytes, SHA-256
+`7d6cd18a52c46d2a0ead17d26443776f910626225b2a11f14ca51a9f8ace4773`.
+Right UF2 unchanged, SHA-256
+`740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a`.
+
+## macOS pinch helper "Toucan 2 Helper" (1.8.2)
 
 Added in 1.8.0 as "Toucan Pinch", renamed in 1.8.1, fixed for Chromium
 browsers in 1.8.2.
@@ -449,7 +491,8 @@ above; no test in this repository depends on a physical keyboard.
 | toggle while keys held does not corrupt state | design (logical state untouched, report re-sent); unit test scenario | passes (unit/source); hardware test pending |
 | preserve Studio keymap and pairings | no key binding changed; behavior device names unchanged (no `label`); settings-table local IDs load by name; UF2 range below storage partition | passes (static) |
 | existing features unaffected | 76 checked existing custom/board/config files and right UF2 unchanged; both halves build and current static verification passes | passes (source/build/static), not a new physical test of every feature |
-| macOS pinch gesture from the trackpad, USB and Bluetooth (current) | helper app converts marker + chord into a magnify gesture; 36 unit tests, self-test on macOS 26.6.2 | host tests pass; owner check with the keyboard pending |
+| macOS smart zoom from a two-finger double tap (current) | double-tap input processor sends an F19 marker on macOS endpoints; helper posts smart magnify; 11 real-C cases, 53 unit tests, self-test | host/build/static pass; not flashed yet |
+| macOS pinch gesture from the trackpad, USB and Bluetooth (1.8.2) | helper app converts marker + chord into a magnify gesture; 36 unit tests, self-test on macOS 26.6.2 | host tests pass; owner check with the keyboard pending |
 | pinch sends Ctrl+= / Ctrl+- after the F20 marker (1.7.1) | `LC()` applied to a single key; real-C test against ZMK's key macros | host/build/static pass; flashed 2026-11-12; owner check pending |
 | Ctrl/GUI swap follows the selected device (1.7.0) | one state bit per endpoint, read when the report is built; 25 + 4 real-C cases; left 57/right 34 static checks | host/build/static pass; flashed 2026-11-12 with 1.7.1; owner check pending |
 | tap, release, re-press and hold repeats the tap key on Mod-Tap (1.6.0) | release-based `quick-tap-ms = 200` in the single resolver; 43 real-C cases, fuzz, differential against upstream; left 55/right 33 static checks | host/build/static pass; flashed 2026-11-12 with the Studio keymap intact; owner typing test pending |

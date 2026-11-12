@@ -1,9 +1,12 @@
 # Toucan 2 Helper (macOS)
 
-Turns the Toucan2 trackpad's pinch into the macOS magnify gesture, the one an
-Apple trackpad produces: the view zooms under the pointer, the page size does
-not change. Without the helper the keyboard's pinch performs the ordinary zoom
-(Command+= / Command+-).
+Gives the Toucan2 trackpad two gestures of an Apple trackpad on macOS:
+
+* **Smart zoom**: two-finger double tap zooms to the content under the
+  pointer, and back on the next double tap. Needs firmware 1.9.0.
+* **Pinch**: the view zooms under the pointer, the page size does not change.
+  Without the helper the keyboard's pinch performs the ordinary zoom
+  (Command+= / Command+-). Needs firmware 1.7.1.
 
 It works the same over USB and Bluetooth, because what it reads are ordinary
 key events from the keyboard. Nothing is paired, flashed or configured on the
@@ -16,6 +19,20 @@ is a plain mouse to it, and there is no HID report a keyboard could send that
 means "pinch". The gesture has to be created on the Mac.
 
 ## How it works
+
+### Smart zoom
+
+The firmware recognises two two-finger taps within 250 ms and sends one tap
+of F19. The helper swallows it and posts the system's smart magnify event at
+the pointer, the event an Apple trackpad's two-finger double tap produces.
+The application under the pointer does the rest. There is no keyboard
+shortcut for smart zoom, so without the helper a double tap does nothing.
+
+A single two-finger tap is still the right click. On a Mac it arrives 250 ms
+later than it used to, because the keyboard has to wait for a possible
+second tap. macOS does the same on its own trackpads when smart zoom is on.
+
+### Pinch
 
 For every pinch step the firmware sends two taps (`src/cg_zoom.c`):
 
@@ -101,7 +118,7 @@ touched. It fails if a macOS update changes how magnify events are encoded.
 ## Privacy
 
 The helper sees every key event, as any event tap does. It looks at the key
-code of F20, `=` and `-` and at the modifier flags, and at nothing else. When
+code of F19, F20, `=` and `-` and at the modifier flags, and at nothing else. When
 a pinch begins it asks the system which application owns the window under the
 pointer (position and owner only; no window title or content, which is why no
 Screen Recording permission is involved) and looks into that application's
@@ -111,8 +128,11 @@ and the Chromium correction.
 
 ## Limits
 
-* F20 is taken as the marker whichever keyboard sends it. A key bound to F20
-  on another keyboard does nothing while the helper converts.
+* F19 and F20 are taken as markers whichever keyboard sends them. A key bound
+  to F19 or F20 on another keyboard does nothing while the helper converts
+  (F19 triggers smart zoom).
+* Smart zoom only does something in applications that support it (Safari,
+  Chromium browsers, Preview, PDF and image viewers, ...).
 * A Command or Ctrl key pressed by hand within 150 ms after a pinch step is
   taken for the chord's modifier, and applications do not see that press as
   an event of its own. Shortcuts typed afterwards still work, because every
@@ -123,7 +143,7 @@ and the Chromium correction.
   has been stable for years, but a macOS update can change it. Then the
   self-test fails and the helper should be switched off until it is adapted.
 * A pinch arrives as steps, so the zoom is smoothed, not finger-exact.
-* Rotation and the two-finger double-tap "smart zoom" are not produced.
+* Rotation is not produced.
 * macOS only. On Windows the keyboard's own chord is used.
 
 ## Uninstall

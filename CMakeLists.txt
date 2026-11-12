@@ -80,6 +80,10 @@ if(CONFIG_ZMK_CG_TOGGLE)
   if((NOT CONFIG_ZMK_SPLIT) OR CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/cg_toggle_report.c)
 
+    # Two-finger double tap on the trackpad (smart zoom on macOS). Input
+    # events are processed on the central half.
+    target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/input_processor_double_tap.c)
+
     # --wrap redirects every reference to the real functions, including the
     # references from ZMK's endpoints/HOG/USB HID code, to our wrappers.
     # zephyr_ld_options() puts the flags on zephyr_interface, which is linked

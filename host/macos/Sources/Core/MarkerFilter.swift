@@ -6,6 +6,9 @@
 // swallows a chord only when it directly follows a marker, and reports it as
 // a zoom step. A chord typed by hand has no marker and passes untouched.
 //
+// A two-finger double tap on the trackpad arrives as a different marker, F19,
+// with nothing after it. It is swallowed and reported as a smart zoom request.
+//
 // Pure logic: no AppKit, no event tap, no clock. Time is passed in.
 //
 // SPDX-License-Identifier: MIT
@@ -13,6 +16,7 @@
 public enum KeyCode {
     /// macOS virtual key codes (kVK_F20, kVK_ANSI_Equal, kVK_ANSI_Minus).
     public static let f20: UInt16 = 0x5A
+    public static let f19: UInt16 = 0x50
     public static let equal: UInt16 = 0x18
     public static let minus: UInt16 = 0x1B
 }
@@ -60,10 +64,13 @@ public struct FilterDecision: Equatable, Sendable {
     public let swallow: Bool
     /// Set on the event that completes a pinch step.
     public let step: ZoomDirection?
+    /// True on the event that asks for smart zoom.
+    public let smartZoom: Bool
 
-    public init(swallow: Bool, step: ZoomDirection?) {
+    public init(swallow: Bool, step: ZoomDirection?, smartZoom: Bool = false) {
         self.swallow = swallow
         self.step = step
+        self.smartZoom = smartZoom
     }
 
     static let pass = FilterDecision(swallow: false, step: nil)
@@ -89,6 +96,7 @@ public struct MarkerFilter: Sendable {
 
     private var state: State = .idle
     private var markerHeld = false
+    private var smartMarkerHeld = false
     /// Chord modifiers that were already down when the marker arrived. They
     /// belong to the user and are never swallowed.
     private var heldAtMarker: Modifiers = []
@@ -119,6 +127,9 @@ public struct MarkerFilter: Sendable {
             if input.keyCode == KeyCode.f20 {
                 return handleMarker(input)
             }
+            if input.keyCode == KeyCode.f19 {
+                return handleSmartZoomMarker(input)
+            }
             return handleKey(input)
         }
     }
@@ -128,8 +139,25 @@ public struct MarkerFilter: Sendable {
     public mutating func reset() {
         state = .idle
         markerHeld = false
+        smartMarkerHeld = false
         heldAtMarker = []
         swallowedModifiers = []
+    }
+
+    /// F19 stands alone, so it does not touch the pinch state.
+    private mutating func handleSmartZoomMarker(_ input: KeyInput) -> FilterDecision {
+        if input.kind == .keyUp {
+            guard smartMarkerHeld else {
+                return .pass
+            }
+            smartMarkerHeld = false
+            return .swallowed
+        }
+        if input.isRepeat {
+            return smartMarkerHeld ? .swallowed : .pass
+        }
+        smartMarkerHeld = true
+        return FilterDecision(swallow: true, step: nil, smartZoom: true)
     }
 
     /// Drop what has waited too long, so a late event is judged on its own.

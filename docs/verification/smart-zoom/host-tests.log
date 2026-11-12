@@ -1,0 +1,172 @@
+PASS: cg_toggle modifier exchange (256 cases)
+PASS: cg_toggle HID report wrapper
+PASS parse_mode
+PASS unknown_behavior_device
+PASS default_off_everywhere
+PASS switching_profile_brings_its_state
+PASS usb_has_its_own_state
+PASS every_endpoint_is_independent
+PASS toggle_key_changes_current_endpoint_only
+PASS on_and_off_keys_change_current_endpoint_only
+PASS report_resent_when_state_changes
+PASS report_uses_mapping_of_selected_endpoint
+PASS no_change_no_report_no_save
+PASS save_writes_all_endpoint_states
+PASS rapid_toggles_are_one_write
+PASS sleep_flushes_pending_save
+PASS legacy_on_applies_to_every_endpoint
+PASS legacy_off_applies_to_every_endpoint
+PASS first_toggle_after_upgrade_keeps_the_others
+PASS restored_states_are_used
+PASS restored_states_win_over_legacy_loaded_first
+PASS restored_states_win_over_legacy_loaded_last
+PASS restored_all_off_wins_over_legacy_on
+PASS toggle_keeps_restored_states_of_other_endpoints
+PASS stored_bits_beyond_the_endpoints_are_dropped
+PASS load_rejects_bad_input
+PASS invalid_endpoint_index_is_off_and_ignored
+cg-toggle central: 25 passed, 0 failed (real C, mocked platform)
+PASS parse_mode
+PASS unknown_behavior_device
+PASS peripheral_keeps_single_state
+PASS peripheral_loads_single_state
+cg-toggle peripheral: 4 passed, 0 failed (real C, mocked platform)
+PASS: pinch zoom and browser navigation keys (real C, real ZMK key macros)
+PASS: two-finger double-tap processor (real C, mocked platform)
+PASS ordinary_tap
+PASS isolated_hold
+PASS mt_chord_is_hold_preferred
+PASS first_release_199
+PASS first_release_200
+PASS first_release_201
+PASS delayed_short_press
+PASS delayed_long_press
+PASS mt_then_lt_overlap
+PASS lt_then_mt_inner_tap
+PASS stock_lt_tap_no_quick
+PASS stock_lt_exact_timer
+PASS modifier_keycode_capture_replay
+PASS timer_cancel_queued
+PASS repeat_long_hold_release_stops
+PASS gap_199
+PASS gap_200
+PASS gap_201
+PASS gap_zero
+PASS fast_repeated_taps
+PASS long_repeat_does_not_rearm
+PASS boundary_tap_does_not_arm
+PASS intervening_key
+PASS intervening_modifier
+PASS chord_then_repress_not_quick
+PASS hold_then_repress_not_quick
+PASS late_hold_release_not_quick
+PASS different_mt_not_quick
+PASS interrupted_tap_key
+PASS interrupted_tap_modifier
+PASS interrupted_repeat_does_not_rearm
+PASS lt_quick_repeat
+PASS other_mt_hold_release_keeps_delete_repeat
+PASS other_mt_hold_release_keeps_bspc_repeat
+PASS other_mt_chord_release_keeps_delete_repeat
+PASS other_mt_chord_release_keeps_bspc_repeat
+PASS lt_hold_then_mt_tap_repeat
+PASS delayed_release_quick
+PASS delayed_release_expired
+PASS buffered_mt_repeat_199
+PASS buffered_mt_expired_201
+PASS normal_key_held
+PASS other_key_during_repeat
+hold-tap host tests: 43 passed, 0 failed (real C, mocked platform)
+hold-tap fuzz: 500 random sequences leave nothing held (quick tap enabled)
+hold-tap differential: 500 random sequences identical to upstream ZMK (quick tap disabled)
+PASS zoom-in step is fully swallowed
+PASS zoom-out step
+PASS control chord is accepted too
+PASS modifier release before key up
+PASS rapid steps each count
+PASS typed chord without marker passes
+PASS chord after the window passes
+PASS chord at the window edge
+PASS other key after marker disarms
+PASS unrelated key up keeps the marker armed
+PASS chord without modifier passes
+PASS held physical Command
+PASS key repeat of chord
+PASS trailing modifier release only within the window
+PASS fail open when conversion is unavailable
+PASS marker up without down passes
+PASS key after a lost key-up is not a repeat
+PASS chord state expires
+PASS physical Ctrl held during a Command chord
+PASS modifier already held is never swallowed
+PASS next marker before the modifier release
+PASS disabling in the middle forgets the marker
+PASS two markers in a row are one step
+PASS marker auto-repeat is swallowed
+PASS shifted chord still counts
+PASS smart zoom marker is swallowed and reported once
+PASS smart zoom marker passes when conversion is unavailable
+PASS smart zoom marker leaves a pinch step alone
+PASS idle smoother emits nothing
+PASS one step is one complete gesture
+PASS zoom out is negative
+PASS steps during a gesture extend it
+PASS gesture ends only after the idle delay
+PASS separate pinches are separate gestures
+PASS opposite steps cancel
+PASS reversing mid-gesture conserves the total
+PASS no frame is larger than what is pending
+PASS finish ends a running gesture at once
+PASS without priming Chromium ignores a short pinch
+PASS primed zoom-in works in Chromium
+PASS primed zoom-out works in Chromium
+PASS priming is off by default
+PASS priming frame stands alone
+PASS every gesture is primed again
+PASS reversal right after priming still zooms
+PASS priming setting does not change a running gesture
+PASS reversal after the threshold needs no second priming
+PASS default output is exactly the unprimed one
+PASS topmost window under the pointer wins
+PASS floating panel above a browser is the target
+PASS windows that cannot be the target are skipped
+PASS window on a display with negative coordinates
+PASS sensitivity presets
+pinch helper core: 53 tests, 408 checks, 0 failed
+/Users/vvx/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/host-app-tests/host-macos/Toucan 2 Helper.app: replacing existing signature
+ok   a Chromium browser bundle is recognised
+ok   an Electron app bundle is recognised
+ok   a Chrome web app shim is recognised
+ok   an app with other frameworks is not Chromium
+ok   an app without frameworks is not Chromium
+ok   a missing bundle is not Chromium
+ok   Safari is not Chromium
+ok   Google Chrome.app is recognised as Chromium
+ok   Helium.app is recognised as Chromium
+Accessibility permission for this process: yes
+ok   the smart zoom marker is swallowed
+ok   and so is its key-up
+ok   Command+= without a marker is passed through
+ok   one smart magnify event arrives (1 received)
+ok   smart zoom produces no pinch
+ok   it is counted for the menu
+ok   all 24 events of the marked steps are swallowed
+ok   4 steps converted
+ok   magnify events arrive (32 received)
+ok   the gesture starts with phase began
+ok   the gesture finishes with phase ended
+ok   one gesture for the whole pinch
+ok   magnification adds up: 0.1600, expected 0.1600
+ok   disabled: the whole step is passed through
+ok   disabled: no magnify event is produced
+ok   after the tap was switched off a half-seen step is passed through
+ok   a gesture was open when quitting
+ok   quitting closes the open gesture
+ok   the undelivered rest of the step is dropped
+ok   Chromium target: priming frame plus the step arrive (0.5795, expected 0.5795)
+ok   the priming frame arrives as one event, not merged with a real frame
+ok   the target is remembered for the menu
+ok   correction off: only the step arrives (0.0800, expected 0.0800)
+application under the pointer right now: Dock
+PASS: pinch helper self-test
+PASS: all host unit tests

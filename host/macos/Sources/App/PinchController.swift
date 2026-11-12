@@ -31,6 +31,7 @@ final class PinchController {
     var onStatusChange: (() -> Void)?
 
     private(set) var stepsConverted = 0
+    private(set) var smartZoomsConverted = 0
     /// The application the last gesture went to, for the menu.
     private(set) var lastTarget: PointerTargetInfo?
 
@@ -146,6 +147,10 @@ final class PinchController {
     @discardableResult
     func handle(_ input: KeyInput) -> FilterDecision {
         let decision = filter.handle(input, canConvert: isEnabled)
+        if decision.smartZoom {
+            poster.postSmartZoom()
+            smartZoomsConverted += 1
+        }
         if let step = decision.step {
             if !smoother.needsTicks {
                 smoother = ZoomSmoother(stepMagnification: sensitivity.stepMagnification)
