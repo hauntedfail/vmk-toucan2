@@ -38,7 +38,11 @@ ${cc} ${common_flags} \
     -o "${build_dir}/test_cg_toggle_report"
 "${build_dir}/test_cg_toggle_report"
 
-# 3. Hold-tap resolver (src/behavior_hold_tap_qmk.c compiled for real). With
+# 3. Per-endpoint Ctrl/GUI swap state (src/cg_toggle.c compiled for real, as
+# the central half and as the peripheral half).
+"${repo_dir}/scripts/test-cg-toggle.sh"
+
+# 4. Hold-tap resolver (src/behavior_hold_tap_qmk.c compiled for real). With
 # ZMK_APP set it is also compared against the upstream ZMK resolver.
 "${repo_dir}/scripts/test-hold-tap.sh"
 

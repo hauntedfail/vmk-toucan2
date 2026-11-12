@@ -11,9 +11,10 @@ menuconfig ZMK_CG_TOGGLE
       (Command/Win) and Right Ctrl as Right GUI (and vice versa), without
       changing the keymap.
 
-      The state is persistent when CONFIG_SETTINGS is enabled. The state is
-      saved through the ZMK settings subsystem, debounced by
-      CONFIG_ZMK_SETTINGS_SAVE_DEBOUNCE, and defaults to off.
+      The half that talks to the hosts keeps one state per endpoint (USB and
+      each BLE profile), so every host has its own. The states are persistent
+      when CONFIG_SETTINGS is enabled: they are saved through the ZMK settings
+      subsystem after CONFIG_ZMK_CG_TOGGLE_SAVE_DELAY_MS and default to off.
 
 if ZMK_CG_TOGGLE
 

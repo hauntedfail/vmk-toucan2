@@ -17,6 +17,12 @@
  *   - every behavior that produces modifiers through any code path is
  *     covered, because the exchange happens at the very last stage,
  *   - toggling while modifiers are held merely re-reports the current state.
+ *
+ * On the half that talks to the hosts, the flag is kept per endpoint (USB and
+ * each BLE profile). Selecting another BLE profile, or moving between USB and
+ * BLE, therefore brings that host's own state with it: there is no second
+ * step after switching devices. The toggle keys change the state of the
+ * endpoint that is selected when they are pressed.
  */
 
 #define DT_DRV_COMPAT zmk_behavior_cg_toggle
@@ -48,13 +54,54 @@ struct cg_toggle_config {
     enum cg_toggle_mode mode;
 };
 
+/*
+ * The single state of firmware before per-endpoint states ("cg_toggle/enabled"
+ * in settings). The peripheral half still uses only this. On the central half
+ * it is what every endpoint starts from until per-endpoint states exist.
+ */
 static bool cg_toggle_state;
+
+#if CG_TOGGLE_CENTRAL_HID
+
+BUILD_ASSERT(ZMK_ENDPOINT_COUNT <= CG_TOGGLE_MAX_ENDPOINTS,
+             "Ctrl/GUI swap states are kept in a 32 bit field");
+
+/* Bit n = state of endpoint index n ("cg_toggle/endpoints" in settings). */
+static uint32_t cg_toggle_endpoint_states;
+
+/* False until the states were restored from settings or changed by a key. */
+static bool cg_toggle_endpoint_states_known;
+
+static uint32_t cg_toggle_current_states(void) {
+    return cg_toggle_endpoint_states_known
+               ? cg_toggle_endpoint_states
+               : cg_toggle_endpoint_initial(cg_toggle_state, ZMK_ENDPOINT_COUNT);
+}
+
+/*
+ * Asked every time instead of being cached from zmk_endpoint_changed, so the
+ * state cannot lag behind the endpoint. ZMK empties the report on the old
+ * endpoint before it selects the new one, and nothing is held afterwards, so
+ * no modifier crosses a switch with the other host's mapping. A report built
+ * on another thread at the very instant of a switch may see the endpoint half
+ * updated; the index is still one of this build's endpoints.
+ */
+static int cg_toggle_current_endpoint(void) {
+    return zmk_endpoint_instance_to_index(zmk_endpoints_selected());
+}
+
+#endif /* CG_TOGGLE_CENTRAL_HID */
 
 #if IS_ENABLED(CONFIG_SETTINGS)
 static struct k_work_delayable cg_toggle_save_work;
 
 static void cg_toggle_save_now(void) {
+#if CG_TOGGLE_CENTRAL_HID
+    int rc = settings_save_one("cg_toggle/endpoints", &cg_toggle_endpoint_states,
+                               sizeof(cg_toggle_endpoint_states));
+#else
     int rc = settings_save_one("cg_toggle/enabled", &cg_toggle_state, sizeof(cg_toggle_state));
+#endif
     if (rc < 0) {
         LOG_ERR("Failed to save Ctrl/GUI swap state: %d", rc);
     }
@@ -73,9 +120,35 @@ static void cg_toggle_schedule_save(void) {
     k_work_reschedule(&cg_toggle_save_work, K_MSEC(CONFIG_ZMK_CG_TOGGLE_SAVE_DELAY_MS));
 }
 
+#if CG_TOGGLE_CENTRAL_HID
+static int cg_toggle_load_endpoint_states(size_t len, settings_read_cb read_cb, void *cb_arg) {
+    if (len != sizeof(cg_toggle_endpoint_states)) {
+        return -EINVAL;
+    }
+
+    uint32_t loaded = 0;
+    int rc = read_cb(cb_arg, &loaded, sizeof(loaded));
+    if (rc < 0) {
+        return rc;
+    }
+
+    cg_toggle_endpoint_states = loaded & cg_toggle_endpoint_mask(ZMK_ENDPOINT_COUNT);
+    cg_toggle_endpoint_states_known = true;
+    LOG_DBG("Restored Ctrl/GUI swap states: 0x%02x", (unsigned int)cg_toggle_endpoint_states);
+    return 0;
+}
+#endif /* CG_TOGGLE_CENTRAL_HID */
+
 static int cg_toggle_settings_load_cb(const char *name, size_t len, settings_read_cb read_cb,
                                       void *cb_arg) {
     const char *next;
+
+#if CG_TOGGLE_CENTRAL_HID
+    /* Wins over "enabled" whichever of the two is read first. */
+    if (settings_name_steq(name, "endpoints", &next) && !next) {
+        return cg_toggle_load_endpoint_states(len, read_cb, cb_arg);
+    }
+#endif
 
     if (!settings_name_steq(name, "enabled", &next) || next) {
         return -ENOENT;
@@ -129,17 +202,30 @@ static void cg_toggle_schedule_save(void) {}
 
 #endif /* IS_ENABLED(CONFIG_SETTINGS) */
 
-bool cg_toggle_is_enabled(void) { return cg_toggle_state; }
+#if CG_TOGGLE_CENTRAL_HID
+
+bool cg_toggle_is_enabled(void) {
+    return cg_toggle_endpoint_get(cg_toggle_current_states(), cg_toggle_current_endpoint(),
+                                  ZMK_ENDPOINT_COUNT);
+}
 
 void cg_toggle_set_enabled(bool enabled) {
-    if (cg_toggle_state == enabled) {
+    int endpoint = cg_toggle_current_endpoint();
+    if (!cg_toggle_endpoint_valid(endpoint, ZMK_ENDPOINT_COUNT)) {
+        LOG_ERR("No Ctrl/GUI swap state for endpoint %d", endpoint);
         return;
     }
 
-    cg_toggle_state = enabled;
-    LOG_DBG("Ctrl/GUI swap state -> %d", enabled);
+    uint32_t states = cg_toggle_current_states();
+    if (cg_toggle_endpoint_get(states, endpoint, ZMK_ENDPOINT_COUNT) == enabled) {
+        return;
+    }
 
-#if CG_TOGGLE_CENTRAL_HID
+    cg_toggle_endpoint_states =
+        cg_toggle_endpoint_with(states, endpoint, ZMK_ENDPOINT_COUNT, enabled);
+    cg_toggle_endpoint_states_known = true;
+    LOG_DBG("Ctrl/GUI swap state of endpoint %d -> %d", endpoint, enabled);
+
     /*
      * Re-send the current keyboard report so a modifier that is held while
      * the state changes is re-reported with the new mapping. The internal
@@ -150,10 +236,26 @@ void cg_toggle_set_enabled(bool enabled) {
     if (rc < 0) {
         LOG_DBG("Unable to send keyboard report after Ctrl/GUI swap change: %d", rc);
     }
-#endif
 
     cg_toggle_schedule_save();
 }
+
+#else
+
+bool cg_toggle_is_enabled(void) { return cg_toggle_state; }
+
+void cg_toggle_set_enabled(bool enabled) {
+    if (cg_toggle_state == enabled) {
+        return;
+    }
+
+    cg_toggle_state = enabled;
+    LOG_DBG("Ctrl/GUI swap state -> %d", enabled);
+
+    cg_toggle_schedule_save();
+}
+
+#endif /* CG_TOGGLE_CENTRAL_HID */
 
 static enum cg_toggle_mode cg_toggle_parse_mode(const char *mode) {
     if (strcmp(mode, "on") == 0) {
@@ -175,7 +277,7 @@ static int cg_toggle_binding_pressed(struct zmk_behavior_binding *binding,
     }
 
     const struct cg_toggle_config *config = dev->config;
-    bool target = cg_toggle_target_state(config->mode, cg_toggle_state);
+    bool target = cg_toggle_target_state(config->mode, cg_toggle_is_enabled());
 
     /*
      * Only act on press. The release handler is intentionally a no-op, so

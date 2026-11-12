@@ -57,13 +57,68 @@ static inline uint8_t cg_toggle_swap_modifier_bits(uint8_t modifiers) {
     return swapped;
 }
 
-/* Current state of the Ctrl/GUI swap. Defaults to false (swap off). */
+/*
+ * Swap state per endpoint.
+ *
+ * The half that talks to the hosts keeps one state for each endpoint it can
+ * send to (USB, and every BLE profile), because the hosts differ: a Mac wants
+ * the swap on, a Windows PC wants it off. Bit n of the bit field is the state
+ * of endpoint index n, as numbered by zmk_endpoint_instance_to_index().
+ *
+ * These helpers are pure and return new values; `count` is the number of
+ * endpoints of the build. An index outside 0..count-1 reads as "off" and
+ * cannot be written.
+ */
+#define CG_TOGGLE_MAX_ENDPOINTS 32
+
+static inline bool cg_toggle_endpoint_valid(int index, int count) {
+    return index >= 0 && index < count && index < CG_TOGGLE_MAX_ENDPOINTS;
+}
+
+/* The bits that belong to `count` endpoints. */
+static inline uint32_t cg_toggle_endpoint_mask(int count) {
+    if (count <= 0) {
+        return 0;
+    }
+    if (count >= CG_TOGGLE_MAX_ENDPOINTS) {
+        return UINT32_MAX;
+    }
+    return (UINT32_C(1) << count) - 1;
+}
+
+static inline bool cg_toggle_endpoint_get(uint32_t states, int index, int count) {
+    return cg_toggle_endpoint_valid(index, count) && ((states >> index) & 1u) != 0;
+}
+
+static inline uint32_t cg_toggle_endpoint_with(uint32_t states, int index, int count,
+                                               bool enabled) {
+    if (!cg_toggle_endpoint_valid(index, count)) {
+        return states;
+    }
+
+    uint32_t bit = UINT32_C(1) << index;
+    return enabled ? (states | bit) : (states & ~bit);
+}
+
+/*
+ * States to start from when none have been stored yet: every endpoint takes
+ * the single state that older firmware kept for the whole keyboard, so an
+ * update does not change what any host receives.
+ */
+static inline uint32_t cg_toggle_endpoint_initial(bool legacy_enabled, int count) {
+    return legacy_enabled ? cg_toggle_endpoint_mask(count) : 0;
+}
+
+/*
+ * Current state of the Ctrl/GUI swap for the endpoint the keyboard is sending
+ * to. Defaults to false (swap off).
+ */
 bool cg_toggle_is_enabled(void);
 
 /*
- * Set the Ctrl/GUI swap state and immediately push an updated keyboard report
- * to the active endpoint so a modifier that is held while the state changes is
- * re-reported correctly.
+ * Set the Ctrl/GUI swap state of the current endpoint and immediately push an
+ * updated keyboard report to it, so a modifier that is held while the state
+ * changes is re-reported correctly. Other endpoints keep their state.
  */
 void cg_toggle_set_enabled(bool enabled);
 

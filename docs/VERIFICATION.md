@@ -6,7 +6,47 @@ section 1 onwards and the logs directly in `docs/verification/` record the
 original Ctrl/GUI feature build. Current artifact hashes are in `dist/*.sha256`.
 A passing build or host test is not a claim about physical typing.
 
-## Current: Mod-Tap quick tap (release-based, 200 ms)
+## Current: Ctrl/GUI swap state per device (1.7.0)
+
+Requirement: switching between the paired Mac and Windows PC must not need the
+Ctrl/GUI toggle as a second step. The swap state is kept per endpoint (USB and
+each BLE profile) and the report is built with the state of the endpoint that
+is selected.
+
+- `src/cg_toggle.c` keeps one bit per endpoint on the central half and reads
+  the bit of `zmk_endpoints_selected()` whenever a report is built. Settings
+  key `cg_toggle/endpoints`; until it exists every endpoint reads the old
+  `cg_toggle/enabled`, so the update alone changes nothing. The peripheral
+  code path is unchanged.
+- Host tests, real C on a mocked platform (`scripts/test-cg-toggle.sh`): 25
+  cases as the central half, 4 as the peripheral half, also under
+  AddressSanitizer/UndefinedBehaviorSanitizer. The 17 cases that describe the
+  per-device behaviour failed on the 1.6.0 source before the change. One case
+  drives the real report wrapper: Left Ctrl is sent as Left GUI on the profile
+  where the swap is on and as Left Ctrl on the others. All earlier host tests
+  still pass (modifier exchange, report wrapper, 43 hold-tap cases, fuzz and
+  differential).
+- Both halves build. Static checks: left 57, right 34. New checks: the
+  per-endpoint state exists only in the central image, and the build has the
+  six endpoints the host tests assume. The left image stays in the application
+  partition (payload end `0x0007B100`, settings at `0x000EC000`).
+- The right UF2 is byte-identical to the 1.6.0 one, so the right half needs no
+  flashing.
+- Independent review: no critical or high findings. Applied: a check that the
+  endpoint count of the build matches the tests, the end-to-end report case,
+  and the notes on rollback and on re-paired profiles in DESIGN.md. Accepted
+  as is: a settings load that ran a second time would overwrite an unsaved
+  toggle (ZMK loads settings once, at boot; the 1.6.0 code had the same
+  property).
+- **Not verified yet: the keyboard.** The image has not been flashed. Acceptance
+  is step 17 of the smoke test in INSTALL.md.
+
+Evidence: `docs/verification/endpoint-swap/`. Left UF2: 688640 bytes, SHA-256
+`a681b0702cf4d8ba6508b0ac50a8434f2d4a543e1c9769cbf97c82916600c4d2`.
+Right UF2 unchanged, SHA-256
+`740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a`.
+
+## Previous: Mod-Tap quick tap (release-based, 200 ms, 1.6.0)
 
 Requirement: on a Mod-Tap key, tap, release, press again straight away and
 hold, and the tap key is held (the host auto-repeats it), as on a QMK board.
@@ -297,7 +337,8 @@ above; no test in this repository depends on a physical keyboard.
 | toggle while keys held does not corrupt state | design (logical state untouched, report re-sent); unit test scenario | passes (unit/source); hardware test pending |
 | preserve Studio keymap and pairings | no key binding changed; behavior device names unchanged (no `label`); settings-table local IDs load by name; UF2 range below storage partition | passes (static) |
 | existing features unaffected | 76 checked existing custom/board/config files and right UF2 unchanged; both halves build and current static verification passes | passes (source/build/static), not a new physical test of every feature |
-| tap, release, re-press and hold repeats the tap key on Mod-Tap (current) | release-based `quick-tap-ms = 200` in the single resolver; 43 real-C cases, fuzz, differential against upstream; left 55/right 33 static checks | host/build/static pass; flashed 2026-11-12 with the Studio keymap intact; owner typing test pending |
+| Ctrl/GUI swap follows the selected device (current) | one state bit per endpoint, read when the report is built; 25 + 4 real-C cases; left 57/right 34 static checks | host/build/static pass; not flashed yet |
+| tap, release, re-press and hold repeats the tap key on Mod-Tap (1.6.0) | release-based `quick-tap-ms = 200` in the single resolver; 43 real-C cases, fuzz, differential against upstream; left 55/right 33 static checks | host/build/static pass; flashed 2026-11-12 with the Studio keymap intact; owner typing test pending |
 | ordinary Mod-Tap taps and holds unchanged | stock `mt` identity, hold-preferred, 200 ms; 500-sequence differential against the upstream resolver | passes (host); hardware test pending |
 | QMK-style quick tap, 2026-11-05 experiment | tap-preferred variant, 45 mocked-platform cases | host/static passed, physical acceptance failed; removed |
 | browser back/forward without a host app | `&cg_back` / `&cg_forward` firmware behaviors; host sees only the Toucan2 HID device | passes (static); hardware test pending |

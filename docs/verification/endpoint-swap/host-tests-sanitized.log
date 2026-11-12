@@ -1,0 +1,31 @@
+PASS parse_mode
+PASS unknown_behavior_device
+PASS default_off_everywhere
+PASS switching_profile_brings_its_state
+PASS usb_has_its_own_state
+PASS every_endpoint_is_independent
+PASS toggle_key_changes_current_endpoint_only
+PASS on_and_off_keys_change_current_endpoint_only
+PASS report_resent_when_state_changes
+PASS report_uses_mapping_of_selected_endpoint
+PASS no_change_no_report_no_save
+PASS save_writes_all_endpoint_states
+PASS rapid_toggles_are_one_write
+PASS sleep_flushes_pending_save
+PASS legacy_on_applies_to_every_endpoint
+PASS legacy_off_applies_to_every_endpoint
+PASS first_toggle_after_upgrade_keeps_the_others
+PASS restored_states_are_used
+PASS restored_states_win_over_legacy_loaded_first
+PASS restored_states_win_over_legacy_loaded_last
+PASS restored_all_off_wins_over_legacy_on
+PASS toggle_keeps_restored_states_of_other_endpoints
+PASS stored_bits_beyond_the_endpoints_are_dropped
+PASS load_rejects_bad_input
+PASS invalid_endpoint_index_is_off_and_ignored
+cg-toggle central: 25 passed, 0 failed (real C, mocked platform)
+PASS parse_mode
+PASS unknown_behavior_device
+PASS peripheral_keeps_single_state
+PASS peripheral_loads_single_state
+cg-toggle peripheral: 4 passed, 0 failed (real C, mocked platform)

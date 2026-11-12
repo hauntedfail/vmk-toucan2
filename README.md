@@ -32,9 +32,18 @@ not matter how a modifier is produced: `&kp`, a Mod-Tap hold, a sticky key, a
 macro, a combo, `&kt`, key repeat, an embedded modifier such as `LC(C)` /
 `LG(C)`, or an `&kp` binding inside a trackpad input processor.
 
-The state is stored with the ZMK settings subsystem and survives a reboot,
+The state is kept **per connected device**: USB and each Bluetooth profile
+have their own. Selecting another Bluetooth profile brings that host's state
+with it, so a Mac on profile 0 can have the exchange on and a Windows PC on
+profile 1 can have it off without pressing the toggle key after every switch.
+The toggle key changes the state of the device the keyboard is sending to at
+that moment.
+
+The states are stored with the ZMK settings subsystem and survive a reboot,
 power cycle and deep sleep. The first boot after `settings_reset` (or on a
-factory-fresh board) has the exchange off.
+factory-fresh board) has the exchange off everywhere. A keyboard updated from
+a version with one state for the whole keyboard starts with that state on
+every device; turn it off once on the hosts that should not have it.
 
 ## Trackpad pinch: standard zoom, with an optional host app
 
@@ -151,14 +160,15 @@ dist/                      prebuilt UF2 files and checksums
 
 | file | half | SHA-256 |
 | --- | --- | --- |
-| `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `44f445338a155e1e8862fbcf0f316c74cc27c9bcf4fc4292fd930331212a0116` |
+| `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `a681b0702cf4d8ba6508b0ac50a8434f2d4a543e1c9769cbf97c82916600c4d2` |
 | `toucan_right.uf2` | right (peripheral, trackpad) | `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a` |
 
-This is version 1.6.0; the history is in [CHANGELOG.md](CHANGELOG.md).
+This is version 1.7.0; the history is in [CHANGELOG.md](CHANGELOG.md).
 
 See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the exact versions,
-identification data and the verification performed. The Mod-Tap quick tap has
-not been accepted on the keyboard yet; use the procedure in
+identification data and the verification performed. The per-device Ctrl/GUI
+state (1.7.0) and the Mod-Tap quick tap (1.6.0) have not been accepted on the
+keyboard yet; use the procedure in
 [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Building

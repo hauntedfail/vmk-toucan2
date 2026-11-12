@@ -194,6 +194,15 @@ if central:
         "cg_toggle state symbol present in ELF",
         "cg_toggle_is_enabled" in symbols,
     )
+    endpoints = ((1 if config.get("CONFIG_ZMK_USB") == "y" else 0)
+                 + int(config.get("CONFIG_BT_MAX_PAIRED", "0"))
+                 - int(config.get("CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS", "0")))
+    check("six endpoints (USB + five BLE profiles), as the host tests assume",
+          config.get("CONFIG_ZMK_BLE") == "y" and endpoints == 6, str(endpoints))
+    check(
+        "Ctrl/GUI swap state is kept per endpoint on the central half",
+        "cg_toggle_endpoint_states" in defined and "cg_toggle_endpoint_states_known" in defined,
+    )
     check(
         "settings save handler present in ELF",
         "cg_toggle_save_work_handler" in symbols,
@@ -206,6 +215,10 @@ else:
     check(
         "no HID report wrapper on the peripheral half",
         "__wrap_zmk_hid_get_keyboard_report" not in symbols,
+    )
+    check(
+        "no per-endpoint Ctrl/GUI swap state on the peripheral half",
+        "cg_toggle_endpoint_states" not in symbols and "cg_toggle_state" in symbols,
     )
     check(
         "behavior driver is compiled on the peripheral half",

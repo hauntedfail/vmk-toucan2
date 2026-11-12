@@ -9,6 +9,29 @@ patch number. Each released version is a commit on `main` with a `vX.Y.Z` tag.
 The firmware does not report its version; identify an image by the SHA-256 of
 its UF2 (`dist/*.uf2.sha256`).
 
+## 1.7.0 (2026-11-12)
+
+Ctrl/GUI swap: the state is kept per connected device, so switching between
+the Mac and the Windows PC no longer needs the toggle key as a second step.
+
+- USB and each Bluetooth profile have their own state. Selecting another
+  profile brings that host's state with it. The toggle keys change the state
+  of the device the keyboard is sending to. Pinch zoom and browser
+  back/forward follow the same state.
+- After the update every device starts with the state the keyboard had
+  before. Press the toggle key once on the hosts that need the other setting;
+  from then on it is remembered.
+- Stored as `cg_toggle/endpoints`; the old `cg_toggle/enabled` is left in
+  place, so 1.6.0 can be flashed back without losing its state.
+- Left UF2: 688640 bytes, SHA-256
+  `a681b0702cf4d8ba6508b0ac50a8434f2d4a543e1c9769cbf97c82916600c4d2`.
+  Right UF2 unchanged:
+  `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a`.
+- The rollback image is the 1.6.0 left UF2
+  (`44f445338a155e1e8862fbcf0f316c74cc27c9bcf4fc4292fd930331212a0116`,
+  `git show v1.6.0:dist/toucan_left_zg_studio.uf2`).
+- Flash and typing results are recorded in `docs/VERIFICATION.md`.
+
 ## 1.6.0 (2026-11-12)
 
 Mod-Tap: tap, release, press again straight away and hold now holds the tap

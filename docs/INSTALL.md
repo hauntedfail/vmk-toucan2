@@ -280,8 +280,7 @@ right half; any key position can be used.
     press it. The pressed state flips once per press (pressing and holding the
     key must not flip repeatedly). Then reboot: the assignment and the state
     must both survive.
-12. **BLE:** repeat step 4 with the keyboard connected over Bluetooth. The
-    state is global (not per output), which is intended.
+12. **BLE:** repeat step 4 with the keyboard connected over Bluetooth.
 13. **Studio keymap / pairing preserved:** the Studio keymap that existed
     before flashing is still shown in ZMK Studio and the keyboard still
     reconnects to the paired hosts.
@@ -309,12 +308,28 @@ right half; any key position can be used.
     5. Hold the key and press another key within 200 ms: modifier + key.
     Repeat 1 to 3 on a left-hand Mod-Tap. Compare read-only snapshots of every
     Studio layer before and after flashing; do not swap keys or reset settings.
+17. **Ctrl/GUI state per device:** with two hosts paired (for example a Mac
+    on Bluetooth profile 0 and a Windows PC on profile 1):
+    1. Straight after the update, every device has the state the keyboard had
+       before. Nothing changes until the toggle key is pressed.
+    2. Select the Windows profile and press the toggle key once, so the
+       exchange is off there.
+    3. Select the Mac profile: the exchange is on again without touching the
+       toggle key. Select the Windows profile: it is off again.
+    4. Wait two seconds and power-cycle the keyboard. Both hosts still have
+       their own state.
+    5. With the left half on a USB cable, the USB host has its own state too.
 
 If a check fails, capture the build directory's `zephyr/.config`,
 `zephyr/zephyr.dts` and the serial log (`west build -t run` or
 `zmk-usb-logging` snippet) and report it with the firmware hashes.
 
 ## 7. Rolling back
+
+For a regression in the per-device Ctrl/GUI state, flash the 1.6.0 central UF2
+(SHA-256 `44f445338a155e1e8862fbcf0f316c74cc27c9bcf4fc4292fd930331212a0116`,
+`git show v1.6.0:dist/toucan_left_zg_studio.uf2 > toucan_left_zg_studio.uf2`).
+It uses the single state the keyboard had before the update.
 
 For a regression in Mod-Tap, flash the previous central UF2 (the build without
 quick tap, SHA-256 `b2236663dd479980acbae3ae19032ec31603e55d255329b7b368dca06e9d36f4`),

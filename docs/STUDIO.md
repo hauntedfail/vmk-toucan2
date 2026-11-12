@@ -63,10 +63,15 @@ the Studio build keeps all behaviors.
 * Hold Ctrl, press the toggle key, then release Ctrl. No modifier may stay
   pressed after the release.
 
-The state is stored after a short debounce (about one second) and also flushed
-when the keyboard goes to deep sleep. It survives reboots and power cycles, and
-is global (the same state applies to USB and all Bluetooth profiles; per-profile
-states are not implemented).
+The state is kept per connected device: USB and each Bluetooth profile have
+their own, and the toggle key changes the one the keyboard is sending to.
+Selecting another Bluetooth profile switches to that host's state by itself.
+The states are stored after a short debounce (about one second) and also
+flushed when the keyboard goes to deep sleep. They survive reboots and power
+cycles. A state belongs to the slot (USB, or Bluetooth profile 0 to 4), not to
+the computer: after pairing a profile with a different computer, press the
+toggle key once if that computer needs the other setting. "Browser Back",
+"Browser Forward" and the pinch zoom use the same per-device state.
 
 ## Mod-Tap quick tap
 

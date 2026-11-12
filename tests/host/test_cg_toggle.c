@@ -112,6 +112,54 @@ static void test_target_state(void) {
     CHECK(cg_toggle_target_state(CG_TOGGLE_MODE_OFF, true) == false);
 }
 
+/* Per-endpoint states: bit n of the field is endpoint index n. */
+static void test_endpoint_states(void) {
+    const int count = 6; /* USB + five BLE profiles on the Toucan2 */
+
+    CHECK(cg_toggle_endpoint_mask(0) == 0);
+    CHECK(cg_toggle_endpoint_mask(-3) == 0);
+    CHECK(cg_toggle_endpoint_mask(1) == 0x01);
+    CHECK(cg_toggle_endpoint_mask(count) == 0x3F);
+    CHECK(cg_toggle_endpoint_mask(31) == 0x7FFFFFFFu);
+    CHECK(cg_toggle_endpoint_mask(32) == 0xFFFFFFFFu);
+    CHECK(cg_toggle_endpoint_mask(99) == 0xFFFFFFFFu);
+
+    CHECK(cg_toggle_endpoint_initial(false, count) == 0);
+    CHECK(cg_toggle_endpoint_initial(true, count) == 0x3F);
+
+    for (int index = 0; index < count; index++) {
+        uint32_t on = cg_toggle_endpoint_with(0, index, count, true);
+        uint32_t off = cg_toggle_endpoint_with(0x3F, index, count, false);
+
+        /* Exactly one bit changes, and only for that endpoint. */
+        CHECK(on == (1u << index));
+        CHECK(off == (0x3Fu & ~(1u << index)));
+        for (int other = 0; other < count; other++) {
+            CHECK(cg_toggle_endpoint_get(on, other, count) == (other == index));
+            CHECK(cg_toggle_endpoint_get(off, other, count) == (other != index));
+        }
+
+        /* Writing the state it already has changes nothing. */
+        CHECK(cg_toggle_endpoint_with(on, index, count, true) == on);
+        CHECK(cg_toggle_endpoint_with(off, index, count, false) == off);
+    }
+
+    /* An index outside the build's endpoints reads as off and is not written. */
+    const int invalid[] = {-1, count, 31, 32, 1000};
+    for (unsigned i = 0; i < sizeof(invalid) / sizeof(invalid[0]); i++) {
+        CHECK(!cg_toggle_endpoint_valid(invalid[i], count));
+        CHECK(!cg_toggle_endpoint_get(0xFFFFFFFFu, invalid[i], count));
+        CHECK(cg_toggle_endpoint_with(0x15, invalid[i], count, true) == 0x15);
+        CHECK(cg_toggle_endpoint_with(0x15, invalid[i], count, false) == 0x15);
+    }
+
+    /* The highest representable endpoint works without overflow. */
+    CHECK(cg_toggle_endpoint_valid(31, 32));
+    CHECK(!cg_toggle_endpoint_valid(32, 64));
+    CHECK(cg_toggle_endpoint_with(0, 31, 32, true) == 0x80000000u);
+    CHECK(cg_toggle_endpoint_get(0x80000000u, 31, 32));
+}
+
 static void test_exhaustive(void) {
     for (unsigned value = 0; value <= 0xFF; value++) {
         uint8_t input = (uint8_t)value;
@@ -131,6 +179,7 @@ static void test_exhaustive(void) {
 int main(void) {
     test_named_cases();
     test_target_state();
+    test_endpoint_states();
     test_exhaustive();
 
     if (failures != 0) {

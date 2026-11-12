@@ -96,10 +96,23 @@ them.
 
 ## Persistence
 
-* State: one boolean, default `false`, stored as `cg_toggle/enabled` in the
-  settings partition through `settings_save_one()`.
-* Load: a static settings handler fills the boolean during ZMK's
+* State: one bit per endpoint (USB, then each BLE profile, numbered by
+  `zmk_endpoint_instance_to_index()`), default off, stored as the 32 bit field
+  `cg_toggle/endpoints` in the settings partition through
+  `settings_save_one()`. Only the central half keeps it; the peripheral half
+  never builds a report and its code is unchanged.
+* Lookup: `cg_toggle_is_enabled()` reads the bit of
+  `zmk_endpoints_selected()` each time a report is built. There is no listener
+  to keep in step with the endpoint, so the mapping cannot lag behind a switch.
+  ZMK clears the report on the old endpoint before it selects the new one.
+* Upgrade: firmware up to 1.6.0 stored one boolean, `cg_toggle/enabled`. Until
+  `cg_toggle/endpoints` exists, every endpoint reads that boolean, so an update
+  changes nothing by itself. The first toggle writes the new key (all
+  endpoints at the old value, except the one that was toggled). The old key is
+  left in place; an older firmware flashed later still finds it.
+* Load: a static settings handler fills both values during ZMK's
   `settings_load()` at boot (before the keymap/storage consumers are used).
+  `cg_toggle/endpoints` wins whichever key is read first.
 * Save: a `k_work_delayable` debounce. Rapid toggles are coalesced into one
   flash write. The delay is `CONFIG_ZMK_CG_TOGGLE_SAVE_DELAY_MS`, default
   **1000 ms**. ZMK's global `CONFIG_ZMK_SETTINGS_SAVE_DEBOUNCE` defaults to
@@ -111,8 +124,21 @@ them.
   `zmk_activity_state_changed` flushes a pending save synchronously when the
   keyboard enters sleep, so "toggle then immediately sleep" cannot lose the
   state.
-* The state is global for all outputs (USB, all BLE profiles). Per-profile
-  state and OS detection are intentionally out of scope.
+* OS detection is out of scope: the keyboard does not know what the host is.
+  The owner sets the state once per endpoint and it is remembered.
+* The state belongs to the endpoint, not to the BLE profile alone. With a USB
+  host attached and USB preferred, selecting another BLE profile does not move
+  the output, and the USB state keeps applying.
+* The state is tied to the slot, not to the host behind it. A BLE profile that
+  is cleared and paired with another computer keeps the bit of the previous
+  one, and every USB host shares the single USB bit. One press of the toggle
+  key corrects it.
+* The OS-aware behaviors (pinch zoom, browser back/forward) read the same
+  state when they are pressed, so they follow the selected endpoint as well.
+* Rolling back to firmware up to 1.6.0 is harmless: it ignores
+  `cg_toggle/endpoints` and uses `cg_toggle/enabled` as it was before the
+  update. Toggles made while the old firmware runs change only that old key,
+  and are not seen after updating again, because `cg_toggle/endpoints` wins.
 
 ## Trackpad pinch: standard zoom and host-app marker
 
