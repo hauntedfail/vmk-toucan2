@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
 #
-# Host unit tests for the Toggle Ctrl GUI module.
+# Host unit tests for the Toucan2 module.
 #
 # These tests do not need Zephyr; they compile the real modifier exchange
 # header and the real HID report wrapper against small stubs. Run from the
@@ -37,5 +37,9 @@ ${cc} ${common_flags} \
     "${repo_dir}/src/cg_toggle_report.c" \
     -o "${build_dir}/test_cg_toggle_report"
 "${build_dir}/test_cg_toggle_report"
+
+# 3. Hold-tap resolver (src/behavior_hold_tap_qmk.c compiled for real). With
+# ZMK_APP set it is also compared against the upstream ZMK resolver.
+"${repo_dir}/scripts/test-hold-tap.sh"
 
 echo "PASS: all host unit tests"

@@ -26,22 +26,29 @@ Upstream base: beekeeb/zmk-keyboard-toucan2 commit `6882c95bec5be89988e90feb621f
 
 - `zephyr/module.yml` — adds `cmake`, `kconfig` and `dts_root`; keeps `board_root`
 - `config/west.yml` — pins the verified upstream dependency commits; documents ZMK_EXTRA_MODULES
-- `config/toucan.keymap` — appends an `&mt { quick-tap-ms = <250>; };` property
-  override (QMK's `QUICK_TAP_TERM` equivalent). No key binding is changed; the
-  override has to sit in the keymap file because that is the overlay which
-  includes `behaviors.dtsi` and therefore defines the `mt` label.
+- `config/toucan.keymap` — keeps all fallback bindings; adds
+  `&mt { quick-tap-ms = <200>; };`. Flavor and tapping term stay upstream.
+- `CMakeLists.txt` — builds the Ctrl/GUI, zoom and navigation features, and on
+  the central half builds `src/behavior_hold_tap_qmk.c` in place of ZMK's
+  `app/src/behaviors/behavior_hold_tap.c`. The upstream checkout is clean.
+- `src/behavior_hold_tap_qmk.c` — ZMK v0.3.0 `behavior_hold_tap.c` plus a
+  release-based `quick-tap-ms` (edits marked `Toucan2:`). `CMakeLists.txt`
+  records the SHA-256 of the upstream file it was derived from and stops the
+  build if that file changes. When the ZMK pin moves, re-apply the edits to the
+  new upstream file and update the hash; `ZMK_APP=... scripts/test-hold-tap.sh`
+  fails if the copy and upstream diverge in ordinary tap/hold resolution.
 
 ## Unchanged (byte-identical to upstream)
 
 - `config/toucan.json`
-- `boards/shields/toucan/**`, `boards/shields/nice_view_gem/**`
+- `boards/shields/toucan/**` except the pinch mapping above; `boards/shields/nice_view_gem/**`
 - `build.yaml`, `.github/workflows/build.yml`
 
 ## Non-functional additions
 
 - `README.md` (project readme for this fork)
 - `docs/**` (design, install, Studio, verification, research, ADR)
-- `tests/host/**` (automated host unit tests)
+- `tests/host/**`, `tests/hold-tap/**` (automated host tests of the real C code)
 - `scripts/**` (build, host tests, static build verification, workspace setup)
 - `dist/**` (prebuilt UF2s and identification files)
 

@@ -1,0 +1,13 @@
+{
+  "CMakeLists.txt": "3c106cdd8a84a01583fddee3a9322982f3c5ae5b62cd9c316e0673ebd121ccb5",
+  "config/toucan.keymap": "43529b63a7c5844d1e735766fdb2e98c290ca50c07fd8270198bdc90fd2612ca",
+  "scripts/test-host.sh": "40313b24a06264f1d049410047ccc5e195d0a117e411f6dded982725fe69e70f",
+  "scripts/verify-build.sh": "57f6df1f72f6f456ecccdb76ec672ca493af8a50dabde24a814443f5d2107de9",
+  "src/cg_nav.c": "8394db5aec22939cf6b0e66ec1e40a25ace59d5e96e0009673524a32009f6499",
+  "src/cg_toggle.c": "95806c556702aeac03c82ced117f85bbf55904ba14aa3159f8a43579e2628595",
+  "src/cg_toggle.h": "d65bbd59e5d6a0d60883bbb636484379aff7257ccd986f6af28ca6d2b4b2cb75",
+  "src/cg_toggle_report.c": "c6eb82bc74e81f73dc2bdb5e4758ef2b89ab9953e635f4cf38751440cc6e514f",
+  "src/cg_zoom.c": "e0391ee85b7648665e0b313f04867af2e01b41d64966a4f4353ad9407283ab0e",
+  "/Users/vvx/toucan2-zmk-build/build-ws/zmk/app/src/behaviors/behavior_hold_tap.c": "2968f11ed5407d492ad71918e58432ccb8a389e8fc044003782cc46ac689358f",
+  "/Users/vvx/toucan2-zmk-build/build-ws/zmk/app/dts/behaviors/mod_tap.dtsi": "34b9710f53f718f4b398604bca956ad3daba9cda7d522f8234d8856ae2de0f81"
+}

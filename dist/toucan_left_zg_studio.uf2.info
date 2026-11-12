@@ -1,7 +1,7 @@
 side=central
 uf2=toucan_left_zg_studio.uf2
-size=687616
+size=688128
 family=0xADA52840
 flash_start=0x00027000
-flash_end=0x0007AF00
+flash_end=0x0007B000
 code_partition=0x00027000+0xC5000

@@ -82,21 +82,21 @@
 };
 
 /*
- * QMK-style quick tap for Mod-Tap keys (QMK's QUICK_TAP_TERM).
+ * Mod-Tap: tap, release, then press the same key again within 200 ms and keep
+ * it down, and the tap key stays pressed (the host auto-repeats it) instead of
+ * turning into the modifier. This is QMK's QUICK_TAP_TERM. The 200 ms run from
+ * the release of the tap to the next press; src/behavior_hold_tap_qmk.c
+ * implements that (stock ZMK counts from the first press).
  *
- * ZMK leaves quick tap disabled by default (`quick-tap-ms` = -1), so tapping
- * a Mod-Tap key and then pressing it again resolves to the hold. QMK enables
- * it by default, which is what the thumb key that taps Backspace and holds
- * Command is expected to do: tap, then press and hold straight away, and the
- * host auto-repeats Backspace instead of switching to Command.
+ * Everything else about Mod-Tap is the upstream default (hold-preferred,
+ * tapping-term-ms = 200), and Layer-Tap is untouched. To give Layer-Tap the
+ * same repeat, add `&lt { quick-tap-ms = <200>; };`.
  *
- * This has to live in the keymap file rather than in a config overlay: the
- * keymap is the overlay that includes behaviors.dtsi, and the `mt` label does
- * not exist yet when config/toucan_left.overlay is processed.
- *
- * ZMK measures the window from press to press, QMK from release to press, so
- * the value is larger than QMK's 200 ms default.
+ * This has to be in the keymap file: the `mt` label only exists after
+ * behaviors.dtsi is included above, and the config overlays are read earlier.
+ * It is a property of the behavior, so keys assigned in ZMK Studio pick it up
+ * without being reassigned.
  */
 &mt {
-    quick-tap-ms = <250>;
+    quick-tap-ms = <200>;
 };

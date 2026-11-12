@@ -1,0 +1,49 @@
+PASS: cg_toggle modifier exchange (256 cases)
+PASS: cg_toggle HID report wrapper
+PASS ordinary_tap
+PASS isolated_hold
+PASS repeat_long_hold_release_stops
+PASS gap_199
+PASS gap_200
+PASS gap_201
+PASS gap_zero
+PASS fast_repeated_taps
+PASS long_repeat_does_not_rearm
+PASS intervening_key
+PASS intervening_modifier
+PASS interrupted_tap_key
+PASS interrupted_tap_modifier
+PASS two_mt_taps
+PASS two_mt_reverse_taps
+PASS two_mt_holds
+PASS two_mt_reverse_holds
+PASS other_mt_hold_release_keeps_delete_repeat
+PASS other_mt_hold_release_keeps_bspc_repeat
+PASS interrupted_mt_release_keeps_delete_repeat
+PASS interrupted_mt_release_keeps_bspc_repeat
+PASS mt_then_lt_taps
+PASS lt_then_mt_taps
+PASS mt_then_lt_holds
+PASS lt_then_mt_holds
+PASS mt_then_lt_inner_release
+PASS lt_then_mt_inner_release
+PASS delayed_release_quick
+PASS delayed_release_expired
+PASS delayed_short_press
+PASS delayed_long_press
+PASS first_release_199
+PASS first_release_200
+PASS first_release_201
+PASS buffered_mt_repeat_199
+PASS buffered_mt_expired_201
+PASS normal_key_held
+PASS other_key_during_repeat
+PASS stock_lt_tap_no_quick
+PASS stock_lt_exact_timer
+PASS stock_lt_buffered_short
+PASS stock_enabled_quick_press_clock
+PASS stock_enabled_quick_expired_press_clock
+PASS modifier_keycode_capture_replay
+PASS timer_cancel_queued
+hold-tap host tests: 45 passed, 0 failed (real C, mocked platform)
+PASS: all host unit tests

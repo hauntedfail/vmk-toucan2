@@ -1,0 +1,22 @@
+{
+  "mode": "unmodified upstream Mod-Tap; quick tap disabled",
+  "checks": {
+    "toucan_left_zg_studio": 51,
+    "toucan_right": 33
+  },
+  "artifacts": {
+    "toucan_left_zg_studio": {
+      "sha256": "b2236663dd479980acbae3ae19032ec31603e55d255329b7b368dca06e9d36f4",
+      "size": 687616,
+      "flash_end": "0x7af00",
+      "elf_sha256": "536dc23a512a1064fd7bfcdb237370032cf073b67fcf62bbc6fba47959165e50"
+    },
+    "toucan_right": {
+      "sha256": "740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a",
+      "size": 388608,
+      "flash_end": "0x56700",
+      "elf_sha256": "f2fd7c2cd8981250934cc4a0958e79f31390075bf036e4a24c014307b92bbe87"
+    }
+  },
+  "protected_existing_files_unchanged": 76
+}

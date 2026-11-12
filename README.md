@@ -3,14 +3,14 @@
 This repository is a ZMK v0.3 configuration/module for the
 [beekeeb Toucan2](https://github.com/beekeeb/zmk-keyboard-toucan2) split
 keyboard, extended with a "Toggle Ctrl GUI" feature equivalent to QMK's
-`CG_TOGG` / BMP's `CG_TOGG`, and with a QMK-style quick tap for Mod-Tap keys
-(see "Mod-Tap quick tap" below).
+`CG_TOGG` / BMP's `CG_TOGG`, and with QMK's quick tap on Mod-Tap keys: tap,
+release, press again and hold, and the tap key auto-repeats.
 
 It is based on the upstream `beekeeb/zmk-keyboard-toucan2` repository at the
 state that pins ZMK v0.3. The keymap bindings, both shields, the trackpad
 support, the display, the RGB LED widget, BLE/USB and ZMK Studio support are
-kept exactly as upstream; the changes are additive apart from one devicetree
-property on `&mt` (see "Mod-Tap quick tap" below).
+retained. The existing OS-aware trackpad pinch mapping is retained; no key
+binding is changed or reset by the Mod-Tap quick tap.
 
 ## What the feature does
 
@@ -79,25 +79,46 @@ See [docs/STUDIO.md](docs/STUDIO.md) for the exact steps.
 
 ## Mod-Tap quick tap
 
-ZMK leaves the hold-tap "quick tap" window disabled by default
-(`quick-tap-ms` = -1 on `&mt`), so tapping a Mod-Tap key and then pressing it
-again resolves to the hold. QMK enables it by default (`QUICK_TAP_TERM` =
-`TAPPING_TERM`). This firmware enables it to match: `config/toucan.keymap`
-sets `quick-tap-ms = <250>` on `&mt`.
+A Mod-Tap key (for example hold GUI / tap Backspace) behaves like this:
 
-Effect on a key that taps Backspace and holds Command:
-
-| input | result |
+| Input | Result |
 | --- | --- |
-| tap | one Backspace |
-| tap, then press again within 250 ms and hold | Backspace repeated by the host auto-repeat (deletes continuously) |
-| press and hold with no recent tap | Command held |
+| short tap | the tap key once |
+| press and hold | the modifier, after 200 ms or as soon as another key is pressed |
+| tap, release, press again within 200 ms and keep holding | the tap key stays down; the host auto-repeats it until the key is released |
+| tap, release, wait 200 ms or longer, press and hold | the modifier |
+| tap, press any other key, press and hold | the modifier |
 
-ZMK measures the window from press to press, QMK from release to press, hence
-250 ms rather than QMK's 200 ms default. The value is an ordinary devicetree
-property: change it in `config/toucan.keymap` and rebuild if the window feels
-too long or too short. It is a property of the built-in `&mt` behavior, not a
-keymap binding, so it also applies to a Mod-Tap key assigned from ZMK Studio.
+The third row is QMK's `QUICK_TAP_TERM` (default 200 ms), which is what a QMK
+board such as the wings42 does. The 200 ms are counted **from the release of
+the tap to the next press**, as in QMK. Stock ZMK has `quick-tap-ms` too, but
+counts from the first press, so the usable gap shrinks with a slower tap.
+
+Details:
+
+* The first tap has to be a real tap: shorter than the tapping term and with
+  no other key pressed while it was down. A press that became the modifier
+  does not start a repeat.
+* Short presses chain (tap, tap, tap, hold). After a repeat that was held for
+  200 ms or longer, the next press is resolved normally again.
+* The tap/hold decision itself is the upstream one, unchanged: `hold-preferred`
+  with a 200 ms tapping term. Layer-Tap is not affected. To give Layer-Tap the
+  same repeat, add `&lt { quick-tap-ms = <200>; };` to `config/toucan.keymap`.
+* The window is `quick-tap-ms` in `config/toucan.keymap`. It is a property of
+  the behavior, so keys assigned in ZMK Studio use it without reassignment.
+  No Studio binding, setting or pairing is changed.
+
+Implementation: `src/behavior_hold_tap_qmk.c` is ZMK v0.3.0's
+`behavior_hold_tap.c` with the release-based comparison added (about 80 lines,
+each marked `Toucan2:`). `CMakeLists.txt` builds it in place of the upstream
+file on the central half, so there is still one resolver for Mod-Tap and
+Layer-Tap and the ZMK checkout stays unpatched. `scripts/test-hold-tap.sh`
+runs the real C file on a mocked platform and, with `ZMK_APP` set, checks that
+with quick tap disabled it emits exactly what upstream emits.
+
+An earlier attempt at this (2026-11-05) also switched Mod-Tap to
+`tap-preferred` and was rejected on the keyboard. This version does not change
+the flavor or any timing of ordinary taps and holds.
 
 ## Repository layout
 
@@ -105,17 +126,20 @@ keymap binding, so it also applies to a Mod-Tap key assigned from ZMK Studio.
 config/                    ZMK config directory (west.yml, keymap, overlays, conf)
   toucan_left.overlay      includes the new behavior nodes (central half)
   toucan_right.overlay     includes the new behavior nodes (peripheral half)
-  toucan.keymap            upstream keymap + the &mt quick-tap property (fallback layout only)
+  toucan.keymap            upstream bindings (fallback only); Mod-Tap quick-tap-ms
 boards/shields/            Toucan2 shields, display shield (unmodified upstream)
 src/                       the module implementation
   cg_toggle.c              toggle behavior, persistence, deep-sleep flush
   cg_toggle_report.c       HID report wrapper (the actual exchange)
   cg_zoom.c                pinch zoom behavior (F20 marker + standard chord)
   cg_toggle.h              modifier exchange and state helper functions
+  behavior_hold_tap_qmk.c  ZMK hold-tap resolver + release-based quick tap
 dts/                       behavior DT binding and cg_toggle.dtsi
 Kconfig, CMakeLists.txt,   module build files (the repository root is a ZMK
 zephyr/module.yml          module, discovered via ZMK_EXTRA_MODULES)
 tests/host/                host unit tests (no Zephyr required)
+tests/hold-tap/            host tests of the hold-tap resolver (real C)
+tests/manual/              key-hold-check.html: what the host receives
 scripts/                   build and test scripts
 docs/                      design, install, Studio and verification documents
 dist/                      prebuilt UF2 files and checksums
@@ -127,13 +151,15 @@ dist/                      prebuilt UF2 files and checksums
 
 | file | half | SHA-256 |
 | --- | --- | --- |
-| `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `aca645d40508d1c18a2b995f82ce9681fe299b82afaefbb62e500e1cd9b93033` |
+| `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `44f445338a155e1e8862fbcf0f316c74cc27c9bcf4fc4292fd930331212a0116` |
 | `toucan_right.uf2` | right (peripheral, trackpad) | `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a` |
 
+This is version 1.6.0; the history is in [CHANGELOG.md](CHANGELOG.md).
+
 See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the exact versions,
-identification data and the verification that was performed (and what was not:
-no physical keyboard was available, so the final hardware-in-the-loop check is
-left to the user with the procedure in [docs/INSTALL.md](docs/INSTALL.md)).
+identification data and the verification performed. The Mod-Tap quick tap has
+not been accepted on the keyboard yet; use the procedure in
+[docs/INSTALL.md](docs/INSTALL.md).
 
 ## Building
 

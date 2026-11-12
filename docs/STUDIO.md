@@ -70,13 +70,16 @@ states are not implemented).
 
 ## Mod-Tap quick tap
 
-The built-in **Mod-Tap** behavior is in the picker as well. This firmware sets
-`quick-tap-ms = <250>` on `&mt`, so a key assigned Mod-Tap (hold Command, tap
-Backspace) repeats Backspace when it is tapped and then pressed and held
-within 250 ms, instead of resolving to Command. See "Mod-Tap quick tap" in
-[../README.md](../README.md) for the details. The property is compiled into
-the firmware, so an existing stored Mod-Tap assignment picks it up without
-being reassigned.
+The existing **Mod-Tap** (`mod_tap`, `&mt`) keeps its device name, compatible,
+local-ID mapping and hold/tap parameter order. No Studio reassignment or reset
+is needed: the quick tap is compiled into the behavior, and every key that is
+assigned to Mod-Tap in Studio gets it.
+
+Tap a Mod-Tap key, release it, press it again within 200 ms and keep holding:
+the tap key stays pressed and auto-repeats. A fresh press and hold is still the
+modifier (`hold-preferred`, 200 ms). Do not change a hold parameter to
+compensate for the Ctrl/GUI exchange mode. Layer-Tap keeps its stock settings.
+See [../README.md](../README.md#mod-tap-quick-tap).
 
 ## Notes
 

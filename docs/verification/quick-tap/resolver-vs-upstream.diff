@@ -1,0 +1,146 @@
+--- ~/toucan2-zmk-build/build-ws/zmk/app/src/behaviors/behavior_hold_tap.c	2026-10-26 16:16:09
++++ src/behavior_hold_tap_qmk.c	2026-11-12 16:30:08
+@@ -4,6 +4,21 @@
+  * SPDX-License-Identifier: MIT
+  */
+ 
++/*
++ * Toucan2: this file replaces ZMK's app/src/behaviors/behavior_hold_tap.c at
++ * build time (see CMakeLists.txt). It is ZMK v0.3.0
++ * (edf5c0814fd3ea202e43aad2d68fd32e882a518c) plus one change, marked
++ * "Toucan2:" below: `quick-tap-ms` is measured from the release of the
++ * previous tap to the next press of the same key, like QMK's QUICK_TAP_TERM,
++ * instead of from press to press.
++ *
++ * Tap a hold-tap key, let go, press it again within `quick-tap-ms` and keep it
++ * down: the tap binding is pressed at once and stays pressed until the key is
++ * released, so the host auto-repeats it. Everything that decides an ordinary
++ * tap or hold (flavor, tapping term, capture and replay) is unchanged, and a
++ * hold-tap without `quick-tap-ms` behaves exactly as upstream.
++ */
++
+ #define DT_DRV_COMPAT zmk_behavior_hold_tap
+ 
+ #include <zephyr/device.h>
+@@ -86,6 +101,8 @@
+     const struct behavior_hold_tap_config *config;
+     struct k_work_delayable work;
+     bool work_is_cancelled;
++    // Toucan2: another key was pressed while this hold-tap was down.
++    bool interrupted;
+ 
+     // initialized to -1, which is to be interpreted as "no other key has been pressed yet"
+     int32_t position_of_first_other_key_pressed;
+@@ -141,12 +158,68 @@
+     last_tapped.timestamp = hold_tap->timestamp;
+ }
+ 
++// Toucan2: the most recent hold-tap that was released as a short, uninterrupted
++// tap. Pressing the same key again within quick-tap-ms of that release is a
++// quick tap. Any other key press, or any hold-tap press, clears it.
++struct released_tap {
++    int32_t position;
++    int64_t timestamp;
++    uint32_t param_hold;
++    uint32_t param_tap;
++    const struct behavior_hold_tap_config *config;
++};
++
++static struct released_tap released_tap = {.position = ZMK_BHV_HOLD_TAP_POSITION_NOT_USED};
++
++static void clear_released_tap(void) {
++    released_tap.position = ZMK_BHV_HOLD_TAP_POSITION_NOT_USED;
++}
++
++static bool is_released_tap_repeated(struct active_hold_tap *hold_tap) {
++    if (hold_tap->config->quick_tap_ms <= 0 || released_tap.position != hold_tap->position ||
++        released_tap.config != hold_tap->config ||
++        released_tap.param_hold != hold_tap->param_hold ||
++        released_tap.param_tap != hold_tap->param_tap) {
++        return false;
++    }
++
++    int64_t since_release = hold_tap->timestamp - released_tap.timestamp;
++    return since_release >= 0 && since_release < hold_tap->config->quick_tap_ms;
++}
++
++static void store_released_tap(struct active_hold_tap *hold_tap, int64_t release_timestamp) {
++    if (hold_tap->config->quick_tap_ms <= 0 || hold_tap->status != STATUS_TAP ||
++        hold_tap->interrupted ||
++        (release_timestamp - hold_tap->timestamp) >= hold_tap->config->tapping_term_ms) {
++        return;
++    }
++
++    released_tap.position = hold_tap->position;
++    released_tap.timestamp = release_timestamp;
++    released_tap.param_hold = hold_tap->param_hold;
++    released_tap.param_tap = hold_tap->param_tap;
++    released_tap.config = hold_tap->config;
++}
++
++static void interrupt_hold_taps(uint32_t pressed_position) {
++    if (released_tap.position != pressed_position) {
++        clear_released_tap();
++    }
++
++    for (int i = 0; i < ZMK_BHV_HOLD_TAP_MAX_HELD; i++) {
++        if (active_hold_taps[i].position != ZMK_BHV_HOLD_TAP_POSITION_NOT_USED &&
++            active_hold_taps[i].position != pressed_position) {
++            active_hold_taps[i].interrupted = true;
++        }
++    }
++}
++
+ static bool is_quick_tap(struct active_hold_tap *hold_tap) {
+     if ((last_tapped.timestamp + hold_tap->config->require_prior_idle_ms) > hold_tap->timestamp) {
+         return true;
+     } else {
+-        return (last_tapped.position == hold_tap->position) &&
+-               (last_tapped.timestamp + hold_tap->config->quick_tap_ms) > hold_tap->timestamp;
++        // Toucan2: upstream compares with the previous press (last_tapped).
++        return is_released_tap_repeated(hold_tap);
+     }
+ }
+ 
+@@ -268,6 +341,7 @@
+         active_hold_taps[i].param_hold = param_hold;
+         active_hold_taps[i].param_tap = param_tap;
+         active_hold_taps[i].timestamp = event->timestamp;
++        active_hold_taps[i].interrupted = false;
+         active_hold_taps[i].position_of_first_other_key_pressed = -1;
+         return &active_hold_taps[i];
+     }
+@@ -626,7 +700,11 @@
+     LOG_DBG("%d new undecided hold_tap", event.position);
+     undecided_hold_tap = hold_tap;
+ 
+-    if (is_quick_tap(hold_tap)) {
++    // Toucan2: read the candidate, then drop it before any child behavior runs.
++    bool quick_tap = is_quick_tap(hold_tap);
++    clear_released_tap();
++
++    if (quick_tap) {
+         decide_hold_tap(hold_tap, HT_QUICK_TAP);
+     }
+ 
+@@ -658,6 +736,8 @@
+     decide_hold_tap(hold_tap, HT_KEY_UP);
+     decide_retro_tap(hold_tap);
+     release_binding(hold_tap);
++    // Toucan2: remember a short tap by the time of this key-up.
++    store_released_tap(hold_tap, event.timestamp);
+ 
+     if (hold_tap->config->hold_while_undecided && hold_tap->config->hold_while_undecided_linger) {
+         release_hold_binding(hold_tap);
+@@ -729,6 +809,11 @@
+ 
+     update_hold_status_for_retro_tap(ev->position);
+ 
++    // Toucan2: a press of any other key ends the quick-tap sequence.
++    if (ev->state) {
++        interrupt_hold_taps(ev->position);
++    }
++
+     if (undecided_hold_tap == NULL) {
+         LOG_DBG("%d bubble (no undecided hold_tap active)", ev->position);
+         return ZMK_EV_EVENT_BUBBLE;

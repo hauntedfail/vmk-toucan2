@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toucan2 key hold check</title>
+<style>
+  :root { --bg: #fbfaf7; --fg: #1d1c1a; --muted: #6b6860; --line: #dedbd2; --ok: #1f7a4d; --warn: #a15c00; --card: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #171614; --fg: #ecebe6; --muted: #9c988d; --line: #34322d; --ok: #5fc08c; --warn: #e0a24a; --card: #1f1e1b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg);
+         font: 15px/1.6 -apple-system, "Hiragino Sans", "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p { margin: 6px 0; color: var(--muted); }
+  ol { margin: 8px 0 16px; padding-left: 22px; }
+  #pad { margin: 16px 0; padding: 18px; border: 2px dashed var(--line); border-radius: 10px;
+         background: var(--card); outline: none; }
+  #pad:focus { border-color: var(--ok); border-style: solid; }
+  #now { font: 600 17px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 1.4em; }
+  table { width: 100%; border-collapse: collapse; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 500; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .held { color: var(--ok); font-weight: 600; }
+  .short { color: var(--muted); }
+  .wrap { overflow-x: auto; }
+  button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px;
+           background: var(--card); color: var(--fg); cursor: pointer; }
+  .row { display: flex; gap: 8px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+  #copied { color: var(--ok); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Toucan2 key hold check</h1>
+  <p>PC が受け取った key down / key up をそのまま並べます。firmware の中の判定ではなく、host から見えた結果です。</p>
+  <ol>
+    <li>下の枠を click して focus する (枠が緑になる)。</li>
+    <li>Backspace の Mod-Tap を 1 回 tap して離し、すぐ押し直して 1 秒ほど押し続けてから離す。</li>
+    <li>表の最後の行が <b>Backspace</b>・押下 1000ms 前後・repeat あり、なら成功。<b>Meta / Control</b> になっていたら modifier に化けている。</li>
+  </ol>
+  <div id="pad" tabindex="0">
+    <div id="now">ここを click してから key を押す</div>
+  </div>
+  <div class="row">
+    <button id="copy" type="button">log を copy</button>
+    <button id="clear" type="button">clear</button>
+    <span id="copied"></span>
+  </div>
+  <div class="wrap">
+    <table>
+      <thead><tr><th>#</th><th>key</th><th>押下 ms</th><th>前の key up から ms</th><th>repeat</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+<script>
+(function () {
+  var pad = document.getElementById('pad');
+  var now = document.getElementById('now');
+  var rows = document.getElementById('rows');
+  var down = {};      // code -> {key, t, repeats}
+  var log = [];       // finished presses
+  var lastUp = null;
+
+  function label(e) { return e.key === ' ' ? 'Space' : e.key; }
+
+  function showHeld() {
+    var names = Object.keys(down).map(function (c) { return down[c].key; });
+    now.textContent = names.length ? '押下中: ' + names.join(' + ') : '(何も押されていない)';
+  }
+
+  function addRow(entry) {
+    var tr = document.createElement('tr');
+    var cells = [String(entry.n), entry.key, String(entry.heldMs),
+                 entry.gapMs === null ? '-' : String(entry.gapMs), String(entry.repeats)];
+    cells.forEach(function (text, i) {
+      var td = document.createElement('td');
+      td.textContent = text;
+      if (i >= 2) td.className = 'num';
+      if (i === 1) td.className = entry.heldMs >= 500 ? 'held' : 'short';
+      tr.appendChild(td);
+    });
+    rows.appendChild(tr);
+    tr.scrollIntoView({ block: 'nearest' });
+  }
+
+  pad.addEventListener('keydown', function (e) {
+    e.preventDefault();
+    if (e.repeat) {
+      if (down[e.code]) down[e.code].repeats += 1;
+      return;
+    }
+    down[e.code] = { key: label(e), t: performance.now(), repeats: 0 };
+    showHeld();
+  });
+
+  pad.addEventListener('keyup', function (e) {
+    e.preventDefault();
+    var d = down[e.code];
+    if (!d) return;
+    delete down[e.code];
+    var t = performance.now();
+    var entry = { n: log.length + 1, key: d.key, heldMs: Math.round(t - d.t),
+                  gapMs: lastUp === null ? null : Math.round(d.t - lastUp), repeats: d.repeats };
+    lastUp = t;
+    log.push(entry);
+    addRow(entry);
+    showHeld();
+  });
+
+  pad.addEventListener('blur', function () {
+    down = {};
+    now.textContent = 'focus が外れた。枠を click し直す';
+  });
+  pad.addEventListener('focus', showHeld);
+
+  document.getElementById('clear').addEventListener('click', function () {
+    log = []; lastUp = null; rows.textContent = ''; pad.focus();
+  });
+
+  document.getElementById('copy').addEventListener('click', function () {
+    var text = log.map(function (r) {
+      return [r.n, r.key, 'held=' + r.heldMs + 'ms', 'gap=' + (r.gapMs === null ? '-' : r.gapMs + 'ms'),
+              'repeat=' + r.repeats].join(' ');
+    }).join('\n');
+    var done = function () { document.getElementById('copied').textContent = 'copy した (' + log.length + ' 行)'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { window.prompt('copy', text); });
+    } else {
+      window.prompt('copy', text);
+    }
+    pad.focus();
+  });
+}());
+</script>
+</body>
+</html>

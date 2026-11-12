@@ -1,0 +1,10 @@
+{
+  "src/behavior_hold_tap_qmk.c": "20467e28792fc52acb3838a9c428700c5a794c9215eafbcd6cc9a7a2282d98fa",
+  "CMakeLists.txt": "4d32c0daa438deb62dac778dab0354b7b9508bd22ec812c74db67e1fec463ec3",
+  "config/toucan.keymap": "c348ef9fab4c13702a07d50911d9665fcaf64a13674c67f32077b7360273c029",
+  "scripts/test-host.sh": "db5974ab3d2b37798b85a10b4ffa88b904eb510c85755ba95bae3ad79569e87c",
+  "scripts/test-hold-tap.sh": "1ff4beb8952421bcec4a6a1350de5a0ada3ece34d093f1300a3a8caf15a017a1",
+  "scripts/verify-build.sh": "4047f1967be0666479d6a7f6d14e53688f04c3109368d7d7af561232f833ce59",
+  "tests/hold-tap/host_platform.h": "1ae9909af65750df3718afcd84e903c08d0c3ad64e671a2423343ceea1e92b89",
+  "tests/hold-tap/test_hold_tap.c": "1d1442ff1d42c31364774e191ee516f5473b00d5c95486074127e5ed724ec532"
+}

@@ -1,8 +1,135 @@
 # Verification report
 
-This document separates what was verified with which method. "Hardware" means
-a physical Toucan2; none was available during this work, so no claim in this
-document is a hardware test result.
+This document keeps the verification methods apart: host tests, static checks
+of the build output, and what was observed on the keyboard. The tables from
+section 1 onwards and the logs directly in `docs/verification/` record the
+original Ctrl/GUI feature build. Current artifact hashes are in `dist/*.sha256`.
+A passing build or host test is not a claim about physical typing.
+
+## Current: Mod-Tap quick tap (release-based, 200 ms)
+
+Requirement: on a Mod-Tap key, tap, release, press again straight away and
+hold, and the tap key is held (the host auto-repeats it), as on a QMK board.
+
+- `src/behavior_hold_tap_qmk.c` is ZMK v0.3.0 `behavior_hold_tap.c` plus the
+  release-based `quick-tap-ms`; the complete difference is
+  `docs/verification/quick-tap/resolver-vs-upstream.diff`. The central build
+  compiles it in place of the upstream file (one hold-tap object, listener still
+  ahead of the keymap). `mt` keeps `hold-preferred` and a 200 ms tapping term and
+  gains `quick-tap-ms = <200>`; `lt` is unchanged. The ZMK checkout is clean.
+- Host tests, real C on a mocked platform: 43 cases pass, also under
+  AddressSanitizer/UndefinedBehaviorSanitizer with the split fields compiled in.
+  500 random sequences with quick tap enabled leave nothing held. 500 random
+  sequences with quick tap disabled produce exactly the events of the upstream
+  resolver, at the same times; that is the evidence that ordinary taps and
+  holds are resolved as before. The 256-case modifier exchange and HID report
+  tests pass as well.
+- Both halves build. Static checks: left 55, right 33. The left image stays in
+  the application partition, below settings storage at `0x000EC000`; startup
+  settings reset is disabled. The right UF2 is byte-identical to the previous
+  one, so the right half needs no flashing.
+- Flashed to the left half on 2026-11-12: the image above (SHA-256
+  `44f445338a155e1e8862fbcf0f316c74cc27c9bcf4fc4292fd930331212a0116`, 688128
+  bytes) was copied once to the bootloader volume at 20:42:01 JST and the
+  keyboard was back on USB at 20:42:14. The right half was not flashed.
+- Studio keymap preserved: read-only snapshots taken after unlock at 20:41
+  (before) and 20:45 (after) are byte-identical, five layers, 210 bindings, 30
+  behavior IDs, keymap SHA-256
+  `bcbfe1084c979ed3170f157dd095a0708d931320cd6c89c20d20305b18eed9c2`. Position
+  40 is `mt RCTRL BSPC` in both. Record and snapshots are kept outside the
+  repository in `~/.local/share/toucan2/backups/20261112-quick-tap/`.
+- **Not verified yet: typing.** The owner has not yet reported the result of
+  tap, re-press and hold on the flashed keyboard. Acceptance is step 16 of the
+  smoke test in INSTALL.md, with `tests/manual/key-hold-check.html` showing
+  what the host receives.
+- Known from the 2026-11-05 debug logs and still open: on that day the right
+  thumb middle key (position 40) was never seen held for longer than 106 ms by
+  the central half, while its neighbours were (271 to 668 ms), and stock
+  `quick-tap-ms` did fire. If the central still sees that key as a series of
+  short presses, no quick-tap implementation can keep Backspace down on it.
+  Check 2 of step 16 (press and hold for a second) shows this before anything
+  else is concluded.
+
+Evidence: `docs/verification/quick-tap/`. Left UF2: 688128 bytes, SHA-256
+`44f445338a155e1e8862fbcf0f316c74cc27c9bcf4fc4292fd930331212a0116`, payload end `0x0007B000`. Right UF2 unchanged, SHA-256
+`740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a`.
+
+## Previous: standard ZMK Mod-Tap restored (2026-11-06, superseded)
+
+The owner reported that ordinary taps failed on the experimental image of
+2026-11-05 and asked for ordinary Mod-Tap. That build used the unmodified
+upstream resolver with stock `mt` (hold-preferred, 200 ms, quick tap disabled).
+It was flashed at 00:18 JST on 2026-11-06; read-only Studio readback matched
+all five layers and 210 bindings before and after. Positions 24, 36, 37, 40
+and 41 all use the one shared Mod-Tap behavior (ID 14); there is no separate
+per-key sensitivity. The owner reported the right thumb key as still not fixed
+on that image. Evidence: `docs/verification/stock-restore/`. Left UF2: 687616
+bytes, SHA-256
+`b2236663dd479980acbae3ae19032ec31603e55d255329b7b368dca06e9d36f4`; this is
+the rollback image.
+
+## Rejected Mod-Tap experiment (2026-11-05, historical, not current firmware)
+
+That source is no longer in the tree (a copy is in the owner's private backup).
+It differed from the current resolver in changing ordinary resolution as well:
+`tap-preferred`, and a release exactly at the tapping term counted as a hold.
+
+The repair keeps one ZMK v0.3 resolver for both Mod-Tap and Layer-Tap, with
+stock device names and persistent Studio IDs. Only `mt` uses release-based
+quick taps; it uses QMK-default `tap-preferred` and 200/200 ms terms.
+The previous fork's handler-uptime timestamp and independent event queue have
+been removed. QMK's release/press window, interruption and long-repeat-release
+cases are covered by real-C host tests, not by a simulated replacement algorithm.
+
+- Both firmware halves compile with the unchanged pinned toolchain.
+- Strengthened static checks pass: central 51, peripheral 33, including exactly
+  one resolver, listener ordering and every UF2 payload inside the application
+  partition and outside settings storage. The storage DT label is `storage`;
+  the old verifier searched for `storage_partition` and silently skipped that
+  specific protection check. Missing partition evidence now fails verification.
+  Startup settings reset must also be explicitly disabled. Negative fixtures
+  enabling it or omitting the config on either half correctly fail verification.
+- Real-C host tests: 45/45 pass, both normal and split-enabled AddressSanitizer /
+  UndefinedBehaviorSanitizer builds. Existing 256-case modifier exchange and HID
+  report-wrapper tests also pass. The mock follows the pinned Zephyr busy-bit
+  cancellation contract and does not recursively run timers during `k_msleep`.
+- An independent review found that an ineligible Mod-Tap release erased another
+  key's newer repeat candidate. The fix records only eligible short uninterrupted
+  taps. Regression tests cover both direct and buffered event sequences, in both
+  key-role orientations. Focused independent follow-up passed all three previous
+  findings (history, scheduler mock and startup-reset verification), and reran
+  all 45 cases normally and with split + sanitizers. No material blocker was
+  found in that review; this is not hardware verification.
+- The 116-file pre-repair backup was hash-verified. No unrelated existing files
+  changed; the right UF2 is byte-identical and all five fallback binding blocks
+  are unchanged. The pinned ZMK checkout is clean.
+- Pre-flash Studio snapshot: obtained read-only after unlock, with all five
+  layers and 210 bindings. JSON and deterministic protobuf copies are verified
+  and stored outside the repository. No set/save/reset RPC was used.
+- Flash transport: the verified left image was copied once at 21:03 JST on
+  2026-11-05 and Toucan USB re-enumeration was confirmed. An earlier attempt
+  failed while opening the destination with `Device not configured`; it was
+  not counted as a successful flash.
+- Post-flash comparison passed: same device, five layers, 210 bindings,
+  protobuf keymap hash and behavior IDs. Physical acceptance failed: the owner
+  reported ordinary taps still unreliable and requested restoration to stock
+  Mod-Tap. No key assignments or settings were reset.
+
+Experimental evidence is in `docs/verification/modtap-repair/`; logs are retained
+as historical evidence. The rejected left UF2 was 688128 bytes with SHA-256
+`01dbf53c4338ae087ab188a67c8ea9d6bffa1eec0744194dee715dbb831d810b`.
+Its payload ends at `0x0007B000`, below settings at `0x000EC000`.
+
+The QMK reference is commit `f5db962110615fd263c3ebf9f0402e7c2b08fbe4`,
+particularly `quantum/action_tapping.c` release-event assignment (508–512),
+long-repeat cleanup (546–565), strict quick-tap/interruption check (603–610),
+and unrelated-release handling (638–641). This does not identify the owner's
+installed wings42 binary. The adaptation retains ZMK's shared buffering and
+Layer-Tap behavior rather than importing every QMK edge case; unlike QMK's
+early release when another tap-hold begins, an active repeat remains held until
+physical release. See the scope notes in README.md.
+
+## Original feature verification (historical baseline)
 
 | Level | Status |
 | --- | --- |
@@ -86,11 +213,13 @@ Run on both build directories; full logs in
   present. The behavior emits an F20 marker followed by the standard zoom
   chord; without the optional host app the standard browser zoom is the
   fallback.
-* The built-in Mod-Tap behavior has QMK's quick tap enabled
-  (`quick-tap-ms = <250>` on `&mt` in `config/toucan.keymap`). The check reads
-  the property from the generated devicetree of the central build; a tap
-  followed by a press-and-hold therefore repeats the tap keycode (for example
-  Backspace) instead of resolving to the hold (Command).
+* `mt` retains the stock compatible and device name, hold-preferred and a
+  200 ms tapping term, and has `quick-tap-ms = <200>` and none of the other
+  optional hold-tap properties. `lt` retains its 200 ms tap-preferred
+  configuration with quick tap disabled. The verifier requires exactly one
+  hold-tap object, built from `src/behavior_hold_tap_qmk.c`, and checks that its
+  listener is ordered before the keymap. Physical tapping is a separate
+  acceptance test, not established by these properties.
 * Devicetree contains exactly three `zmk,behavior-cg-toggle` nodes with
   `#binding-cells = <0>`, the expected `display-name` values
   ("Toggle Ctrl GUI", "Ctrl GUI Swap On", "Ctrl GUI Swap Off") and
@@ -159,7 +288,7 @@ above; no test in this repository depends on a physical keyboard.
 | Studio behavior named "Toggle Ctrl GUI", zero arguments | devicetree nodes, display-name, `#binding-cells = <0>`, metadata build flags, behavior-local-ID entries (+7, 23→30) | passes (static) |
 | one press = one toggle, release does nothing | `cg_toggle_binding_pressed()` only path; release returns `ZMK_BEHAVIOR_OPAQUE`; target-state tests | passes (unit/static) |
 | unused behavior kept for Studio | no `/omit-if-no-ref/`, `BEHAVIOR_DT_INST_DEFINE`, Studio build `ZMK_BEHAVIORS_KEEP_ALL`; verify script | passes (static) |
-| never replaces existing bindings | no binding is changed in `config/toucan.keymap` (the only addition is the `&mt` quick-tap property); DT semantic comparison: 173 vs 180 nodes, seven added behavior nodes, exactly two property differences (the trackpad pinch mapping and `mod_tap`'s `quick-tap-ms`) | passes |
+| never replaces existing bindings | fallback binding blocks match the pre-repair snapshot; stock behavior identity and parameter order retained; no Studio set/save/reset RPCs | passes (source); device readback tracked above |
 | layer independent, all input paths | report-level transform; four report call sites redirected; per-path matrix in `docs/research/zmk-pipeline-coverage.md` | passes (source/static) |
 | left/right separated, Shift/Alt/keys/mouse unchanged | exhaustive 256-case unit test; mouse report has no modifier byte | passes (unit) |
 | off = stock behaviour | wrapper returns the real pointer when off; unit test | passes |
@@ -167,15 +296,17 @@ above; no test in this repository depends on a physical keyboard.
 | no unnecessary flash writes | debounce coalesces rapid toggles; one write per burst | source verified |
 | toggle while keys held does not corrupt state | design (logical state untouched, report re-sent); unit test scenario | passes (unit/source); hardware test pending |
 | preserve Studio keymap and pairings | no key binding changed; behavior device names unchanged (no `label`); settings-table local IDs load by name; UF2 range below storage partition | passes (static) |
-| existing features unaffected | semantic DT diff (only additions + the intended pinch mapping and quick-tap property changes), config diff (only module options), size delta +1616 B flash / +136 B RAM; upstream shields/drivers unchanged | passes (build/static) |
-| QMK-style quick tap on Mod-Tap | `quick-tap-ms = <250>` on `&mt` in `config/toucan.keymap`; property present in the generated devicetree; `scripts/verify-build.sh` check "mod-tap quick-tap-ms enabled"; ZMK v0.3 holds the tap keycode down at the quick-tap decision, so the host auto-repeats it | passes (static/source); hardware test pending |
+| existing features unaffected | 76 checked existing custom/board/config files and right UF2 unchanged; both halves build and current static verification passes | passes (source/build/static), not a new physical test of every feature |
+| tap, release, re-press and hold repeats the tap key on Mod-Tap (current) | release-based `quick-tap-ms = 200` in the single resolver; 43 real-C cases, fuzz, differential against upstream; left 55/right 33 static checks | host/build/static pass; flashed 2026-11-12 with the Studio keymap intact; owner typing test pending |
+| ordinary Mod-Tap taps and holds unchanged | stock `mt` identity, hold-preferred, 200 ms; 500-sequence differential against the upstream resolver | passes (host); hardware test pending |
+| QMK-style quick tap, 2026-11-05 experiment | tap-preferred variant, 45 mocked-platform cases | host/static passed, physical acceptance failed; removed |
 | browser back/forward without a host app | `&cg_back` / `&cg_forward` firmware behaviors; host sees only the Toucan2 HID device | passes (static); hardware test pending |
 | trackpad pinch has a standard-zoom fallback | pinch processor bound to the zoom behaviors; each step emits F20 + the standard zoom chord; without a host app the chord does the browser's normal zoom | passes (static); hardware test pending |
 
 ## 6. Explicitly not verified
 
-* No physical Toucan2 was flashed. Everything about actual host-visible
-  behaviour (including modifier timings, the Mod-Tap quick-tap window, BLE
+* The Mod-Tap quick tap has not been exercised on hardware. Actual host-visible
+  behaviour (including ordinary Mod-Tap timing, BLE
   reconnection, display and trackpad) is covered by the checklist in
   [INSTALL.md](INSTALL.md#6-hardware-smoke-test-after-flashing) and remains
   unverified here.
@@ -203,7 +334,7 @@ above; no test in this repository depends on a physical keyboard.
 | Static report copy shared by concurrent readers | All v0.3 callers copy immediately; only USB `GET_REPORT`/notify could overlap in theory (single core, low risk); documented in DESIGN.md |
 | Behaviour/display-name changes in a fork | no `label` property, names are part of the verified build; verify script checks them |
 | Trackpad gesture chords with `LG`/`LC` follow the exchange | intended (embedded modifiers must be exchanged), documented for users |
-| Quick-tap window (250 ms, measured press to press) may not suit every typing speed | ordinary devicetree property in `config/toucan.keymap`; documented in the README with the effect table, tune and rebuild |
+| Quick-tap window (200 ms, measured release to press) may not suit every typing speed | ordinary devicetree property in `config/toucan.keymap`; documented in the README with the effect table, tune and rebuild |
 
 ## 8. Evidence files
 

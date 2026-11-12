@@ -58,6 +58,11 @@ central = config.get("CONFIG_ZMK_SPLIT_ROLE_CENTRAL") == "y" or config.get(
 ) != "y"
 side = "central" if central else "peripheral"
 
+# A valid UF2 address range is insufficient if the application erases settings
+# at boot. Require the pinned config to explicitly leave that feature disabled.
+check("settings reset on startup is disabled",
+      config.get("CONFIG_ZMK_SETTINGS_RESET_ON_START") == "n")
+
 # 1. Module is enabled and configured.
 check("CONFIG_ZMK_CG_TOGGLE=y", config.get("CONFIG_ZMK_CG_TOGGLE") == "y")
 check(
@@ -112,24 +117,42 @@ check(
 for label in ("cg_zoom_in", "cg_zoom_out", "cg_back", "cg_forward"):
     check(f"{label} behavior node present", f"{label}: {label} {{" in dts)
 
-# 2c. Mod-Tap quick tap (QMK QUICK_TAP_TERM equivalent) is enabled on the
-# central half, so tapping the key and pressing it again straight away and
-# holding repeats the tap keycode instead of activating the hold.
+# 2c. Mod-Tap keeps its stock identity and tap/hold policy; only the
+# release-based quick tap (200 ms) is added.
 if central:
     mt_body = ""
     for m in re.finditer(r"(\w+):\s+(\w+)\s*\{([^{}]*)\}", dts):
         if m.group(1) == "mt":
             mt_body = m.group(3)
-    quick_tap = re.search(r"quick-tap-ms = < 0x([0-9a-f]+) >", mt_body)
     check(
-        "mod-tap quick-tap-ms enabled",
-        quick_tap is not None and int(quick_tap.group(1), 16) > 0,
+        "mod-tap retains the mod_tap device name",
+        re.search(r"mt:\s+mod_tap\s*\{", dts) is not None,
         mt_body or "no mt node",
     )
+    check("mod-tap retains stock compatible", 'compatible = "zmk,behavior-hold-tap"' in mt_body)
+    check("mod-tap uses stock hold-preferred", 'flavor = "hold-preferred"' in mt_body)
+    check("mod-tap tapping term is 200 ms", "tapping-term-ms = < 0xc8 >" in mt_body)
+    check("mod-tap quick-tap term is 200 ms", "quick-tap-ms = < 0xc8 >" in mt_body, mt_body)
+    for prop in ("require-prior-idle-ms", "retro-tap", "hold-while-undecided",
+                 "hold-trigger-key-positions"):
+        check(f"mod-tap does not set {prop}", prop not in mt_body, mt_body)
+    check("no duplicate custom hold-tap compatible", '"zmk,behavior-hold-tap-qmk"' not in dts)
+    lt = re.search(r"lt:\s+layer_tap\s*\{([^{}]*)\}", dts)
+    lt_body = lt.group(1) if lt else ""
+    check("layer-tap keeps upstream settings",
+          'compatible = "zmk,behavior-hold-tap"' in lt_body
+          and 'flavor = "tap-preferred"' in lt_body
+          and "tapping-term-ms = < 0xc8 >" in lt_body
+          and "quick-tap-ms" not in lt_body, lt_body)
 
 # 3. Link wrapper and ELF content.
 ninja = read(os.path.join(build_dir, "build.ninja"))
 if central:
+    hold_tap_objects = re.findall(r"^build ([^:]*behavior_hold_tap[^:]*\.c\.obj):", ninja, re.M)
+    check("exactly one hold-tap object, built from this repository",
+          len(hold_tap_objects) == 1 and
+          hold_tap_objects[0].endswith("/src/behavior_hold_tap_qmk.c.obj"),
+          str(hold_tap_objects))
     # The wrapper flags are only added on the half that builds HID reports.
     check(
         "--wrap=zmk_hid_get_keyboard_report on the link line",
@@ -155,6 +178,14 @@ except (OSError, subprocess.CalledProcessError):
     symbols = ""
 
 if central:
+    defined = {name: int(addr, 16) for addr, kind, name in
+               re.findall(r"^([0-9a-fA-F]+)\s+([a-zA-Z])\s+(\S+)$", symbols, re.M)}
+    check("shared hold-tap listener is linked", "behavior_hold_tap_listener" in defined)
+    check("no second hold-tap listener is linked", "behavior_hold_tap_qmk_listener" not in defined)
+    hold_sub = defined.get("zmk_event_sub_behavior_hold_tapzmk_position_state_changed")
+    keymap_sub = defined.get("zmk_event_sub_keymapzmk_position_state_changed")
+    check("hold-tap observes positions before keymap",
+          hold_sub is not None and keymap_sub is not None and hold_sub < keymap_sub)
     check(
         "wrapped HID getter present in ELF",
         "__wrap_zmk_hid_get_keyboard_report" in symbols,
@@ -186,27 +217,40 @@ uf2_path = os.path.join(build_dir, "zephyr", "zmk.uf2")
 data = open(uf2_path, "rb").read()
 magic0, magic1, flags, addr, payload_size = struct.unpack("<IIIII", data[:20])
 check("UF2 magic", magic0 == 0x0A324655 and magic1 == 0x9E5D5157, hex(magic0))
+check("UF2 consists of complete blocks", bool(data) and len(data) % 512 == 0)
 family = struct.unpack("<I", data[28:32])[0]
 check("nRF52840 UF2 family ID", family == 0xADA52840, hex(family))
 
 blocks_count = len(data) // 512
 payload_end = 0
+payload_ranges = []
+block_headers_valid = True
 for i in range(blocks_count):
     block = data[i * 512 : (i + 1) * 512]
     block_addr = struct.unpack("<I", block[12:16])[0]
     block_payload = struct.unpack("<I", block[16:20])[0]
+    header = struct.unpack("<8I", block[:32])
+    block_headers_valid &= (header[0] == 0x0A324655 and header[1] == 0x9E5D5157
+                            and header[2] == 0x2000 and 0 < block_payload <= 476
+                            and header[5] == i and header[6] == blocks_count
+                            and header[7] == 0xADA52840
+                            and struct.unpack("<I", block[-4:])[0] == 0x0AB16F30)
+    payload_ranges.append((block_addr, block_addr + block_payload))
     payload_end = max(payload_end, block_addr + block_payload)
+check("all UF2 block headers/indices/family IDs valid", block_headers_valid)
 
 partitions = {}
 for m in re.finditer(r"partition@[0-9a-f]+ \{\s*label = \"([^\"]+)\";\s*reg = < 0x([0-9a-f]+) 0x([0-9a-f]+) >;", dts):
     partitions[m.group(1)] = (int(m.group(2), 16), int(m.group(3), 16))
 
+check("application partition exists", "code_partition" in partitions)
+check("settings/storage partition exists", "storage" in partitions)
 if "code_partition" in partitions:
     code_start, code_size = partitions["code_partition"]
     check("UF2 starts at the code partition", addr == code_start, f"{hex(addr)} != {hex(code_start)}")
     check(
         "UF2 payload fits in the code partition",
-        payload_end <= code_start + code_size,
+        all(code_start <= start < end <= code_start + code_size for start, end in payload_ranges),
         f"{hex(payload_end)} > {hex(code_start + code_size)}",
     )
     ui = os.environ.get("UF2_INFO", "")
@@ -220,17 +264,20 @@ if "code_partition" in partitions:
             handle.write(f"flash_end=0x{payload_end:08X}\n")
             handle.write(f"code_partition=0x{code_start:08X}+0x{code_size:X}\n")
 
-if "storage_partition" in partitions:
-    storage_start = partitions["storage_partition"][0]
+if "storage" in partitions:
+    storage_start, storage_size = partitions["storage"]
     check(
         "UF2 does not touch the settings/storage partition",
-        payload_end <= storage_start,
+        all(end <= storage_start or start >= storage_start + storage_size
+            for start, end in payload_ranges),
         f"{hex(payload_end)} > {hex(storage_start)}",
     )
 
 print(f"verifying {build_dir} ({side})")
+failed_names = {name for name, _ in failures}
 for name in checks:
-    print(f"  ok: {name}")
+    if name not in failed_names:
+        print(f"  ok: {name}")
 if failures:
     print()
     for name, detail in failures:

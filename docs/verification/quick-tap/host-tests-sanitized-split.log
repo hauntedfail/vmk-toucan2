@@ -1,0 +1,46 @@
+PASS ordinary_tap
+PASS isolated_hold
+PASS mt_chord_is_hold_preferred
+PASS first_release_199
+PASS first_release_200
+PASS first_release_201
+PASS delayed_short_press
+PASS delayed_long_press
+PASS mt_then_lt_overlap
+PASS lt_then_mt_inner_tap
+PASS stock_lt_tap_no_quick
+PASS stock_lt_exact_timer
+PASS modifier_keycode_capture_replay
+PASS timer_cancel_queued
+PASS repeat_long_hold_release_stops
+PASS gap_199
+PASS gap_200
+PASS gap_201
+PASS gap_zero
+PASS fast_repeated_taps
+PASS long_repeat_does_not_rearm
+PASS boundary_tap_does_not_arm
+PASS intervening_key
+PASS intervening_modifier
+PASS chord_then_repress_not_quick
+PASS hold_then_repress_not_quick
+PASS late_hold_release_not_quick
+PASS different_mt_not_quick
+PASS interrupted_tap_key
+PASS interrupted_tap_modifier
+PASS interrupted_repeat_does_not_rearm
+PASS lt_quick_repeat
+PASS other_mt_hold_release_keeps_delete_repeat
+PASS other_mt_hold_release_keeps_bspc_repeat
+PASS other_mt_chord_release_keeps_delete_repeat
+PASS other_mt_chord_release_keeps_bspc_repeat
+PASS lt_hold_then_mt_tap_repeat
+PASS delayed_release_quick
+PASS delayed_release_expired
+PASS buffered_mt_repeat_199
+PASS buffered_mt_expired_201
+PASS normal_key_held
+PASS other_key_during_repeat
+hold-tap host tests: 43 passed, 0 failed (real C, mocked platform)
+hold-tap fuzz: 500 random sequences leave nothing held (quick tap enabled)
+hold-tap differential: 500 random sequences identical to upstream ZMK (quick tap disabled)

@@ -1,0 +1,48 @@
+{
+  "artifacts": {
+    "toucan_left_zg_studio": {
+      "sha256": "01dbf53c4338ae087ab188a67c8ea9d6bffa1eec0744194dee715dbb831d810b",
+      "size": 688128,
+      "flash_start": "0x27000",
+      "flash_end": "0x7b000",
+      "elf_sha256": "f4938d2559ef6c60108313f99e55550a0458ae747bf0f120c717e882ae289f2d"
+    },
+    "toucan_right": {
+      "sha256": "740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a",
+      "size": 388608,
+      "flash_start": "0x27000",
+      "flash_end": "0x56700",
+      "elf_sha256": "f2fd7c2cd8981250934cc4a0958e79f31390075bf036e4a24c014307b92bbe87"
+    }
+  },
+  "static_checks": {
+    "toucan_left_zg_studio": 51,
+    "toucan_right": 33
+  },
+  "negative_checks": [
+    "toucan_left_zg_studio: reset-on-start enabled correctly rejected",
+    "toucan_left_zg_studio: reset-on-start missing correctly rejected",
+    "toucan_right: reset-on-start enabled correctly rejected",
+    "toucan_right: reset-on-start missing correctly rejected"
+  ],
+  "backup_files_verified": 116,
+  "unchanged_existing_files": 101,
+  "expected_changed_files": [
+    "CMakeLists.txt",
+    "README.md",
+    "config/toucan.keymap",
+    "dist/README.md",
+    "dist/toucan_left_zg_studio.uf2",
+    "dist/toucan_left_zg_studio.uf2.info",
+    "dist/toucan_left_zg_studio.uf2.sha256",
+    "docs/INSTALL.md",
+    "docs/STUDIO.md",
+    "docs/UPSTREAM.md",
+    "docs/VERIFICATION.md",
+    "dts/bindings/behaviors/zmk,behavior-hold-tap-qmk.yaml",
+    "scripts/test-host.sh",
+    "scripts/verify-build.sh",
+    "src/behavior_hold_tap_qmk.c"
+  ],
+  "fallback_binding_blocks_unchanged": 5
+}

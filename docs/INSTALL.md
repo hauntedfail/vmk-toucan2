@@ -47,18 +47,24 @@ settings are already broken.
 
 1. Read the file names carefully: the left firmware is
    `toucan_left_zg_studio.uf2`.
-2. Double-tap the reset button on the left XIAO controller. A USB mass storage
-   device appears (its name depends on the bootloader version, e.g.
-   `XIAO-SENSE`).
-3. Copy `toucan_left_zg_studio.uf2` to that drive.
-4. The controller reboots automatically. The display, RGB LED widget, BLE and
-   Studio support come back as before.
+2. Before entering the bootloader, unlock Studio and take a read-only snapshot
+   of every layer. Do not reassign a key, save changes or restore stock settings.
+3. Use the existing bootloader key on the left half. This procedure does not
+   require access to the physical reset button. Confirm the expected XIAO UF2
+   drive (for example `XIAO-BOOT`), not just any newly attached volume.
+4. Copy `toucan_left_zg_studio.uf2` once. On macOS, do not run `sync`, list the
+   volume or perform further volume I/O after the copy; check USB re-enumeration
+   instead. Do not start a second writer if the first copy stalls.
+5. After the controller reboots as Toucan, unlock Studio and compare every
+   layer with the pre-flash snapshot. Then perform the Mod-Tap smoke test below;
+   re-enumeration alone does not prove the repaired behavior is working.
 
 ### Right half (peripheral, trackpad)
 
-1. Use `toucan_right.uf2`.
-2. Double-tap reset on the right XIAO and copy the file to the drive.
-3. Power-cycle both halves if the halves do not reconnect automatically.
+Mod-Tap is resolved on the central half. The rebuilt right image is
+byte-identical to the previous one, so leave the existing right firmware in place. For a separate
+right-firmware installation, use only `toucan_right.uf2` and the device's
+existing bootloader entry method; never substitute the central image.
 
 The two files are not interchangeable: the right half has no ZMK Studio
 support and no display, and the left half is the only half that builds HID
@@ -75,20 +81,21 @@ shasum -a 256 -c toucan_left_zg_studio.uf2.sha256
 shasum -a 256 -c toucan_right.uf2.sha256
 ```
 
-The SHA-256 values are also listed in [VERIFICATION.md](VERIFICATION.md).
+Current SHA-256 values are also listed in [../dist/README.md](../dist/README.md).
+The original-build tables in VERIFICATION.md are historical, not current hashes.
 
 ## 3. What happens to your existing settings
 
-* **ZMK Studio keymap:** kept. The built-in `config/toucan.keymap` is
-  byte-identical to upstream and the stored keymap in the settings partition
-  keeps overriding it. Nothing in this firmware asks you to "Restore Stock
-  Settings".
+* **ZMK Studio keymap:** kept. The built-in key bindings are unchanged; only
+  the compiled Mod-Tap policy is adjusted in `config/toucan.keymap`. The stored
+  keymap keeps overriding the fallback bindings. Nothing in this installation
+  asks you to "Restore Stock Settings".
 * **Behavior identity:** ZMK Studio stores behavior local IDs together with
   the behavior *device name*. This firmware does not rename, replace or
-  renumber any existing behavior (in particular `&kp` stays `key_press`). It
-  only adds three new behaviors. On the first boot after flashing, ZMK assigns
-  the three new names the next free IDs and writes those three entries; all
-  previously stored IDs keep resolving to the same names.
+  renumber any existing behavior (in particular `&kp` stays `key_press` and
+  `&mt` stays `mod_tap`). The Mod-Tap quick tap adds no behavior identities. The
+  existing Ctrl/GUI, zoom and navigation behavior names are retained, and
+  previously stored IDs keep resolving through the persistent settings table.
   Evidence: [VERIFICATION.md](VERIFICATION.md) and
   `docs/verification/`.
 * **BLE pairings / USB settings:** kept (settings partition is not touched).
@@ -234,7 +241,7 @@ on real hardware; see the checklist below and [VERIFICATION.md](VERIFICATION.md)
 
 ## 6. Hardware smoke test (after flashing)
 
-No physical Toucan2 was available while developing this firmware, so this list
+Build and host-test results are not physical-device verification. This list
 is the acceptance procedure for the device. It uses a keyboard/event viewer at
 the OS level (macOS: "Keyboard Viewer" or any online keycode tester; Windows:
 "Keyboard Tester"; or `evtest`/`wev` on Linux). `L` and `R` mark the left and
@@ -291,14 +298,17 @@ right half; any key position can be used.
     firmware needs updating for this change. The real Apple "smart zoom"
     gesture is not reproducible from a HID keyboard, even with a host app.
 
-16. **Mod-Tap quick tap:** use a key that is assigned Mod-Tap (`&mt`, hold
-    Command, tap Backspace), for example from ZMK Studio. Tap it once (one
-    Backspace), then press it again within 250 ms and keep holding: the host
-    must receive repeated Backspace from the operating system's auto-repeat
-    instead of Command. Press and hold the same key without a recent tap: the
-    host must see Command held and no Backspace. The window is the
-    `quick-tap-ms = <250>` property on `&mt` in `config/toucan.keymap`; rebuild
-    after changing it.
+16. **Mod-Tap quick tap:** use the existing right-thumb Backspace Mod-Tap,
+    without reassigning it. Open `tests/manual/key-hold-check.html` in a
+    browser to see what the host receives.
+    1. Short tap: one Backspace.
+    2. Press and hold for a second: the modifier, no Backspace.
+    3. Tap, release, press again at once and hold for a second: Backspace
+       stays down and repeats until released.
+    4. Tap, wait about half a second, press and hold: the modifier.
+    5. Hold the key and press another key within 200 ms: modifier + key.
+    Repeat 1 to 3 on a left-hand Mod-Tap. Compare read-only snapshots of every
+    Studio layer before and after flashing; do not swap keys or reset settings.
 
 If a check fails, capture the build directory's `zephyr/.config`,
 `zephyr/zephyr.dts` and the serial log (`west build -t run` or
@@ -306,10 +316,11 @@ If a check fails, capture the build directory's `zephyr/.config`,
 
 ## 7. Rolling back
 
-Flash the official Beekeeb Toucan2 firmware for both halves again. Settings
-(Studio keymap, pairings, and the now-unused `cg_toggle` setting entry) remain
-in the settings partition; the old firmware simply ignores the extra behavior
-and setting. There is no need to reset settings.
+For a regression in Mod-Tap, flash the previous central UF2 (the build without
+quick tap, SHA-256 `b2236663dd479980acbae3ae19032ec31603e55d255329b7b368dca06e9d36f4`),
+not the stock Beekeeb image: stock firmware omits the other custom behaviors.
+Keep the existing peripheral image. Do not flash `settings_reset`; Studio
+keymaps, pairings and the persisted Ctrl/GUI setting must be retained.
 
 ## 8. Troubleshooting the build
 
