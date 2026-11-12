@@ -1,4 +1,4 @@
-# Toucan Pinch (macOS helper)
+# Toucan 2 Helper (macOS)
 
 Turns the Toucan2 trackpad's pinch into the macOS magnify gesture, the one an
 Apple trackpad produces: the view zooms under the pointer, the page size does
@@ -37,7 +37,7 @@ permission, nothing is swallowed and the chord performs the ordinary zoom.
 Needs the Swift compiler (Command Line Tools); no Xcode project.
 
 ```sh
-host/macos/build.sh          # -> build/host-macos/Toucan Pinch.app
+host/macos/build.sh          # -> build/host-macos/Toucan 2 Helper.app
 host/macos/install.sh        # copies it to ~/Applications and starts it
 ```
 
@@ -47,7 +47,7 @@ marker and to post the gesture. The menu bar icon shows a warning sign until
 the permission is granted; conversion starts by itself once it is.
 
 The app is signed ad hoc. macOS ties the permission of such an app to its
-exact contents: after a rebuild, remove the old "Toucan Pinch" entry from the
+exact contents: after a rebuild, remove the old "Toucan 2 Helper" entry from the
 Accessibility list and allow the new one.
 
 ## Menu
@@ -98,6 +98,6 @@ Its settings are two values in its preferences: on/off and the sensitivity.
 
 ## Uninstall
 
-Quit it from the menu, delete `~/Applications/Toucan Pinch.app`, and remove
+Quit it from the menu, delete `~/Applications/Toucan 2 Helper.app`, and remove
 its entry from the Accessibility list. If "ログイン時に起動" was on, switch it
 off first.

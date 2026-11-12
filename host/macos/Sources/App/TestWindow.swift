@@ -66,7 +66,7 @@ final class TestWindowController: NSObject {
             let created = NSWindow(contentRect: view.frame,
                                    styleMask: [.titled, .closable, .resizable],
                                    backing: .buffered, defer: false)
-            created.title = "Toucan Pinch テスト: この上で pinch する"
+            created.title = "Toucan 2 Helper テスト: この上で pinch する"
             created.contentView = view
             created.isReleasedWhenClosed = false
             created.center()

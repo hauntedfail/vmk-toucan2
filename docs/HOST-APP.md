@@ -5,7 +5,7 @@ trackpad pinch gesture, the protocol between the firmware and the app, and the
 fallback behaviour when the app is absent.
 
 The macOS app is implemented in [`host/macos`](../host/macos/README.md)
-("Toucan Pinch"); Windows and Linux apps are not. This document is the design
+("Toucan 2 Helper"); Windows and Linux apps are not. This document is the design
 and the acceptance criteria. The firmware side of the protocol is implemented
 and built (`src/cg_zoom.c`).
 
@@ -41,7 +41,7 @@ works.
 
 ### macOS
 
-Implemented as "Toucan Pinch" (`host/macos`).
+Implemented as "Toucan 2 Helper" (`host/macos`).
 
 * Event source: a `CGEventTap` on keyDown/keyUp/flagsChanged at the session
   level (default tap, so the chord can be suppressed). It requires

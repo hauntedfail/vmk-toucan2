@@ -57,7 +57,7 @@ does out of the box.
 
 If a companion app is running, it consumes the marker, suppresses the
 following chord and performs its own action instead. For macOS that app is
-**Toucan Pinch** ([host/macos](host/macos/README.md)): it turns the pinch
+**Toucan 2 Helper** ([host/macos](host/macos/README.md)): it turns the pinch
 into the magnify gesture of an Apple trackpad, so the view zooms under the
 pointer and the page size does not change. It works over USB and Bluetooth
 alike and needs no firmware change. The protocol and why the gesture cannot
@@ -147,7 +147,7 @@ src/                       the module implementation
 dts/                       behavior DT binding and cg_toggle.dtsi
 Kconfig, CMakeLists.txt,   module build files (the repository root is a ZMK
 zephyr/module.yml          module, discovered via ZMK_EXTRA_MODULES)
-host/macos/                Toucan Pinch: macOS helper for the pinch gesture
+host/macos/                Toucan 2 Helper: macOS helper for the pinch gesture
 tests/host/                host unit tests (no Zephyr required)
 tests/hold-tap/            host tests of the hold-tap resolver (real C)
 tests/manual/              key-hold-check.html: what the host receives
@@ -165,7 +165,7 @@ dist/                      prebuilt UF2 files and checksums
 | `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `895b60b3e6a70a11c33dd365aa7ac5b1592f41d398e6e65d1e634f060d905b6f` |
 | `toucan_right.uf2` | right (peripheral, trackpad) | `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a` |
 
-This is version 1.8.0; the history is in [CHANGELOG.md](CHANGELOG.md).
+This is version 1.8.1; the history is in [CHANGELOG.md](CHANGELOG.md).
 
 See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the exact versions,
 identification data and the verification performed. The per-device Ctrl/GUI

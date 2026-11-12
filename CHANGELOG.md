@@ -10,6 +10,13 @@ The firmware does not report its version; identify an image by the SHA-256 of
 its UF2 (`dist/*.uf2.sha256`). The macOS helper in `host/macos` carries the
 version of the release it was added or changed in.
 
+## 1.8.1 (2026-11-12)
+
+The macOS helper is renamed from "Toucan Pinch" to **Toucan 2 Helper**
+(bundle identifier `local.toucan2.helper`). `host/macos/install.sh` removes
+the old copy. macOS treats it as a new app, so the Accessibility permission
+is granted to the new name. Firmware unchanged.
+
 ## 1.8.0 (2026-11-12)
 
 macOS: the trackpad pinch becomes the pinch gesture of an Apple trackpad.

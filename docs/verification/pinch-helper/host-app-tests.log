@@ -35,12 +35,12 @@ PASS no frame is larger than what is pending
 PASS finish ends a running gesture at once
 PASS sensitivity presets
 pinch helper core: 36 tests, 129 checks, 0 failed
-~/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/host-app-tests/host-macos/Toucan Pinch.app: replacing existing signature
+~/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/host-app-tests/host-macos/Toucan 2 Helper.app: replacing existing signature
 Accessibility permission for this process: yes
 ok   Command+= without a marker is passed through
 ok   all 24 events of the marked steps are swallowed
 ok   4 steps converted
-ok   magnify events arrive (30 received)
+ok   magnify events arrive (31 received)
 ok   the gesture starts with phase began
 ok   the gesture finishes with phase ended
 ok   one gesture for the whole pinch

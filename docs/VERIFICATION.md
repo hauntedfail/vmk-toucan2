@@ -6,7 +6,9 @@ section 1 onwards and the logs directly in `docs/verification/` record the
 original Ctrl/GUI feature build. Current artifact hashes are in `dist/*.sha256`.
 A passing build or host test is not a claim about physical typing.
 
-## Current: macOS pinch helper "Toucan Pinch" (1.8.0)
+## Current: macOS pinch helper "Toucan 2 Helper" (1.8.1)
+
+Added in 1.8.0 as "Toucan Pinch" and renamed in 1.8.1; nothing else changed.
 
 Requirement: on macOS the trackpad pinch must zoom like an Apple trackpad's
 pinch (the view under the pointer, not the page size), over USB and
@@ -36,7 +38,8 @@ the Mac by `host/macos`.
   (no code injection into the permitted app), no swallowing of a key after a
   lost key-up, paired handling of the chord modifier when another modifier is
   held, closing the gesture and the tap on quit.
-- Installed on 2026-11-12 as `~/Applications/Toucan Pinch.app` and started;
+- Installed on 2026-11-12 as `~/Applications/Toucan 2 Helper.app` (1.8.1,
+  replacing the 1.8.0 copy) and started;
   it waits for the Accessibility permission. Test log, tool versions and
   source hashes: `docs/verification/pinch-helper/`.
 - **Not verified yet: with the keyboard.** Acceptance needs the owner: grant

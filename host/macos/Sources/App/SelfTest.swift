@@ -55,7 +55,7 @@ enum SelfTest {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
 
-        let suiteName = "local.toucan2.pinch.selftest"
+        let suiteName = "local.toucan2.helper.selftest"
         guard let defaults = UserDefaults(suiteName: suiteName) else {
             print("FAIL could not open a private settings domain")
             exit(1)

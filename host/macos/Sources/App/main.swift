@@ -1,4 +1,4 @@
-// Toucan Pinch: turns the Toucan2 trackpad's pinch into the macOS magnify
+// Toucan 2 Helper: turns the Toucan2 trackpad's pinch into the macOS magnify
 // gesture. See host/macos/README.md.
 //
 // SPDX-License-Identifier: MIT
@@ -10,7 +10,7 @@ let helperVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersi
 let arguments = Set(CommandLine.arguments.dropFirst())
 
 if arguments.contains("--version") {
-    print("Toucan Pinch \(helperVersion)")
+    print("Toucan 2 Helper \(helperVersion)")
     exit(0)
 }
 

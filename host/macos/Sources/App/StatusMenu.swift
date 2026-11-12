@@ -48,7 +48,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         case .disabled: symbol = "magnifyingglass"
         case .needsPermission: symbol = "exclamationmark.magnifyingglass"
         }
-        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Toucan Pinch")
+        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Toucan 2 Helper")
         image?.isTemplate = true
         item.button?.image = image
         if image == nil {

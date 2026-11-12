@@ -28,4 +28,4 @@ if [ "${HOST_APP_SKIP_SELF_TEST:-0}" = "1" ]; then
     exit 0
 fi
 BUILD_DIR="${build_dir}" "${repo_dir}/host/macos/build.sh" >/dev/null
-"${build_dir}/host-macos/Toucan Pinch.app/Contents/MacOS/ToucanPinch" --self-test
+"${build_dir}/host-macos/Toucan 2 Helper.app/Contents/MacOS/Toucan2Helper" --self-test

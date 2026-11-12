@@ -5,19 +5,19 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>ja</string>
     <key>CFBundleExecutable</key>
-    <string>ToucanPinch</string>
+    <string>Toucan2Helper</string>
     <key>CFBundleIdentifier</key>
-    <string>local.toucan2.pinch</string>
+    <string>local.toucan2.helper</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>Toucan Pinch</string>
+    <string>Toucan 2 Helper</string>
     <key>CFBundleDisplayName</key>
-    <string>Toucan Pinch</string>
+    <string>Toucan 2 Helper</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.8.0</string>
+    <string>1.8.1</string>
     <key>CFBundleVersion</key>
     <string>1</string>
     <key>LSMinimumSystemVersion</key>
