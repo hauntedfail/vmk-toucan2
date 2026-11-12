@@ -4,9 +4,10 @@ This document describes the optional companion application for the Toucan2
 trackpad pinch gesture, the protocol between the firmware and the app, and the
 fallback behaviour when the app is absent.
 
-The app is **not implemented** in this repository. This document is the
-design and the acceptance criteria for it. The firmware side of the protocol
-is implemented and built (`src/cg_zoom.c`).
+The macOS app is implemented in [`host/macos`](../host/macos/README.md)
+("Toucan Pinch"); Windows and Linux apps are not. This document is the design
+and the acceptance criteria. The firmware side of the protocol is implemented
+and built (`src/cg_zoom.c`).
 
 ## What the firmware sends
 
@@ -40,23 +41,34 @@ works.
 
 ### macOS
 
-* Event source: a `CGEventTap` (keyDown/keyUp, listen-only or
-  default-tap), which requires Accessibility permission for the app.
-  `NSEvent` global monitors are not enough because the app must be able to
-  suppress the chord.
-* Active app detection: `NSWorkspace.shared.frontmostApplication`.
-* Actions, in order of preference:
-  1. the foreground app's own zoom action through the Accessibility API
-     (menu item or an app-defined shortcut),
-  2. the standard zoom chord (same as the fallback),
-  3. the system Accessibility zoom (`Option+Command+=/-`), which needs
-     "Use keyboard shortcuts to zoom" enabled.
-* **Limitation:** the Apple trackpad's "smart zoom" is delivered as
-  `NSEventTypeSmartMagnify`, and there is no public API to post that event.
-  An app can consume it, but cannot create it for another app. Reproducing
-  the real smart zoom would require private IOHIDEvent injection or a kernel
-  driver, which is out of scope for a signed user-space app. The app should
-  therefore treat "smart zoom" as "the foreground app's own zoom action".
+Implemented as "Toucan Pinch" (`host/macos`).
+
+* Event source: a `CGEventTap` on keyDown/keyUp/flagsChanged at the session
+  level (default tap, so the chord can be suppressed). It requires
+  Accessibility permission. `NSEvent` global monitors are not enough because
+  they cannot suppress events.
+* Action: the pinch is posted as the **magnify gesture** an Apple trackpad
+  produces (`NSEventTypeMagnify` in the receiving application), with the
+  phases began / changed / ended. It goes to the window under the pointer,
+  and every application that supports trackpad pinch handles it natively:
+  the view zooms, the page size does not change. No per-application logic is
+  needed.
+* How the gesture is created: there is no public API for it. The helper
+  builds a `CGEvent` of type 29 and fills the private fields that carry the
+  HID event type "zoom", the magnification and the phase
+  (`host/macos/Sources/App/GesturePoster.swift`). This works from an ordinary
+  user-space app; no kernel extension and no device emulation are involved.
+  An earlier version of this document judged it out of scope; that was wrong.
+  The layout is not guaranteed by Apple, so the helper has a `--self-test`
+  that checks it against the running macOS.
+* Not produced: the two-finger double-tap "smart zoom"
+  (`NSEventTypeSmartMagnify`) and rotation. The same technique would cover
+  them, but the keyboard has no gesture to map to them.
+* Why not on the keyboard alone: macOS recognises gestures only for Apple's
+  own trackpads, whose driver takes raw finger contacts in a proprietary
+  format. A keyboard would have to impersonate a Magic Trackpad completely.
+  Those use Bluetooth Classic, which the nRF52840 cannot speak, and no
+  microcontroller project is known to have achieved it even over USB.
 
 ### Windows
 
@@ -127,7 +139,9 @@ handle on macOS/Windows.
 ## Status
 
 * Firmware: implemented and built; prebuilt UF2 contains the F20 marker and
-  the standard chord.
-* Host app: not implemented, not built, not tested. A macOS
-  `CGEventTap` implementation and a Windows `WH_KEYBOARD_LL` implementation
-  are the two natural starting points, and both need a real host to test.
+  the standard chord (correct since 1.7.1).
+* macOS app: implemented (`host/macos`). Unit tests and the self-test pass on
+  macOS 26.6.2. Acceptance with the keyboard is recorded in
+  [VERIFICATION.md](VERIFICATION.md).
+* Windows and Linux apps: not implemented. The keyboard's own chord is used
+  there.

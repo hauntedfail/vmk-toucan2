@@ -50,4 +50,8 @@ ${cc} ${common_flags} \
 # ZMK_APP set it is also compared against the upstream ZMK resolver.
 "${repo_dir}/scripts/test-hold-tap.sh"
 
+# 6. macOS pinch helper (host/macos): unit tests and the built app's
+# self-test. Skips itself where there is no Swift compiler.
+"${repo_dir}/scripts/test-host-app.sh"
+
 echo "PASS: all host unit tests"

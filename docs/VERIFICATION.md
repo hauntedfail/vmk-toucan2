@@ -6,7 +6,45 @@ section 1 onwards and the logs directly in `docs/verification/` record the
 original Ctrl/GUI feature build. Current artifact hashes are in `dist/*.sha256`.
 A passing build or host test is not a claim about physical typing.
 
-## Current: pinch zoom chord fixed (1.7.1)
+## Current: macOS pinch helper "Toucan Pinch" (1.8.0)
+
+Requirement: on macOS the trackpad pinch must zoom like an Apple trackpad's
+pinch (the view under the pointer, not the page size), over USB and
+Bluetooth. The firmware is unchanged from 1.7.1; the gesture is created on
+the Mac by `host/macos`.
+
+- Feasibility on the running system (macOS 26.6.2): a `CGEvent` of type 29
+  with the zoom fields set arrives in AppKit as `NSEventTypeMagnify` with the
+  phases began / changed / ended.
+- Unit tests of the pure logic (`host/macos/Sources/Core`, no AppKit): 36
+  tests, 129 checks. They cover which key events are swallowed (only a chord
+  directly after the F20 marker, both modifier orders, held modifiers,
+  key repeat, a lost key-up, the 150 ms window, disabling in the middle) and
+  the gesture frames (began once, ended once, magnification adds up exactly,
+  ending early). They were written before the code; the cases added after the
+  review failed on the first implementation.
+- Self-test of the built app (`--self-test`): key events are handed to the
+  controller and the gestures are posted to its own process only. 15 checks
+  pass: a marked step is swallowed completely, four steps make one gesture
+  whose magnification adds up, a typed Command+= passes, nothing is produced
+  while disabled, a half-seen step is dropped after the tap was switched off,
+  and quitting closes an open gesture.
+- Independent review with a security focus (the helper sees key events): no
+  critical finding. It confirmed that no key data is logged, stored or sent,
+  that there is no network or file access, and that the settings hold only
+  on/off and sensitivity. Fixed after it: hardened runtime on the signature
+  (no code injection into the permitted app), no swallowing of a key after a
+  lost key-up, paired handling of the chord modifier when another modifier is
+  held, closing the gesture and the tap on quit.
+- Installed on 2026-11-12 as `~/Applications/Toucan Pinch.app` and started;
+  it waits for the Accessibility permission. Test log, tool versions and
+  source hashes: `docs/verification/pinch-helper/`.
+- **Not verified yet: with the keyboard.** Acceptance needs the owner: grant
+  Accessibility, pinch over the helper's test window and in an application,
+  over Bluetooth and over USB, and confirm that Command+= typed by hand still
+  zooms the page.
+
+## Pinch zoom chord fixed (1.7.1)
 
 Defect: `src/cg_zoom.c` built the chord with
 `APPLY_MODS(MOD_LCTL, direction == CG_ZOOM_IN ? EQUAL : MINUS)`. ZMK defines
@@ -379,7 +417,8 @@ above; no test in this repository depends on a physical keyboard.
 | toggle while keys held does not corrupt state | design (logical state untouched, report re-sent); unit test scenario | passes (unit/source); hardware test pending |
 | preserve Studio keymap and pairings | no key binding changed; behavior device names unchanged (no `label`); settings-table local IDs load by name; UF2 range below storage partition | passes (static) |
 | existing features unaffected | 76 checked existing custom/board/config files and right UF2 unchanged; both halves build and current static verification passes | passes (source/build/static), not a new physical test of every feature |
-| pinch sends Ctrl+= / Ctrl+- after the F20 marker (current) | `LC()` applied to a single key; real-C test against ZMK's key macros | host/build/static pass; flashed 2026-11-12; owner check pending |
+| macOS pinch gesture from the trackpad, USB and Bluetooth (current) | helper app converts marker + chord into a magnify gesture; 36 unit tests, self-test on macOS 26.6.2 | host tests pass; owner check with the keyboard pending |
+| pinch sends Ctrl+= / Ctrl+- after the F20 marker (1.7.1) | `LC()` applied to a single key; real-C test against ZMK's key macros | host/build/static pass; flashed 2026-11-12; owner check pending |
 | Ctrl/GUI swap follows the selected device (1.7.0) | one state bit per endpoint, read when the report is built; 25 + 4 real-C cases; left 57/right 34 static checks | host/build/static pass; flashed 2026-11-12 with 1.7.1; owner check pending |
 | tap, release, re-press and hold repeats the tap key on Mod-Tap (1.6.0) | release-based `quick-tap-ms = 200` in the single resolver; 43 real-C cases, fuzz, differential against upstream; left 55/right 33 static checks | host/build/static pass; flashed 2026-11-12 with the Studio keymap intact; owner typing test pending |
 | ordinary Mod-Tap taps and holds unchanged | stock `mt` identity, hold-preferred, 200 ms; 500-sequence differential against the upstream resolver | passes (host); hardware test pending |

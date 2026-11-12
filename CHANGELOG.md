@@ -7,7 +7,28 @@ below are this repository's own and are unrelated to the ZMK version.
 A new feature raises the minor number, a fix to an existing feature raises the
 patch number. Each released version is a commit on `main` with a `vX.Y.Z` tag.
 The firmware does not report its version; identify an image by the SHA-256 of
-its UF2 (`dist/*.uf2.sha256`).
+its UF2 (`dist/*.uf2.sha256`). The macOS helper in `host/macos` carries the
+version of the release it was added or changed in.
+
+## 1.8.0 (2026-11-12)
+
+macOS: the trackpad pinch becomes the pinch gesture of an Apple trackpad.
+
+- New helper app **Toucan Pinch** (`host/macos`). It swallows the zoom chord
+  that directly follows the keyboard's F20 marker and posts one continuous
+  magnify gesture instead, so the view zooms under the pointer without the
+  page changing size. A chord typed by hand is not touched.
+- Works over USB and Bluetooth alike; it only reads ordinary key events.
+- Fail-open: not running, switched off or without Accessibility permission,
+  nothing is swallowed and the pinch performs the ordinary zoom.
+- Menu bar item: on/off, three sensitivities, a test window, start at login.
+- Firmware unchanged: the UF2 images are those of 1.7.1.
+- Tests: `scripts/test-host-app.sh` (36 unit tests of the pure logic, and the
+  built app's `--self-test`, which checks on the running macOS that the
+  gesture events arrive, without touching another application).
+- macOS cannot take a pinch from a non-Apple trackpad, and a keyboard cannot
+  pass for a Magic Trackpad (those use Bluetooth Classic and a proprietary
+  touch format), hence the helper. Details in `docs/HOST-APP.md`.
 
 ## 1.7.1 (2026-11-12)
 

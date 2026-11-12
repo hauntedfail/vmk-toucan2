@@ -45,7 +45,7 @@ factory-fresh board) has the exchange off everywhere. A keyboard updated from
 a version with one state for the whole keyboard starts with that state on
 every device; turn it off once on the hosts that should not have it.
 
-## Trackpad pinch: standard zoom, with an optional host app
+## Trackpad pinch: standard zoom, or the macOS pinch gesture with the helper
 
 Each pinch step sends two things: an F20 marker, then the browser's standard
 zoom chord (Command+= / Command+- on macOS, Ctrl+= / Ctrl+- on Windows; the
@@ -56,11 +56,12 @@ does its normal page zoom. That is the fallback, and it is what the keyboard
 does out of the box.
 
 If a companion app is running, it consumes the marker, suppresses the
-following chord and performs an app-specific action instead. The app is
-optional and is not implemented in this repository; the design, protocol and
-per-OS feasibility (including the macOS limitation that the real "smart zoom"
-gesture cannot be synthesized through public APIs) are in
-[docs/HOST-APP.md](docs/HOST-APP.md).
+following chord and performs its own action instead. For macOS that app is
+**Toucan Pinch** ([host/macos](host/macos/README.md)): it turns the pinch
+into the magnify gesture of an Apple trackpad, so the view zooms under the
+pointer and the page size does not change. It works over USB and Bluetooth
+alike and needs no firmware change. The protocol and why the gesture cannot
+come from the keyboard alone are in [docs/HOST-APP.md](docs/HOST-APP.md).
 
 Browser back/forward works without any app. `&cg_back` and `&cg_forward`
 send Command+[ / Command+] in macOS mode and Alt+Left / Alt+Right in Windows
@@ -146,6 +147,7 @@ src/                       the module implementation
 dts/                       behavior DT binding and cg_toggle.dtsi
 Kconfig, CMakeLists.txt,   module build files (the repository root is a ZMK
 zephyr/module.yml          module, discovered via ZMK_EXTRA_MODULES)
+host/macos/                Toucan Pinch: macOS helper for the pinch gesture
 tests/host/                host unit tests (no Zephyr required)
 tests/hold-tap/            host tests of the hold-tap resolver (real C)
 tests/manual/              key-hold-check.html: what the host receives
@@ -163,7 +165,7 @@ dist/                      prebuilt UF2 files and checksums
 | `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `895b60b3e6a70a11c33dd365aa7ac5b1592f41d398e6e65d1e634f060d905b6f` |
 | `toucan_right.uf2` | right (peripheral, trackpad) | `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a` |
 
-This is version 1.7.1; the history is in [CHANGELOG.md](CHANGELOG.md).
+This is version 1.8.0; the history is in [CHANGELOG.md](CHANGELOG.md).
 
 See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the exact versions,
 identification data and the verification performed. The per-device Ctrl/GUI

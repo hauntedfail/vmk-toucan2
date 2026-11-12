@@ -1,0 +1,54 @@
+PASS zoom-in step is fully swallowed
+PASS zoom-out step
+PASS control chord is accepted too
+PASS modifier release before key up
+PASS rapid steps each count
+PASS typed chord without marker passes
+PASS chord after the window passes
+PASS chord at the window edge
+PASS other key after marker disarms
+PASS unrelated key up keeps the marker armed
+PASS chord without modifier passes
+PASS held physical Command
+PASS key repeat of chord
+PASS trailing modifier release only within the window
+PASS fail open when conversion is unavailable
+PASS marker up without down passes
+PASS key after a lost key-up is not a repeat
+PASS chord state expires
+PASS physical Ctrl held during a Command chord
+PASS modifier already held is never swallowed
+PASS next marker before the modifier release
+PASS disabling in the middle forgets the marker
+PASS two markers in a row are one step
+PASS marker auto-repeat is swallowed
+PASS shifted chord still counts
+PASS idle smoother emits nothing
+PASS one step is one complete gesture
+PASS zoom out is negative
+PASS steps during a gesture extend it
+PASS gesture ends only after the idle delay
+PASS separate pinches are separate gestures
+PASS opposite steps cancel
+PASS reversing mid-gesture conserves the total
+PASS no frame is larger than what is pending
+PASS finish ends a running gesture at once
+PASS sensitivity presets
+pinch helper core: 36 tests, 129 checks, 0 failed
+~/Documents/deepseek-harness/default-workspace/toucan2-cg-toggle/build/host-app-tests/host-macos/Toucan Pinch.app: replacing existing signature
+Accessibility permission for this process: yes
+ok   Command+= without a marker is passed through
+ok   all 24 events of the marked steps are swallowed
+ok   4 steps converted
+ok   magnify events arrive (30 received)
+ok   the gesture starts with phase began
+ok   the gesture finishes with phase ended
+ok   one gesture for the whole pinch
+ok   magnification adds up: 0.1600, expected 0.1600
+ok   disabled: the whole step is passed through
+ok   disabled: no magnify event is produced
+ok   after the tap was switched off a half-seen step is passed through
+ok   a gesture was open when quitting
+ok   quitting closes the open gesture
+ok   the undelivered rest of the step is dropped
+PASS: pinch helper self-test
