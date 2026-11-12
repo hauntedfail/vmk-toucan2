@@ -33,6 +33,7 @@ content under the pointer, and back, as on an Apple trackpad.
   `7d6cd18a52c46d2a0ead17d26443776f910626225b2a11f14ca51a9f8ace4773`.
   Right UF2 unchanged:
   `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a`.
+- Flashed to the left half on 2026-11-13 at 00:14 JST.
 - The rollback image is the 1.7.1 left UF2
   (`895b60b3e6a70a11c33dd365aa7ac5b1592f41d398e6e65d1e634f060d905b6f`,
   `git show v1.7.1:dist/toucan_left_zg_studio.uf2`).
