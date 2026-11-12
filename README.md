@@ -160,15 +160,15 @@ dist/                      prebuilt UF2 files and checksums
 
 | file | half | SHA-256 |
 | --- | --- | --- |
-| `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `a681b0702cf4d8ba6508b0ac50a8434f2d4a543e1c9769cbf97c82916600c4d2` |
+| `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `895b60b3e6a70a11c33dd365aa7ac5b1592f41d398e6e65d1e634f060d905b6f` |
 | `toucan_right.uf2` | right (peripheral, trackpad) | `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a` |
 
-This is version 1.7.0; the history is in [CHANGELOG.md](CHANGELOG.md).
+This is version 1.7.1; the history is in [CHANGELOG.md](CHANGELOG.md).
 
 See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the exact versions,
 identification data and the verification performed. The per-device Ctrl/GUI
-state (1.7.0) and the Mod-Tap quick tap (1.6.0) have not been accepted on the
-keyboard yet; use the procedure in
+state (1.7.0), the pinch zoom fix (1.7.1) and the Mod-Tap quick tap (1.6.0)
+have not been accepted on the keyboard yet; use the procedure in
 [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Building

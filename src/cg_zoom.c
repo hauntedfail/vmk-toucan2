@@ -68,7 +68,13 @@ struct cg_zoom_config {
  * macOS and Ctrl+= on Windows.
  */
 static uint32_t cg_zoom_standard_keycode(enum cg_zoom_direction direction) {
-    return APPLY_MODS(MOD_LCTL, direction == CG_ZOOM_IN ? EQUAL : MINUS);
+    /*
+     * ZMK's LC() pastes its argument into `MOD_LCTL << 24 | keycode` without
+     * parentheses, so it must be given a single key, never an expression: a
+     * conditional there is parsed as `(mods | condition) ? EQUAL : MINUS`,
+     * which is always a bare EQUAL.
+     */
+    return direction == CG_ZOOM_IN ? LC(EQUAL) : LC(MINUS);
 }
 
 /* Marker intercepted by the companion app; harmless without it. */

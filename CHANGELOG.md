@@ -9,6 +9,27 @@ patch number. Each released version is a commit on `main` with a `vX.Y.Z` tag.
 The firmware does not report its version; identify an image by the SHA-256 of
 its UF2 (`dist/*.uf2.sha256`).
 
+## 1.7.1 (2026-11-12)
+
+Fix: trackpad pinch sent a bare `=` in both directions instead of the zoom
+chord.
+
+- `src/cg_zoom.c` passed a conditional expression to ZMK's `APPLY_MODS()`,
+  which does not parenthesise its arguments; the result was always `EQUAL`
+  without Ctrl. Present since 1.2.0. Pinch now sends the F20 marker followed by
+  Ctrl+= (zoom in) or Ctrl+- (zoom out), which the Ctrl/GUI swap reports as
+  Command+=/- on a host whose swap is on.
+- New host test `scripts/test-cg-keys.sh`: the real `cg_zoom.c` and `cg_nav.c`
+  against the key macros of the pinned ZMK checkout.
+- To check on the keyboard: fingers apart must zoom in. The wiring from the
+  input processor to the two behaviors is consistent; the sign the trackpad
+  reports was not visible while both directions sent the same key.
+- Left UF2: 688640 bytes, SHA-256
+  `895b60b3e6a70a11c33dd365aa7ac5b1592f41d398e6e65d1e634f060d905b6f`.
+  Right UF2 unchanged:
+  `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a`.
+- Contains 1.7.0, which was built but never flashed.
+
 ## 1.7.0 (2026-11-12)
 
 Ctrl/GUI swap: the state is kept per connected device, so switching between
@@ -30,7 +51,7 @@ the Mac and the Windows PC no longer needs the toggle key as a second step.
 - The rollback image is the 1.6.0 left UF2
   (`44f445338a155e1e8862fbcf0f316c74cc27c9bcf4fc4292fd930331212a0116`,
   `git show v1.6.0:dist/toucan_left_zg_studio.uf2`).
-- Flash and typing results are recorded in `docs/VERIFICATION.md`.
+- Built and tagged, never flashed; superseded by 1.7.1 the same day.
 
 ## 1.6.0 (2026-11-12)
 

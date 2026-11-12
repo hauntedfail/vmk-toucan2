@@ -6,7 +6,40 @@ section 1 onwards and the logs directly in `docs/verification/` record the
 original Ctrl/GUI feature build. Current artifact hashes are in `dist/*.sha256`.
 A passing build or host test is not a claim about physical typing.
 
-## Current: Ctrl/GUI swap state per device (1.7.0)
+## Current: pinch zoom chord fixed (1.7.1)
+
+Defect: `src/cg_zoom.c` built the chord with
+`APPLY_MODS(MOD_LCTL, direction == CG_ZOOM_IN ? EQUAL : MINUS)`. ZMK defines
+`APPLY_MODS(mods, keycode)` as `(mods << 24 | keycode)`, so the compiler read
+`((MOD_LCTL << 24) | (direction == CG_ZOOM_IN)) ? EQUAL : MINUS`: a bare
+`EQUAL` for both directions. The build had warned about that line since the
+pinch feature was added.
+
+- Fix: `direction == CG_ZOOM_IN ? LC(EQUAL) : LC(MINUS)`. No other source
+  passes an expression to these macros (`src/cg_nav.c` and the shield
+  devicetree use single keys).
+- Host test (`scripts/test-cg-keys.sh`): the real `cg_zoom.c` and `cg_nav.c`
+  compiled against the key macros copied from the pinned ZMK checkout. It
+  checks the encoded keycodes that reach ZMK: F20 tap, then Left Ctrl + `=`
+  or Left Ctrl + `-`; and the four browser back/forward chords. On the old
+  expression the compiler rejects the file, and with that warning disabled 11
+  checks fail. All other host tests pass unchanged.
+- Both halves build without a compiler warning from this module. Static
+  checks: left 57, right 34. The right UF2 is byte-identical to the previous
+  one.
+- Independent review: approved. It confirmed the wiring (input processor
+  index 0 = negative delta = `cg_zoom_out`, index 1 = positive delta =
+  `cg_zoom_in`). Open: which sign the trackpad reports for fingers apart could
+  not be read from the sources with certainty, and the defect hid it; check it
+  on the keyboard (step 15 of the smoke test).
+- **Not verified yet: the keyboard.** The image has not been flashed.
+
+Evidence: `docs/verification/pinch-zoom-keys/`. Left UF2: 688640 bytes, SHA-256
+`895b60b3e6a70a11c33dd365aa7ac5b1592f41d398e6e65d1e634f060d905b6f`.
+Right UF2 unchanged, SHA-256
+`740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a`.
+
+## Ctrl/GUI swap state per device (1.7.0, contained in 1.7.1)
 
 Requirement: switching between the paired Mac and Windows PC must not need the
 Ctrl/GUI toggle as a second step. The swap state is kept per endpoint (USB and
@@ -38,8 +71,9 @@ is selected.
   as is: a settings load that ran a second time would overwrite an unsaved
   toggle (ZMK loads settings once, at boot; the 1.6.0 code had the same
   property).
-- **Not verified yet: the keyboard.** The image has not been flashed. Acceptance
-  is step 17 of the smoke test in INSTALL.md.
+- **Not verified yet: the keyboard.** The 1.7.0 image was never flashed; the
+  feature ships in 1.7.1. Acceptance is step 17 of the smoke test in
+  INSTALL.md.
 
 Evidence: `docs/verification/endpoint-swap/`. Left UF2: 688640 bytes, SHA-256
 `a681b0702cf4d8ba6508b0ac50a8434f2d4a543e1c9769cbf97c82916600c4d2`.
@@ -337,7 +371,8 @@ above; no test in this repository depends on a physical keyboard.
 | toggle while keys held does not corrupt state | design (logical state untouched, report re-sent); unit test scenario | passes (unit/source); hardware test pending |
 | preserve Studio keymap and pairings | no key binding changed; behavior device names unchanged (no `label`); settings-table local IDs load by name; UF2 range below storage partition | passes (static) |
 | existing features unaffected | 76 checked existing custom/board/config files and right UF2 unchanged; both halves build and current static verification passes | passes (source/build/static), not a new physical test of every feature |
-| Ctrl/GUI swap follows the selected device (current) | one state bit per endpoint, read when the report is built; 25 + 4 real-C cases; left 57/right 34 static checks | host/build/static pass; not flashed yet |
+| pinch sends Ctrl+= / Ctrl+- after the F20 marker (current) | `LC()` applied to a single key; real-C test against ZMK's key macros | host/build/static pass; not flashed yet |
+| Ctrl/GUI swap follows the selected device (1.7.0) | one state bit per endpoint, read when the report is built; 25 + 4 real-C cases; left 57/right 34 static checks | host/build/static pass; not flashed yet |
 | tap, release, re-press and hold repeats the tap key on Mod-Tap (1.6.0) | release-based `quick-tap-ms = 200` in the single resolver; 43 real-C cases, fuzz, differential against upstream; left 55/right 33 static checks | host/build/static pass; flashed 2026-11-12 with the Studio keymap intact; owner typing test pending |
 | ordinary Mod-Tap taps and holds unchanged | stock `mt` identity, hold-preferred, 200 ms; 500-sequence differential against the upstream resolver | passes (host); hardware test pending |
 | QMK-style quick tap, 2026-11-05 experiment | tap-preferred variant, 45 mocked-platform cases | host/static passed, physical acceptance failed; removed |

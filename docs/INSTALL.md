@@ -296,6 +296,8 @@ right half; any key position can be used.
     The pinch processor runs on the left (central) half, so only the left
     firmware needs updating for this change. The real Apple "smart zoom"
     gesture is not reproducible from a HID keyboard, even with a host app.
+    Check the direction: fingers apart must zoom in, fingers together must
+    zoom out. Before 1.7.1 both directions sent a bare `=`.
 
 16. **Mod-Tap quick tap:** use the existing right-thumb Backspace Mod-Tap,
     without reassigning it. Open `tests/manual/key-hold-check.html` in a
@@ -326,7 +328,7 @@ If a check fails, capture the build directory's `zephyr/.config`,
 
 ## 7. Rolling back
 
-For a regression in the per-device Ctrl/GUI state, flash the 1.6.0 central UF2
+For a regression in the per-device Ctrl/GUI state or in pinch zoom, flash the 1.6.0 central UF2
 (SHA-256 `44f445338a155e1e8862fbcf0f316c74cc27c9bcf4fc4292fd930331212a0116`,
 `git show v1.6.0:dist/toucan_left_zg_studio.uf2 > toucan_left_zg_studio.uf2`).
 It uses the single state the keyboard had before the update.

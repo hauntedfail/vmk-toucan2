@@ -2,9 +2,10 @@
 
 These files were built from the source in this repository with the pinned
 toolchain and dependencies listed in [../docs/VERIFICATION.md](../docs/VERIFICATION.md).
-This is version 1.7.0 (see [../CHANGELOG.md](../CHANGELOG.md)). The left image
+This is version 1.7.1 (see [../CHANGELOG.md](../CHANGELOG.md)). The left image
 keeps the Ctrl/GUI swap state per connected device (USB and each Bluetooth
-profile) and contains the release-based Mod-Tap quick tap of 1.6.0. Host
+profile), sends the correct pinch zoom chord, and contains the release-based
+Mod-Tap quick tap of 1.6.0. Host
 tests, build and static checks pass. It has not been accepted on the keyboard
 yet; see
 [../docs/INSTALL.md](../docs/INSTALL.md#6-hardware-smoke-test-after-flashing).
@@ -12,13 +13,13 @@ The right image is byte-identical to the previous one.
 
 | File | Half / role | Size (bytes) | SHA-256 |
 | --- | --- | --- | --- |
-| `toucan_left_zg_studio.uf2` | left half: central, display, trackpad, ZMK Studio over USB | 688 640 | `a681b0702cf4d8ba6508b0ac50a8434f2d4a543e1c9769cbf97c82916600c4d2` |
+| `toucan_left_zg_studio.uf2` | left half: central, display, trackpad, ZMK Studio over USB | 688 640 | `895b60b3e6a70a11c33dd365aa7ac5b1592f41d398e6e65d1e634f060d905b6f` |
 | `toucan_right.uf2` | right half: peripheral, trackpad | 388 608 | `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a` |
 
 The `.sha256` files can be checked with
 `shasum -a 256 -c <file>.sha256` (or `sha256sum -c`). The hashes of the
 unstripped ELF build outputs are recorded in
-[../docs/verification/endpoint-swap/elf-sha256.txt](../docs/verification/endpoint-swap/elf-sha256.txt) for
+[../docs/verification/pinch-zoom-keys/elf-sha256.txt](../docs/verification/pinch-zoom-keys/elf-sha256.txt) for
 traceability; the ELF files themselves are not shipped.
 
 ## Identification data

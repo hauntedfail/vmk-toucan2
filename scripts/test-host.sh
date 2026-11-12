@@ -42,7 +42,11 @@ ${cc} ${common_flags} \
 # the central half and as the peripheral half).
 "${repo_dir}/scripts/test-cg-toggle.sh"
 
-# 4. Hold-tap resolver (src/behavior_hold_tap_qmk.c compiled for real). With
+# 4. Keys sent by pinch zoom and browser navigation (src/cg_zoom.c and
+# src/cg_nav.c compiled for real against ZMK's own key macros; needs ZMK_APP).
+"${repo_dir}/scripts/test-cg-keys.sh"
+
+# 5. Hold-tap resolver (src/behavior_hold_tap_qmk.c compiled for real). With
 # ZMK_APP set it is also compared against the upstream ZMK resolver.
 "${repo_dir}/scripts/test-hold-tap.sh"
 
