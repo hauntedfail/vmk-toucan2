@@ -32,7 +32,15 @@ pinch feature was added.
   `cg_zoom_in`). Open: which sign the trackpad reports for fingers apart could
   not be read from the sources with certainty, and the defect hid it; check it
   on the keyboard (step 15 of the smoke test).
-- **Not verified yet: the keyboard.** The image has not been flashed.
+- Flashed to the left half on 2026-11-12: the image below was copied once to
+  the bootloader volume at 22:46:17 JST and the keyboard was back on USB at
+  22:46:30. The right half was not flashed. A read-only Studio snapshot taken
+  at 22:31, before the flash, is identical to the one taken after the 1.6.0
+  flash (five layers, 210 bindings, keymap SHA-256
+  `bcbfe1084c979ed3170f157dd095a0708d931320cd6c89c20d20305b18eed9c2`). Record
+  and snapshots: `~/.local/share/toucan2/backups/20261112-endpoint-swap/`.
+- **Not verified yet: use on the keyboard.** The owner has not yet reported
+  the pinch direction (step 15) or the per-device state (step 17).
 
 Evidence: `docs/verification/pinch-zoom-keys/`. Left UF2: 688640 bytes, SHA-256
 `895b60b3e6a70a11c33dd365aa7ac5b1592f41d398e6e65d1e634f060d905b6f`.
@@ -71,9 +79,9 @@ is selected.
   as is: a settings load that ran a second time would overwrite an unsaved
   toggle (ZMK loads settings once, at boot; the 1.6.0 code had the same
   property).
-- **Not verified yet: the keyboard.** The 1.7.0 image was never flashed; the
-  feature ships in 1.7.1. Acceptance is step 17 of the smoke test in
-  INSTALL.md.
+- The 1.7.0 image was never flashed; the feature reached the keyboard with
+  1.7.1 (see above). Acceptance is step 17 of the smoke test in INSTALL.md
+  and is still outstanding.
 
 Evidence: `docs/verification/endpoint-swap/`. Left UF2: 688640 bytes, SHA-256
 `a681b0702cf4d8ba6508b0ac50a8434f2d4a543e1c9769cbf97c82916600c4d2`.
@@ -371,8 +379,8 @@ above; no test in this repository depends on a physical keyboard.
 | toggle while keys held does not corrupt state | design (logical state untouched, report re-sent); unit test scenario | passes (unit/source); hardware test pending |
 | preserve Studio keymap and pairings | no key binding changed; behavior device names unchanged (no `label`); settings-table local IDs load by name; UF2 range below storage partition | passes (static) |
 | existing features unaffected | 76 checked existing custom/board/config files and right UF2 unchanged; both halves build and current static verification passes | passes (source/build/static), not a new physical test of every feature |
-| pinch sends Ctrl+= / Ctrl+- after the F20 marker (current) | `LC()` applied to a single key; real-C test against ZMK's key macros | host/build/static pass; not flashed yet |
-| Ctrl/GUI swap follows the selected device (1.7.0) | one state bit per endpoint, read when the report is built; 25 + 4 real-C cases; left 57/right 34 static checks | host/build/static pass; not flashed yet |
+| pinch sends Ctrl+= / Ctrl+- after the F20 marker (current) | `LC()` applied to a single key; real-C test against ZMK's key macros | host/build/static pass; flashed 2026-11-12; owner check pending |
+| Ctrl/GUI swap follows the selected device (1.7.0) | one state bit per endpoint, read when the report is built; 25 + 4 real-C cases; left 57/right 34 static checks | host/build/static pass; flashed 2026-11-12 with 1.7.1; owner check pending |
 | tap, release, re-press and hold repeats the tap key on Mod-Tap (1.6.0) | release-based `quick-tap-ms = 200` in the single resolver; 43 real-C cases, fuzz, differential against upstream; left 55/right 33 static checks | host/build/static pass; flashed 2026-11-12 with the Studio keymap intact; owner typing test pending |
 | ordinary Mod-Tap taps and holds unchanged | stock `mt` identity, hold-preferred, 200 ms; 500-sequence differential against the upstream resolver | passes (host); hardware test pending |
 | QMK-style quick tap, 2026-11-05 experiment | tap-preferred variant, 45 mocked-platform cases | host/static passed, physical acceptance failed; removed |

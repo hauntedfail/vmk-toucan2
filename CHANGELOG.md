@@ -29,6 +29,7 @@ chord.
   Right UF2 unchanged:
   `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a`.
 - Contains 1.7.0, which was built but never flashed.
+- Flashed to the left half on 2026-11-12 at 22:46 JST.
 
 ## 1.7.0 (2026-11-12)
 
