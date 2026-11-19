@@ -71,13 +71,17 @@ top-left key, restarts the left half only: `&bootloader` acts on the half
 whose key was pressed). To get the right half into its bootloader without the
 reset button:
 
-1. In ZMK Studio, put **Bootloader** on a free key of the right half, for
-   example layer 4 ("BLE"), top-right key, and save. This is a change to the
-   saved keymap and is the owner's to make. The key can stay; it mirrors the
-   one on the left.
+1. In ZMK Studio, put **Bootloader** on a key of the right half and save.
+   This is a change to the saved keymap and is the owner's to make. Prefer a
+   layer that is reached with a key (layer 1 or 2) over layer 4, which is
+   only on while the trackpad is touched: should a right image ever break
+   the trackpad, a key on layer 4 could not be reached, and the reset button
+   is not accessible. The key can stay afterwards.
 2. Connect the right half to the computer with a USB cable. The left half
-   stays as it is (Bluetooth or its own cable).
-3. Touch the trackpad (layer 4) and press that key. `XIAO-BOOT` appears.
+   stays as it is (Bluetooth or its own cable); the halves must be connected
+   to each other, because the left half resolves the key and sends the
+   command back to the right half.
+3. Hold the layer key and press that key. `XIAO-BOOT` appears.
 4. Copy `toucan_right.uf2` once; do not touch the volume afterwards. The
    volume disappears when the bootloader restarts into the new firmware.
    There is no USB re-enumeration to watch for on this half.
