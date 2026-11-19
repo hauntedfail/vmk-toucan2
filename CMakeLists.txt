@@ -94,3 +94,13 @@ if(CONFIG_ZMK_CG_TOGGLE)
     )
   endif()
 endif()
+
+# Peripheral half: trackpad events are queued and sent to the central half by
+# a thread of their own, instead of from Zephyr's input thread, which could
+# deadlock with the system work queue on a slow link. --wrap redirects the
+# call in ZMK's app/src/pointing/input_split.c to src/split_input_relay.c.
+if(CONFIG_TOUCAN_SPLIT_INPUT_RELAY)
+  target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/split_input_queue.c)
+  target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/split_input_relay.c)
+  zephyr_ld_options(-Wl,--wrap=zmk_split_peripheral_report_event)
+endif()

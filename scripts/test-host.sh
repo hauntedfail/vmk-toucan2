@@ -54,6 +54,11 @@ ${cc} ${common_flags} \
 # ZMK_APP set it is also compared against the upstream ZMK resolver.
 "${repo_dir}/scripts/test-hold-tap.sh"
 
+# 5c. Trackpad events on the peripheral half: the queue and the relay to the
+# central half (src/split_input_queue.c and src/split_input_relay.c compiled
+# for real).
+"${repo_dir}/scripts/test-split-input.sh"
+
 # 6. macOS pinch helper (host/macos): unit tests and the built app's
 # self-test. Skips itself where there is no Swift compiler.
 "${repo_dir}/scripts/test-host-app.sh"

@@ -44,3 +44,35 @@ config ZMK_CG_TOGGLE_SAVE_DELAY_MS
       immediately when the keyboard enters deep sleep (see source).
 
 endif # ZMK_CG_TOGGLE
+
+config TOUCAN_SPLIT_INPUT_RELAY
+    bool "Send trackpad events to the central half from their own thread"
+    default y
+    depends on ZMK_SPLIT && !ZMK_SPLIT_ROLE_CENTRAL
+    depends on ZMK_SPLIT_BLE && ZMK_INPUT_SPLIT
+    help
+      ZMK v0.3.0 sends each input event of a split peripheral to the central
+      half from Zephyr's input thread. On a slow radio link that thread and
+      the system work queue end up waiting for each other, and the peripheral
+      half hangs until it is power-cycled (see src/split_input_relay.c).
+
+      With this option the events are queued without blocking and sent by a
+      dedicated thread. Relative motion that piles up while the link is slow
+      is merged, so nothing but latency is lost.
+
+if TOUCAN_SPLIT_INPUT_RELAY
+
+config TOUCAN_SPLIT_INPUT_RELAY_QUEUE_SIZE
+    int "Input events that can wait for the radio"
+    default 32
+    range 8 255
+    help
+      Waiting motion takes one entry per axis between two button or touch
+      changes, so this bounds the number of button and touch changes that can
+      wait while the link is stalled.
+
+config TOUCAN_SPLIT_INPUT_RELAY_STACK_SIZE
+    int "Stack size of the thread that sends input events"
+    default 1536
+
+endif # TOUCAN_SPLIT_INPUT_RELAY

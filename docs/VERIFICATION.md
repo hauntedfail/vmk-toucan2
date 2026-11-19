@@ -6,7 +6,61 @@ section 1 onwards and the logs directly in `docs/verification/` record the
 original Ctrl/GUI feature build. Current artifact hashes are in `dist/*.sha256`.
 A passing build or host test is not a claim about physical typing.
 
-## Current: smart zoom from a two-finger double tap (1.9.0)
+## Current: right half no longer hangs during trackpad use (1.10.0)
+
+Report (the owner, 2026-11-19): after a multi-finger gesture the touch layer
+sometimes stays on; switching the layer back by hand does not restore normal
+use, and one or both halves have to be power-cycled, sometimes repeatedly.
+
+- Diagnosis from the sources, not from a capture on the keyboard: a deadlock
+  on the right half between Zephyr's input thread (waiting for a Bluetooth
+  transmit context inside `bt_gatt_notify()`) and the system work queue
+  (blocked by the trackpad driver on the full input queue; the only place
+  where transmit contexts are freed). Details and source locations in
+  DESIGN.md, "Trackpad events from the peripheral half". It accounts for the
+  stuck layer (the release never leaves the right half), for the dead right
+  half (keys are scanned on the blocked work queue) and for the power cycle
+  (no watchdog). ZMK's current `service.c` queues input events and notifies
+  from its work queue, which is the same change.
+- Whether the right half's keys are dead when it happens has not been
+  observed yet; it is the observation that would confirm the diagnosis on the
+  keyboard.
+- Host tests (`scripts/test-split-input.sh`, real C on a mocked platform),
+  written before the code: 19 cases for the queue (order, merging, sync,
+  saturation, full queue, wraparound) and 10 for the relay. The central one:
+  with the sending thread stalled, 15000 motion events and the touch release
+  are accepted without one call into the transport from the caller, and the
+  release arrives after the merged motion. With the events sent from the
+  caller, as ZMK v0.3.0 does, 23 checks fail. Sanitizer run clean.
+- Build: both halves, no compiler warning from this module. The left UF2 is
+  byte-identical to 1.9.0. Static checks: left 62, right 44 (new: the relay
+  is configured and linked on the right half only, the trackpad's split
+  handler calls the relay and not the transport, the relay's thread calls the
+  transport). `call-targets.txt` shows the three call sites in the ELF.
+- Independent review: no critical or high finding. It confirmed against the
+  Zephyr and ZMK sources that the input thread can no longer block, that
+  resubmitting the work item while it runs is safe, and the init order.
+  Fixed after it: a merged event now closes its report at the newest waiting
+  motion entry; a full queue is logged once per stall. Checked: the zoom
+  processor is configured with `track-remainders`, so merging does not
+  change the number of zoom steps.
+- The relay thread's stack use (1536 bytes reserved; ZMK's own notification
+  thread makes the same call with 756) was not measured on the device.
+- Not flashed yet. The right half needs a bootloader key first (INSTALL.md).
+  Flash tool for this half, outside the repository:
+  `~/.local/share/toucan2/tools/flash_right_once.py`; it refuses a device
+  that holds a central firmware and saves the current firmware first. Its
+  refusals and the copy were exercised against a stand-in volume, not
+  against the real bootloader.
+- Acceptance is step 19 of the smoke test in INSTALL.md; the hang was
+  intermittent, so it needs days of use.
+
+Evidence: `docs/verification/split-input-relay/`. Right UF2: 390144 bytes,
+SHA-256 `378c319540d48c20749d157044143f383e9e4d4cfbb118d58f27f899f395ed96`.
+Left UF2 unchanged, SHA-256
+`7d6cd18a52c46d2a0ead17d26443776f910626225b2a11f14ca51a9f8ace4773`.
+
+## Smart zoom from a two-finger double tap (1.9.0)
 
 Requirement (the owner, 2026-11-13): what was wanted all along is macOS
 smart zoom, the two-finger double tap that zooms to the content under the

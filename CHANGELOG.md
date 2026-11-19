@@ -10,6 +10,48 @@ The firmware does not report its version; identify an image by the SHA-256 of
 its UF2 (`dist/*.uf2.sha256`). The macOS helper in `host/macos` carries the
 version of the release it was added or changed in.
 
+## 1.10.0 (2026-11-19)
+
+Fix for the right half hanging during trackpad use. Symptom: after a
+multi-finger gesture the layer that is active while the trackpad is touched
+stays on, the right half no longer reacts, and one or both halves have to be
+power-cycled.
+
+- Cause (ZMK v0.3.0 with the Toucan2 trackpad driver, present in every
+  earlier version): the right half sends each trackpad event to the left half
+  from Zephyr's input thread, which waits without a timeout for a free
+  Bluetooth transmit slot when the link between the halves is slow. The
+  trackpad driver meanwhile fills Zephyr's input queue (16 events) from the
+  system work queue and then blocks it, also without a timeout. Transmit
+  slots are only freed on the system work queue, so neither side can
+  continue. The right half's keys are scanned on the same work queue and die
+  with it. The left half never receives "fingers lifted", so the touch layer
+  stays on. There is no watchdog; only a power cycle ends it.
+- Fix, right half only: trackpad events are put on a queue that never blocks
+  and are sent by a thread of their own (`src/split_input_relay.c`,
+  `src/split_input_queue.c`). Motion that piles up while the link is slow is
+  merged, so the pointer and the scroll position arrive where they should;
+  button and touch changes are kept in order. ZMK's later versions queue
+  these events too; the ZMK checkout stays unpatched (linker `--wrap`).
+- New host tests `scripts/test-split-input.sh` (19 cases for the queue, 10
+  for the relay); new build checks for the right half.
+- This is the first version that changes the right image. The right half has
+  no bootloader key in the saved keymap; see `docs/INSTALL.md` for the way in.
+- Right UF2: 390144 bytes, SHA-256
+  `378c319540d48c20749d157044143f383e9e4d4cfbb118d58f27f899f395ed96`.
+  Left UF2 unchanged from 1.9.0:
+  `7d6cd18a52c46d2a0ead17d26443776f910626225b2a11f14ca51a9f8ace4773`.
+- The rollback image for the right half is whatever it runs now; the flash
+  tool saves it from the bootloader before writing. The right image built by
+  this repository before 1.10.0 is
+  `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a`
+  (`git show v1.9.0:dist/toucan_right.uf2`).
+- Not flashed yet.
+- Found on the way, not changed: lifting the fingers while layer 1 or 2 (the
+  scroll layers) is held also leaves the touch layer on, because those layers
+  replace the trackpad's processor chain. Touching the trackpad once without
+  those layers clears it.
+
 ## 1.9.0 (2026-11-13)
 
 macOS smart zoom from the trackpad: two-finger double tap zooms to the

@@ -180,6 +180,60 @@ Limitations:
 * The pinch processor runs on the central half; the right half's firmware
   does not include the behavior code.
 
+## Trackpad events from the peripheral half
+
+In ZMK v0.3.0 the peripheral's `zmk,input-split` node registers an input
+callback (`app/src/pointing/input_split.c`) that calls
+`zmk_split_peripheral_report_event()`; over Bluetooth that ends in
+`bt_gatt_notify()` on Zephyr's input thread. Three facts make this a
+deadlock on a slow link:
+
+* `bt_gatt_notify()` waits forever for a transmit context when it is not
+  called from the system work queue (`tx_meta_data_alloc()` in Zephyr's
+  `att.c`, `conn_tx_alloc()` in `conn.c`); there are three
+  (`CONFIG_BT_CONN_TX_MAX`).
+* Those contexts are only freed on the system work queue
+  (`tx_complete_work`).
+* The trackpad driver reports from the system work queue with
+  `input_report(..., K_FOREVER)`; Zephyr's input queue holds 16 events.
+
+With the three contexts in flight and the input thread waiting for a fourth,
+the driver fills the input queue and blocks the system work queue; from then
+on nothing frees a context. The key matrix is scanned on the same work queue.
+
+`src/split_input_relay.c` wraps `zmk_split_peripheral_report_event()` with
+the linker's `--wrap` (only the call from `input_split.c` is redirected; ZMK's
+own callers are in the function's source file). Input events go into
+`src/split_input_queue.c` under a spinlock and are sent by a dedicated work
+queue thread at the priority of ZMK's own notification thread. The input
+thread never waits, so the driver never blocks the system work queue for
+long, and the sending thread may wait for the radio without consequence.
+
+The queue (32 entries) is built for a stalled link:
+
+* Relative events of the same device and code are added to the entry that is
+  already waiting, as long as only motion is queued behind it. The central
+  half adds relative values up anyway, and the zoom processor tracks
+  remainders, so the result is the same travel in fewer, larger events.
+* A merged event that closes a report moves the `sync` flag to the newest
+  waiting motion entry, so no axis is left unflushed.
+* Button and touch changes are never merged. When the queue is full, new
+  motion is dropped; a button or touch change evicts the oldest waiting
+  motion, or the oldest entry if there is none.
+
+Alternatives: `CONFIG_INPUT_MODE_SYNCHRONOUS` would move the notify onto the
+system work queue, where the Bluetooth host fails instead of waiting, and
+touch releases would be dropped on every stall. Larger queues only make the
+hang rarer. Replacing ZMK's `service.c` as the hold-tap source is replaced
+would work, but copies a large file for a one-function change. ZMK queues
+input events in the transport in later versions; this file goes when the pin
+moves there.
+
+Not changed: the listener's `scroller` child (layers 1 and 2) replaces the
+base processor chain, including the processor that releases the touch layer.
+Lifting the fingers while one of those layers is held leaves layer 4 on until
+the next touch.
+
 ## ZMK Studio integration
 ## ZMK Studio integration
 

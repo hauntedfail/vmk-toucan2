@@ -75,6 +75,15 @@ the keyboard has to wait for a possible second tap; macOS does the same on
 its own trackpads. On other endpoints the tap is an immediate right click.
 "Smart Zoom" can also be put on a key in ZMK Studio.
 
+### Trackpad events from the right half
+
+The right half sends trackpad events to the left half from a thread of their
+own (`src/split_input_relay.c`). With stock ZMK v0.3.0 the right half could
+hang when the link between the halves was slow during a gesture: the touch
+layer stayed on and the half had to be power-cycled. The cause and the fix
+are in [CHANGELOG.md](CHANGELOG.md) (1.10.0) and
+[docs/DESIGN.md](docs/DESIGN.md#trackpad-events-from-the-peripheral-half).
+
 Browser back/forward works without any app. `&cg_back` and `&cg_forward`
 send Command+[ / Command+] in macOS mode and Alt+Left / Alt+Right in Windows
 mode, all from the firmware; the host only sees the Toucan2 HID device.
@@ -157,12 +166,15 @@ src/                       the module implementation
   input_processor_double_tap.c  two-finger tap vs double tap on the trackpad
   cg_toggle.h              modifier exchange and state helper functions
   behavior_hold_tap_qmk.c  ZMK hold-tap resolver + release-based quick tap
+  split_input_relay.c      right half: trackpad events sent from their own thread
+  split_input_queue.c/.h   the non-blocking queue behind it (merges motion)
 dts/                       behavior DT binding and cg_toggle.dtsi
 Kconfig, CMakeLists.txt,   module build files (the repository root is a ZMK
 zephyr/module.yml          module, discovered via ZMK_EXTRA_MODULES)
 host/macos/                Toucan 2 Helper: macOS helper for the pinch gesture
 tests/host/                host unit tests (no Zephyr required)
 tests/hold-tap/            host tests of the hold-tap resolver (real C)
+tests/split-input/         host tests of the trackpad event queue and relay
 tests/manual/              key-hold-check.html: what the host receives
 scripts/                   build and test scripts
 docs/                      design, install, Studio and verification documents
@@ -176,14 +188,15 @@ dist/                      prebuilt UF2 files and checksums
 | file | half | SHA-256 |
 | --- | --- | --- |
 | `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `7d6cd18a52c46d2a0ead17d26443776f910626225b2a11f14ca51a9f8ace4773` |
-| `toucan_right.uf2` | right (peripheral, trackpad) | `740d2951e9084d084306348dff26a60bb58023e14134976b0c74ef7d573eea1a` |
+| `toucan_right.uf2` | right (peripheral, trackpad) | `378c319540d48c20749d157044143f383e9e4d4cfbb118d58f27f899f395ed96` |
 
-This is version 1.9.0; the history is in [CHANGELOG.md](CHANGELOG.md).
+This is version 1.10.0; the history is in [CHANGELOG.md](CHANGELOG.md).
 
 See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the exact versions,
 identification data and the verification performed. The per-device Ctrl/GUI
 state (1.7.0), the pinch zoom fix (1.7.1), smart zoom (1.9.0) and the Mod-Tap
-quick tap (1.6.0) have not been accepted on the keyboard yet; use the procedure in
+quick tap (1.6.0) have not been accepted on the keyboard yet, and the right
+image of 1.10.0 has not been flashed yet; use the procedure in
 [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Building

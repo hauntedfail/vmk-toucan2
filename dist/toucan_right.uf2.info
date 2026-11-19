@@ -1,7 +1,7 @@
 side=peripheral
 uf2=toucan_right.uf2
-size=388608
+size=390144
 family=0xADA52840
 flash_start=0x00027000
-flash_end=0x00056700
+flash_end=0x00056A00
 code_partition=0x00027000+0xC5000

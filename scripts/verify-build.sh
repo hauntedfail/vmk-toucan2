@@ -162,10 +162,18 @@ if central:
         "--wrap=zmk_hid_get_boot_report on the link line",
         "--wrap=zmk_hid_get_boot_report" in ninja,
     )
+    check(
+        "no input relay wrap flag on the central link line",
+        "--wrap=zmk_split_peripheral_report_event" not in ninja,
+    )
 else:
     check(
         "no HID wrap flags on the peripheral link line",
         "--wrap=zmk_hid_get_keyboard_report" not in ninja,
+    )
+    check(
+        "--wrap=zmk_split_peripheral_report_event on the link line",
+        "--wrap=zmk_split_peripheral_report_event" in ninja,
     )
 
 elf = os.path.join(build_dir, "zephyr", "zmk.elf")
@@ -219,7 +227,52 @@ if central:
         "deep-sleep flush listener present in ELF",
         "cg_toggle_activity_listener" in symbols,
     )
+    check("no input event relay on the central half",
+          config.get("CONFIG_TOUCAN_SPLIT_INPUT_RELAY") != "y"
+          and "__wrap_zmk_split_peripheral_report_event" not in symbols)
 else:
+    peripheral_symbols = {name: kind for _, kind, name in
+                          re.findall(r"^([0-9a-fA-F]+)\s+([a-zA-Z])\s+(\S+)$", symbols, re.M)}
+    check("CONFIG_TOUCAN_SPLIT_INPUT_RELAY=y",
+          config.get("CONFIG_TOUCAN_SPLIT_INPUT_RELAY") == "y")
+    check("input event relay queue holds 32 events",
+          config.get("CONFIG_TOUCAN_SPLIT_INPUT_RELAY_QUEUE_SIZE") == "32",
+          config.get("CONFIG_TOUCAN_SPLIT_INPUT_RELAY_QUEUE_SIZE"))
+    check("input events are relayed over the Bluetooth split transport",
+          config.get("CONFIG_ZMK_SPLIT_BLE") == "y" and config.get("CONFIG_ZMK_INPUT_SPLIT") == "y")
+    check("input event relay is linked on the peripheral half",
+          all(name in peripheral_symbols for name in (
+              "__wrap_zmk_split_peripheral_report_event", "zmk_split_peripheral_report_event",
+              "relay_send_work_cb", "relay_work_q", "split_input_queue_push")),
+          str(sorted(n for n in peripheral_symbols if "relay" in n or "split_input" in n)))
+    # The call in ZMK's input_split.c must go to the relay and nowhere else;
+    # the relay's thread is then the only caller of the real function for
+    # input events.
+    objdump = os.environ.get("OBJDUMP") or re.sub(r"nm$", "objdump", nm)
+
+    def calls_of(function):
+        try:
+            text = subprocess.run([objdump, "-d", f"--disassemble={function}", elf],
+                                  capture_output=True, text=True, check=True).stdout
+        except (OSError, subprocess.CalledProcessError):
+            return None
+        return re.findall(r"\tb(?:l|\.w)?\s+[0-9a-f]+ <([^>+]+)>", text)
+
+    handlers = sorted(n for n in peripheral_symbols if re.fullmatch(r"split_input_handler_\d+", n))
+    check("the peripheral half has an input split handler", len(handlers) >= 1, str(handlers))
+    for handler in handlers:
+        handler_calls = calls_of(handler)
+        check(f"{handler} calls the relay, not the transport",
+              handler_calls is not None
+              and "__wrap_zmk_split_peripheral_report_event" in handler_calls
+              and "zmk_split_peripheral_report_event" not in handler_calls,
+              str(handler_calls))
+    sender_calls = calls_of("relay_send_work_cb")
+    check("the relay's thread calls the transport",
+          sender_calls is not None and "zmk_split_peripheral_report_event" in sender_calls,
+          str(sender_calls))
+    check("Zephyr's input thread is in use, as the relay assumes",
+          config.get("CONFIG_INPUT_MODE_THREAD") == "y")
     check(
         "no HID report wrapper on the peripheral half",
         "__wrap_zmk_hid_get_keyboard_report" not in symbols,

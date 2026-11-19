@@ -61,10 +61,33 @@ settings are already broken.
 
 ### Right half (peripheral, trackpad)
 
-Mod-Tap is resolved on the central half. The rebuilt right image is
-byte-identical to the previous one, so leave the existing right firmware in place. For a separate
-right-firmware installation, use only `toucan_right.uf2` and the device's
-existing bootloader entry method; never substitute the central image.
+Version 1.10.0 changes the right image (the fix for the right half hanging
+during trackpad use); every earlier version left it alone. The right firmware
+is `toucan_right.uf2`; never substitute the central image.
+
+The right half has no USB function while its firmware runs, and the owner's
+saved keymap has no bootloader key on the right half (the one on layer 4,
+top-left key, restarts the left half only: `&bootloader` acts on the half
+whose key was pressed). To get the right half into its bootloader without the
+reset button:
+
+1. In ZMK Studio, put **Bootloader** on a free key of the right half, for
+   example layer 4 ("BLE"), top-right key, and save. This is a change to the
+   saved keymap and is the owner's to make. The key can stay; it mirrors the
+   one on the left.
+2. Connect the right half to the computer with a USB cable. The left half
+   stays as it is (Bluetooth or its own cable).
+3. Touch the trackpad (layer 4) and press that key. `XIAO-BOOT` appears.
+4. Copy `toucan_right.uf2` once; do not touch the volume afterwards. The
+   volume disappears when the bootloader restarts into the new firmware.
+   There is no USB re-enumeration to watch for on this half.
+5. The halves reconnect on their own. Check the keys of the right half and
+   the trackpad, then run step 19 of the smoke test.
+
+Before writing, make sure the mounted bootloader is the right half's: the
+left half's bootloader looks identical. The left half is the one whose
+"Toucan" USB device has just left the bus, and the one whose `CURRENT.UF2`
+contains the central firmware.
 
 The two files are not interchangeable: the right half has no ZMK Studio
 support and no display, and the left half is the only half that builds HID
@@ -332,11 +355,25 @@ right half; any key position can be used.
        immediate right click and a double tap is two right clicks.
     4. The helper's menu counts the smart zooms it converted.
 
+19. **Right half stays alive (1.10.0, after flashing the right half):**
+    1. Keys of the right half, pointer, tap, two-finger scroll, pinch and the
+       touch layer (layer 4 while a finger is on the trackpad) work as before.
+    2. Over the following days of normal use: after a multi-finger gesture
+       the touch layer goes off when the fingers are lifted, and the right
+       half never has to be power-cycled. The hang was intermittent, so one
+       good session does not prove its absence.
+    3. Not covered by this version: lifting the fingers while layer 1 or 2 is
+       held leaves the touch layer on until the trackpad is touched again.
+
 If a check fails, capture the build directory's `zephyr/.config`,
 `zephyr/zephyr.dts` and the serial log (`west build -t run` or
 `zmk-usb-logging` snippet) and report it with the firmware hashes.
 
 ## 7. Rolling back
+
+For a regression after flashing the right half with 1.10.0, flash the image
+that was saved from its bootloader before the update (`CURRENT.UF2`), the
+same way.
 
 For a regression in smart zoom or the two-finger tap, flash the 1.7.1 central
 UF2 (SHA-256 `895b60b3e6a70a11c33dd365aa7ac5b1592f41d398e6e65d1e634f060d905b6f`,

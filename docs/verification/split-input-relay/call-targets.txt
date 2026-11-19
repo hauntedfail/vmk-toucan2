@@ -1,0 +1,10 @@
+# Call targets in the right-half ELF (bl / b.w)
+## split_input_handler_0
+4a6be:	f7e1 f8bf 	bl	2b840 <__wrap_zmk_split_peripheral_report_event>
+## __wrap_zmk_split_peripheral_report_event
+2b84e:	f000 be99 	b.w	2c584 <zmk_split_peripheral_report_event>
+2b88a:	f01e fc80 	bl	4a18e <split_input_queue_push>
+2b8ac:	f025 ffe0 	bl	51870 <k_work_submit_to_queue>
+## relay_send_work_cb
+2b7c0:	f01e fd67 	bl	4a292 <split_input_queue_pop>
+2b7fa:	f000 fec3 	bl	2c584 <zmk_split_peripheral_report_event>
