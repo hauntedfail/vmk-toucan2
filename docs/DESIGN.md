@@ -229,10 +229,10 @@ would work, but copies a large file for a one-function change. ZMK queues
 input events in the transport in later versions; this file goes when the pin
 moves there.
 
-Not changed: the listener's `scroller` child (layers 1 and 2) replaces the
-base processor chain, including the processor that releases the touch layer.
-Lifting the fingers while one of those layers is held leaves layer 4 on until
-the next touch.
+A touch that starts in the base chain holds layer 4. While layer 4 is active,
+`touch_release` handles the lift before the `scroller` override on layers 1
+and 2. Its `process-next` keeps motion on the selected processor chain.
+A touch that starts while scrolling stays on the scroller chain.
 
 ## ZMK Studio integration
 ## ZMK Studio integration

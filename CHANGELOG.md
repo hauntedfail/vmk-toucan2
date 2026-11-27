@@ -10,6 +10,11 @@ The firmware does not report its version; identify an image by the SHA-256 of
 its UF2 (`dist/*.uf2.sha256`). The macOS helper in `host/macos` carries the
 version of the release it was added or changed in.
 
+## Unreleased
+
+- The left half releases mouse layer 4 when a touch starts on the base layer
+  and ends while scroll layer 1 or 2 is held.
+
 ## 1.10.0 (2026-11-19)
 
 Fix for the right half hanging during trackpad use. Symptom: after a

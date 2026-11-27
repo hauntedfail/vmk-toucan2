@@ -168,6 +168,12 @@
         status = "disabled";
         device = <&trackpad_split>;
         input-processors = <&zip_xy_scaler 100 100>, <&zip_scroll_scaler 1 20>, <&zip_zoom_mapper>, <&is_touching_processor>, <&two_finger_double_tap>, <&swipe_button_mapper>;
+        /* Deliver a held touch's release before the scroller replaces the base chain. */
+        touch_release {
+            layers = <4>;
+            input-processors = <&is_touching_processor>;
+            process-next;
+        };
         scroller {
             layers = <1 2>;
             input-processors = <
