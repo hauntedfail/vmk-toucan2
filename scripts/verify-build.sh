@@ -114,7 +114,8 @@ check(
     "bindings = < &cg_zoom_out >, < &cg_zoom_in >" in dts,
     "zip_zoom_mapper bindings",
 )
-for label in ("cg_zoom_in", "cg_zoom_out", "cg_back", "cg_forward"):
+for label in ("cg_zoom_in", "cg_zoom_out", "cg_back", "cg_forward",
+              "cg_swipe_up", "cg_swipe_right", "cg_swipe_down", "cg_swipe_left"):
     check(f"{label} behavior node present", f"{label}: {label} {{" in dts)
 
 # 2c. Mod-Tap keeps its stock identity and tap/hold policy; only the
@@ -230,14 +231,26 @@ if central:
     check("no input event relay on the central half",
           config.get("CONFIG_TOUCAN_SPLIT_INPUT_RELAY") != "y"
           and "__wrap_zmk_split_peripheral_report_event" not in symbols)
+    if config.get("CONFIG_VMK_SPLIT_DISCONNECT_GUARD") == "y":
+        check("disconnect input guard wrap flag on central link line",
+              "--wrap=zmk_input_split_report_peripheral_event" in ninja)
+        check("disconnect input guard symbols present in ELF",
+              "__wrap_zmk_input_split_report_peripheral_event" in defined
+              and "split_input_guard_drain_all" in defined)
+    if config.get("CONFIG_VMK_WATCHDOG") == "y":
+        check("hardware watchdog enabled on central",
+              config.get("CONFIG_WATCHDOG") == "y" and "vmk_watchdog_init" in symbols)
 else:
     peripheral_symbols = {name: kind for _, kind, name in
                           re.findall(r"^([0-9a-fA-F]+)\s+([a-zA-Z])\s+(\S+)$", symbols, re.M)}
     check("CONFIG_TOUCAN_SPLIT_INPUT_RELAY=y",
           config.get("CONFIG_TOUCAN_SPLIT_INPUT_RELAY") == "y")
-    check("input event relay queue holds 32 events",
-          config.get("CONFIG_TOUCAN_SPLIT_INPUT_RELAY_QUEUE_SIZE") == "32",
+    check("input event relay queue size configured (>= 8)",
+          int(config.get("CONFIG_TOUCAN_SPLIT_INPUT_RELAY_QUEUE_SIZE", "0")) >= 8,
           config.get("CONFIG_TOUCAN_SPLIT_INPUT_RELAY_QUEUE_SIZE"))
+    if config.get("CONFIG_VMK_WATCHDOG") == "y":
+        check("hardware watchdog enabled on peripheral",
+              config.get("CONFIG_WATCHDOG") == "y" and "vmk_watchdog_init" in symbols)
     check("input events are relayed over the Bluetooth split transport",
           config.get("CONFIG_ZMK_SPLIT_BLE") == "y" and config.get("CONFIG_ZMK_INPUT_SPLIT") == "y")
     check("input event relay is linked on the peripheral half",

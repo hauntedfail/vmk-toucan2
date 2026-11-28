@@ -373,6 +373,18 @@ static void test_failed_submit_is_reported_and_recovered(void) {
     CHECK(sent_input_is(1, INPUT_EV_KEY, BTN_TOUCH, 0, true));
 }
 
+static void test_zero_rel_filter_cuts_redundant_axis_sends(void) {
+    reset();
+    /* relay_init() enables drop_zero_rel when CONFIG_VMK_SPLIT_INPUT_DROP_ZERO_REL=1. */
+    CHECK(relay_queue.drop_zero_rel);
+    CHECK(report_input(INPUT_EV_REL, REL_X, 7, false) == 0);
+    CHECK(report_input(INPUT_EV_REL, REL_Y, 0, true) == 0);
+    CHECK(submit_count == 1);
+    run_relay_thread();
+    CHECK(sent_count == 1);
+    CHECK(sent_input_is(0, INPUT_EV_REL, REL_X, 7, true));
+}
+
 int main(void) {
     test_init_starts_the_relay_thread();
     test_input_event_is_not_sent_in_the_callers_context();
@@ -384,11 +396,12 @@ int main(void) {
     test_other_events_go_straight_to_the_transport();
     test_lost_events_are_logged_once_per_stall();
     test_failed_submit_is_reported_and_recovered();
+    test_zero_rel_filter_cuts_redundant_axis_sends();
 
     if (failures != 0) {
         fprintf(stderr, "%d check(s) failed\n", failures);
         return 1;
     }
-    printf("PASS: split input relay (10 cases)\n");
+    printf("PASS: split input relay (11 cases)\n");
     return 0;
 }

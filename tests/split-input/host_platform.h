@@ -14,8 +14,10 @@
 #define CONFIG_ZMK_LOG_LEVEL 4
 #define CONFIG_TOUCAN_SPLIT_INPUT_RELAY_QUEUE_SIZE 8
 #define CONFIG_TOUCAN_SPLIT_INPUT_RELAY_STACK_SIZE 1536
+#define CONFIG_VMK_SPLIT_INPUT_DROP_ZERO_REL 1
 #define CONFIG_ZMK_SPLIT_BLE_PERIPHERAL_PRIORITY 5
 #define CONFIG_KERNEL_INIT_PRIORITY_DEFAULT 40
+#define IS_ENABLED(x) (x)
 #define ARRAY_SIZE(array) (sizeof(array) / sizeof((array)[0]))
 #define BUILD_ASSERT(condition, ...) _Static_assert(condition, "" __VA_ARGS__)
 

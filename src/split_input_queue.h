@@ -41,10 +41,22 @@ struct split_input_queue {
     size_t count;
     /* Events given up because the queue was full. */
     uint32_t lost;
+    /* Bitmask of reg indices (< 32) with an unsynced motion already popped. */
+    uint32_t unsynced_reg_mask;
+    /* Drop redundant zero-valued relative motion events when safe. */
+    bool drop_zero_rel;
 };
 
 #define SPLIT_INPUT_QUEUE_INITIALIZER(_slots, _capacity)                                           \
-    { .slots = (_slots), .capacity = (_capacity), .head = 0, .count = 0, .lost = 0 }
+    {                                                                                              \
+        .slots = (_slots),                                                                         \
+        .capacity = (_capacity),                                                                   \
+        .head = 0,                                                                                 \
+        .count = 0,                                                                                \
+        .lost = 0,                                                                                 \
+        .unsynced_reg_mask = 0,                                                                    \
+        .drop_zero_rel = false,                                                                    \
+    }
 
 enum split_input_push_result {
     /* Appended as a new entry. */
@@ -55,10 +67,14 @@ enum split_input_push_result {
     SPLIT_INPUT_PUSH_DROPPED,
     /* Queue full: an older entry was given up to make room for this one. */
     SPLIT_INPUT_PUSH_EVICTED,
+    /* Zero-valued relative motion skipped without losing a sync frame. */
+    SPLIT_INPUT_PUSH_FILTERED,
 };
 
 void split_input_queue_init(struct split_input_queue *queue, struct split_input_event *slots,
                             size_t capacity);
+
+void split_input_queue_set_drop_zero_rel(struct split_input_queue *queue, bool enabled);
 
 enum split_input_push_result split_input_queue_push(struct split_input_queue *queue,
                                                     const struct split_input_event *event);

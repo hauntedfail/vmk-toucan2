@@ -339,6 +339,46 @@ static void test_zero_capacity_queue_is_harmless(void) {
     CHECK(!split_input_queue_pop(&none, &out));
 }
 
+static void test_drop_zero_rel_filters_and_preserves_sync(void) {
+    /* 1. Horizontal-only move: X=5 (no sync), Y=0 (sync) -> X=5 gets sync=1, Y=0 filtered. */
+    reset();
+    split_input_queue_set_drop_zero_rel(&queue, true);
+    CHECK(push(EV_REL, REL_X, 5, false) == SPLIT_INPUT_PUSH_QUEUED);
+    CHECK(push(EV_REL, REL_Y, 0, true) == SPLIT_INPUT_PUSH_FILTERED);
+    CHECK(split_input_queue_len(&queue) == 1);
+    CHECK(pop_is(EV_REL, REL_X, 5, true));
+
+    /* 2. Vertical-only move: X=0 (no sync), Y=-3 (sync) -> X=0 filtered, Y=-3 queued. */
+    reset();
+    split_input_queue_set_drop_zero_rel(&queue, true);
+    CHECK(push(EV_REL, REL_X, 0, false) == SPLIT_INPUT_PUSH_FILTERED);
+    CHECK(push(EV_REL, REL_Y, -3, true) == SPLIT_INPUT_PUSH_QUEUED);
+    CHECK(split_input_queue_len(&queue) == 1);
+    CHECK(pop_is(EV_REL, REL_Y, -3, true));
+
+    /* 3. Both axes zero: neither event is queued. */
+    reset();
+    split_input_queue_set_drop_zero_rel(&queue, true);
+    CHECK(push(EV_REL, REL_X, 0, false) == SPLIT_INPUT_PUSH_FILTERED);
+    CHECK(push(EV_REL, REL_Y, 0, true) == SPLIT_INPUT_PUSH_FILTERED);
+    CHECK(split_input_queue_len(&queue) == 0);
+
+    /* 4. X=5 (no sync) already popped before Y=0 (sync) arrives: Y=0 sync MUST be queued. */
+    reset();
+    split_input_queue_set_drop_zero_rel(&queue, true);
+    CHECK(push(EV_REL, REL_X, 5, false) == SPLIT_INPUT_PUSH_QUEUED);
+    CHECK(pop_is(EV_REL, REL_X, 5, false));
+    CHECK(push(EV_REL, REL_Y, 0, true) == SPLIT_INPUT_PUSH_QUEUED);
+    CHECK(pop_is(EV_REL, REL_Y, 0, true));
+    /* Next redundant zero sync with nothing unsynced is filtered again. */
+    CHECK(push(EV_REL, REL_Y, 0, true) == SPLIT_INPUT_PUSH_FILTERED);
+    CHECK(split_input_queue_len(&queue) == 0);
+
+    /* 5. Key release (value=0) is never filtered. */
+    CHECK(push(EV_KEY, BTN_TOUCH, 0, true) == SPLIT_INPUT_PUSH_QUEUED);
+    CHECK(pop_is(EV_KEY, BTN_TOUCH, 0, true));
+}
+
 int main(void) {
     test_empty_queue();
     test_static_initializer_matches_init();
@@ -359,11 +399,12 @@ int main(void) {
     test_wraparound();
     test_eviction_in_a_wrapped_queue();
     test_zero_capacity_queue_is_harmless();
+    test_drop_zero_rel_filters_and_preserves_sync();
 
     if (failures != 0) {
         fprintf(stderr, "%d check(s) failed\n", failures);
         return 1;
     }
-    printf("PASS: split input queue (19 cases)\n");
+    printf("PASS: split input queue (20 cases)\n");
     return 0;
 }

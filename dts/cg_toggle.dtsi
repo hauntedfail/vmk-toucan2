@@ -96,5 +96,38 @@
             direction = "forward";
             display-name = "Browser Forward";
         };
+
+        /*
+         * Dynamic OS-aware 3-finger swipe behaviors: macOS Mission Control /
+         * Spaces shortcuts when Ctrl/GUI swap is active, Windows Task View /
+         * Snap shortcuts when it is inactive.
+         */
+        cg_swipe_up: cg_swipe_up {
+            compatible = "zmk,behavior-cg-swipe";
+            #binding-cells = <0>;
+            direction = "up";
+            display-name = "Swipe Up (OS-Aware)";
+        };
+
+        cg_swipe_right: cg_swipe_right {
+            compatible = "zmk,behavior-cg-swipe";
+            #binding-cells = <0>;
+            direction = "right";
+            display-name = "Swipe Right (OS-Aware)";
+        };
+
+        cg_swipe_down: cg_swipe_down {
+            compatible = "zmk,behavior-cg-swipe";
+            #binding-cells = <0>;
+            direction = "down";
+            display-name = "Swipe Down (OS-Aware)";
+        };
+
+        cg_swipe_left: cg_swipe_left {
+            compatible = "zmk,behavior-cg-swipe";
+            #binding-cells = <0>;
+            direction = "left";
+            display-name = "Swipe Left (OS-Aware)";
+        };
     };
 };

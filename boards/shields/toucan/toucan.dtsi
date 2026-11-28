@@ -147,7 +147,7 @@
 #ifdef TOUCAN_WIN_MODE
             bindings = <&kp LG(TAB)>, <&kp LG(RIGHT)>, <&kp LG(D)>, <&kp LG(LEFT)>;
 #else
-            bindings = <&kp LC(LG(UP))>, <&kp LC(LG(RIGHT))>, <&kp LC(LG(DOWN))>, <&kp LC(LG(LEFT))>;
+            bindings = <&cg_swipe_up>, <&cg_swipe_right>, <&cg_swipe_down>, <&cg_swipe_left>;
 #endif
         };
     };

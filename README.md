@@ -1,10 +1,13 @@
-# Toucan2 firmware with "Toggle Ctrl GUI"
+# VMK Toucan 2 Firmware (`vmk-toucan2`)
 
-This repository is a ZMK v0.3 configuration/module for the
+Custom ZMK v0.3 firmware module and configuration for the
 [beekeeb Toucan2](https://github.com/beekeeb/zmk-keyboard-toucan2) split
-keyboard, extended with a "Toggle Ctrl GUI" feature equivalent to QMK's
-`CG_TOGG` / BMP's `CG_TOGG`, and with QMK's quick tap on Mod-Tap keys: tap,
-release, press again and hold, and the tap key auto-repeats.
+keyboard, designed to pair with [VMK Studio](https://github.com/hauntedfail/vmk_studio).
+Includes per-endpoint "Toggle Ctrl GUI" (`CG_TOGG`), QMK-style release-based
+Mod-Tap quick-tap, OS-aware trackpad pinch/smart-zoom/3-finger swipes, eager
+debounce, 125 Hz TPS43 active polling, zero-delta split relay filtering,
+peripheral disconnect input release guard, hardware watchdog recovery, and
+`nice_view_gem` BLE/CG status display.
 
 It is based on the upstream `beekeeb/zmk-keyboard-toucan2` repository at the
 state that pins ZMK v0.3. The keymap bindings, both shields, the trackpad
@@ -187,10 +190,10 @@ dist/                      prebuilt UF2 files and checksums
 
 | file | half | SHA-256 |
 | --- | --- | --- |
-| `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `7d6cd18a52c46d2a0ead17d26443776f910626225b2a11f14ca51a9f8ace4773` |
-| `toucan_right.uf2` | right (peripheral, trackpad) | `378c319540d48c20749d157044143f383e9e4d4cfbb118d58f27f899f395ed96` |
+| `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `2811a795b85b040cfef289acf7b826adafd7fde4af5e4e7c9c4845faf54716da` |
+| `toucan_right.uf2` | right (peripheral, trackpad) | `9d3ef56a0ac40c37aadecbbd855218c2ad7399f87c7d58bcfa268b864249407a` |
 
-This is version 1.10.0; the history is in [CHANGELOG.md](CHANGELOG.md).
+This is version 1.11.0; the history is in [CHANGELOG.md](CHANGELOG.md).
 
 See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the exact versions,
 identification data and the verification performed. The per-device Ctrl/GUI

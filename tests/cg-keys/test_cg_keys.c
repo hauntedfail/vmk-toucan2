@@ -17,6 +17,8 @@
 #include "../../src/cg_zoom.c"
 #undef DT_DRV_COMPAT
 #include "../../src/cg_nav.c"
+#undef DT_DRV_COMPAT
+#include "../../src/cg_swipe.c"
 
 static int failures;
 
@@ -62,11 +64,19 @@ static struct cg_zoom_config host_zoom_out = {.direction = CG_ZOOM_OUT};
 static struct cg_zoom_config host_zoom_smart = {.direction = CG_ZOOM_SMART};
 static struct cg_nav_config host_nav_back = {.direction = CG_NAV_BACK};
 static struct cg_nav_config host_nav_forward = {.direction = CG_NAV_FORWARD};
+static struct cg_swipe_config host_swipe_up = {.direction = CG_SWIPE_UP};
+static struct cg_swipe_config host_swipe_right = {.direction = CG_SWIPE_RIGHT};
+static struct cg_swipe_config host_swipe_down = {.direction = CG_SWIPE_DOWN};
+static struct cg_swipe_config host_swipe_left = {.direction = CG_SWIPE_LEFT};
 static const struct device host_zoom_in_device = {.config = &host_zoom_in};
 static const struct device host_zoom_out_device = {.config = &host_zoom_out};
 static const struct device host_zoom_smart_device = {.config = &host_zoom_smart};
 static const struct device host_nav_back_device = {.config = &host_nav_back};
 static const struct device host_nav_forward_device = {.config = &host_nav_forward};
+static const struct device host_swipe_up_device = {.config = &host_swipe_up};
+static const struct device host_swipe_right_device = {.config = &host_swipe_right};
+static const struct device host_swipe_down_device = {.config = &host_swipe_down};
+static const struct device host_swipe_left_device = {.config = &host_swipe_left};
 
 const struct device *zmk_behavior_get_binding(const char *name) {
     if (strcmp(name, "zoom_in") == 0) {
@@ -83,6 +93,18 @@ const struct device *zmk_behavior_get_binding(const char *name) {
     }
     if (strcmp(name, "nav_forward") == 0) {
         return &host_nav_forward_device;
+    }
+    if (strcmp(name, "swipe_up") == 0) {
+        return &host_swipe_up_device;
+    }
+    if (strcmp(name, "swipe_right") == 0) {
+        return &host_swipe_right_device;
+    }
+    if (strcmp(name, "swipe_down") == 0) {
+        return &host_swipe_down_device;
+    }
+    if (strcmp(name, "swipe_left") == 0) {
+        return &host_swipe_left_device;
     }
     return NULL;
 }
@@ -222,6 +244,36 @@ static void test_nav_keys(void) {
     CHECK(host_event_count == 0);
 }
 
+static void check_swipe(const char *behavior, bool mac_mode, uint32_t encoded) {
+    reset();
+    host_mac_mode = mac_mode;
+    CHECK(press(&cg_swipe_driver_api, behavior) == 0);
+    CHECK(host_event_count == 2);
+    check_tap(0, encoded);
+}
+
+static void test_swipe_keys(void) {
+    /* macOS mode (swap on): LC(LG(arrow)) */
+    check_swipe("swipe_up", true, LC(LG(UP)));
+    check_swipe("swipe_right", true, LC(LG(RIGHT)));
+    check_swipe("swipe_down", true, LC(LG(DOWN)));
+    check_swipe("swipe_left", true, LC(LG(LEFT)));
+
+    /* Windows mode (swap off): LG(TAB / RIGHT / D / LEFT) */
+    check_swipe("swipe_up", false, LG(TAB));
+    check_swipe("swipe_right", false, LG(RIGHT));
+    check_swipe("swipe_down", false, LG(D));
+    check_swipe("swipe_left", false, LG(LEFT));
+
+    reset();
+    CHECK(press(&cg_swipe_driver_api, "missing") == -ENODEV);
+    CHECK(host_event_count == 0);
+    CHECK(CG_SWIPE_DIRECTION_FROM_STR("up") == CG_SWIPE_UP);
+    CHECK(CG_SWIPE_DIRECTION_FROM_STR("right") == CG_SWIPE_RIGHT);
+    CHECK(CG_SWIPE_DIRECTION_FROM_STR("down") == CG_SWIPE_DOWN);
+    CHECK(CG_SWIPE_DIRECTION_FROM_STR("left") == CG_SWIPE_LEFT);
+}
+
 int main(void) {
     test_zoom_in_is_ctrl_equal();
     test_zoom_out_is_ctrl_minus();
@@ -230,12 +282,13 @@ int main(void) {
     test_smart_zoom_is_the_f19_marker_alone();
     test_zoom_errors();
     test_nav_keys();
+    test_swipe_keys();
 
     if (failures != 0) {
         fprintf(stderr, "%d cg-keys check(s) failed\n", failures);
         return 1;
     }
 
-    printf("PASS: pinch zoom and browser navigation keys (real C, real ZMK key macros)\n");
+    printf("PASS: pinch zoom, browser navigation, and 3-finger swipe keys (real C, real ZMK key macros)\n");
     return 0;
 }

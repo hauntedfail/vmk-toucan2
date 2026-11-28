@@ -75,4 +75,48 @@ config TOUCAN_SPLIT_INPUT_RELAY_STACK_SIZE
     int "Stack size of the thread that sends input events"
     default 1536
 
+config VMK_SPLIT_INPUT_DROP_ZERO_REL
+    bool "Drop redundant zero-valued relative motion events before BLE transmit"
+    default y
+    help
+      The Azoteq TPS43 driver reports both INPUT_REL_X and INPUT_REL_Y on
+      every pointer frame even when one axis delta is 0. Dropping zero-valued
+      relative motion (while preserving sync frames whenever a non-zero axis
+      was already sent unsynced) cuts peripheral-to-central BLE traffic by up
+      to 50% on axis-aligned pointer movement.
+
 endif # TOUCAN_SPLIT_INPUT_RELAY
+
+config VMK_SPLIT_DISCONNECT_GUARD
+    bool "Synthesize key-up for held peripheral input codes on split disconnect"
+    default y
+    depends on ZMK_SPLIT && ZMK_SPLIT_ROLE_CENTRAL && ZMK_SPLIT_BLE && ZMK_INPUT_SPLIT
+    help
+      ZMK v0.3.0 clears split input subscriptions when a peripheral disconnects
+      without emitting release events for held INPUT_EV_KEY codes such as
+      INPUT_BTN_TOUCH (mouse layer 4) or mouse buttons. With this option the
+      central half tracks held peripheral input keys and synthesizes releases
+      on peripheral disconnect.
+
+config VMK_WATCHDOG
+    bool "Enable nRF hardware watchdog recovery"
+    default y
+    depends on DT_HAS_NORDIC_NRF_WDT_ENABLED
+    select WATCHDOG
+    help
+      Enables the on-chip hardware watchdog (wdt0) paused during CPU sleep
+      (WDT_OPT_PAUSE_IN_SLEEP) and fed periodically from the system workqueue.
+      If the system workqueue deadlocks while awake, the half resets cleanly
+      instead of hanging until a manual power cycle.
+
+if VMK_WATCHDOG
+
+config VMK_WATCHDOG_TIMEOUT_MS
+    int "Hardware watchdog timeout (milliseconds)"
+    default 5000
+    range 1000 30000
+    help
+      Time without a system workqueue feed before the hardware watchdog resets
+      the controller. Fed every timeout / 2 ms while awake.
+
+endif # VMK_WATCHDOG

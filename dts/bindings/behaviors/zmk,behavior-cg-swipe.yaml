@@ -1,0 +1,25 @@
+# Copyright (c) 2026 VMK Contributors
+# SPDX-License-Identifier: MIT
+
+description: |
+  Dynamic OS-aware 3-finger swipe behavior.
+
+  Emits macOS Mission Control / Spaces shortcuts when the per-endpoint
+  Ctrl/GUI swap is enabled and Windows Task View / Snap shortcuts when it is
+  disabled.
+
+compatible: "zmk,behavior-cg-swipe"
+
+include: zero_param.yaml
+
+properties:
+  direction:
+    type: string
+    required: true
+    enum:
+      - "up"
+      - "right"
+      - "down"
+      - "left"
+    description: |
+      Swipe direction mapped to the active endpoint's OS shortcut.

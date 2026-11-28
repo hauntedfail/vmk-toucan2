@@ -59,6 +59,10 @@ ${cc} ${common_flags} \
 # for real).
 "${repo_dir}/scripts/test-split-input.sh"
 
+# 5d. Central-side peripheral disconnect input guard (src/split_input_guard.c
+# and src/split_input_guard_state.c compiled for real).
+"${repo_dir}/scripts/test-split-input-guard.sh"
+
 # 6. macOS pinch helper (host/macos): unit tests and the built app's
 # self-test. Skips itself where there is no Swift compiler.
 "${repo_dir}/scripts/test-host-app.sh"

@@ -1,4 +1,4 @@
-name: zmk-keyboard-toucan2
+name: vmk-toucan2
 build:
   cmake: .
   kconfig: Kconfig

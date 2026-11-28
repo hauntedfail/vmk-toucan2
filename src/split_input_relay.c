@@ -119,6 +119,10 @@ int __wrap_zmk_split_peripheral_report_event(
     }
     k_spin_unlock(&relay_lock, key);
 
+    if (result == SPLIT_INPUT_PUSH_FILTERED) {
+        return 0;
+    }
+
     if (log_loss) {
         LOG_WRN("Input event queue full, events are being lost (type %d code %d)", item.type,
                 item.code);
@@ -137,6 +141,9 @@ int __wrap_zmk_split_peripheral_report_event(
 static int relay_init(void) {
     static const struct k_work_queue_config queue_config = {.name = "Split Input Relay"};
 
+#if IS_ENABLED(CONFIG_VMK_SPLIT_INPUT_DROP_ZERO_REL)
+    split_input_queue_set_drop_zero_rel(&relay_queue, true);
+#endif
     k_work_queue_start(&relay_work_q, relay_stack, K_THREAD_STACK_SIZEOF(relay_stack),
                        CONFIG_ZMK_SPLIT_BLE_PERIPHERAL_PRIORITY, &queue_config);
     return 0;

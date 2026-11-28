@@ -10,10 +10,45 @@ The firmware does not report its version; identify an image by the SHA-256 of
 its UF2 (`dist/*.uf2.sha256`). The macOS helper in `host/macos` carries the
 version of the release it was added or changed in.
 
-## Unreleased
+## 1.11.0 (2026-11-29)
 
-- The left half releases mouse layer 4 when a touch starts on the base layer
-  and ends while scroll layer 1 or 2 is held.
+VMK Toucan 2 firmware repository (`hauntedfail/vmk-toucan2`) release with
+responsiveness, BLE link reliability, watchdog recovery, dynamic OS-aware
+swipes, and `nice_view_gem` LCD status updates.
+
+- **Eager key debounce** (both halves): `CONFIG_ZMK_KSCAN_DEBOUNCE_PRESS_MS=1`,
+  `CONFIG_ZMK_KSCAN_DEBOUNCE_RELEASE_MS=5` (tunable via VMK Studio).
+- **125 Hz active trackpad polling** (right half): `report-rate-active = <8>;`
+  on `tps43_trackpad` (aligns with the 7.5 ms split BLE interval vs stock 13 ms).
+- **Zero-delta relative motion filter** (right half,
+  `CONFIG_VMK_SPLIT_INPUT_DROP_ZERO_REL=y`): `src/split_input_queue.c` /
+  `src/split_input_relay.c` drops redundant `INPUT_EV_REL` zero-value axis
+  events while preserving `sync` boundaries.
+- **Expanded BLE TX buffers & +4 dBm TX power**: `CONFIG_BT_CTLR_TX_PWR_PLUS_4=y`
+  on both halves; `CONFIG_BT_CONN_TX_MAX=16`, `CONFIG_BT_L2CAP_TX_BUF_COUNT=16`,
+  `CONFIG_BT_BUF_ACL_TX_COUNT=16` on the right half.
+- **Split peripheral disconnect input guard** (left half,
+  `CONFIG_VMK_SPLIT_DISCONNECT_GUARD=y`): `src/split_input_guard.c` /
+  `src/split_input_guard_state.c` tracks held peripheral `INPUT_EV_KEY` codes
+  (including `INPUT_BTN_TOUCH` / Layer 4 and mouse buttons) and synthesizes
+  releases on split peripheral disconnect so Layer 4 or buttons cannot stick.
+- **Hardware watchdog recovery** (both halves, `CONFIG_VMK_WATCHDOG=y`,
+  `CONFIG_VMK_WATCHDOG_TIMEOUT_MS=5000`): `src/vmk_watchdog.c` arms `wdt0` with
+  `WDT_OPT_PAUSE_IN_SLEEP` and feeds from the system workqueue.
+- **Dynamic OS-aware 3-finger swipe behaviors** (`&cg_swipe_up`,
+  `&cg_swipe_right`, `&cg_swipe_down`, `&cg_swipe_left` in `src/cg_swipe.c`):
+  follows the per-endpoint Ctrl/GUI swap state (macOS Mission Control / Spaces
+  when on, Windows Task View / Snap when off) without reflashing.
+- **Scroll touch-layer release fix**: left half releases mouse layer 4 when a
+  touch starts on base layer and ends while scroll layer 1 or 2 is held.
+- **`nice_view_gem` LCD status updates**: displays active BLE profile index and
+  per-endpoint CG swap badge (`CG` / `STD` / `ERR`).
+- **Smooth scrolling toggle**: explicit `CONFIG_ZMK_POINTING_SMOOTH_SCROLLING=n`
+  default in `toucan_left.conf` (tunable via VMK Studio).
+- Left UF2: SHA-256
+  `2811a795b85b040cfef289acf7b826adafd7fde4af5e4e7c9c4845faf54716da`.
+- Right UF2: SHA-256
+  `9d3ef56a0ac40c37aadecbbd855218c2ad7399f87c7d58bcfa268b864249407a`.
 
 ## 1.10.0 (2026-11-19)
 

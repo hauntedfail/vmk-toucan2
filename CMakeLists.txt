@@ -16,7 +16,7 @@
 cmake_minimum_required(VERSION 3.20.5)
 
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
-project(zmk-keyboard-toucan2)
+project(vmk-toucan2)
 
 # Hold-tap: build src/behavior_hold_tap_qmk.c in place of ZMK's own
 # app/src/behaviors/behavior_hold_tap.c. It is the pinned upstream file plus
@@ -74,6 +74,7 @@ if(CONFIG_ZMK_CG_TOGGLE)
   target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/cg_toggle.c)
   target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/cg_zoom.c)
   target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/cg_nav.c)
+  target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/cg_swipe.c)
 
   # HID reports are only produced on the central half (or on a non-split
   # build); the peripheral half sends split events instead and has no HID
@@ -104,4 +105,17 @@ if(CONFIG_TOUCAN_SPLIT_INPUT_RELAY)
   target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/split_input_queue.c)
   target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/split_input_relay.c)
   zephyr_ld_options(-Wl,--wrap=zmk_split_peripheral_report_event)
+endif()
+
+# Central half: synthesize releases for any held peripheral input keys/buttons
+# (including INPUT_BTN_TOUCH / Layer 4) when the peripheral half disconnects.
+if(CONFIG_VMK_SPLIT_DISCONNECT_GUARD)
+  target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/split_input_guard_state.c)
+  target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/split_input_guard.c)
+  zephyr_ld_options(-Wl,--wrap=zmk_input_split_report_peripheral_event)
+endif()
+
+# Both halves: nRF52840 hardware watchdog recovery (paused in CPU sleep).
+if(CONFIG_VMK_WATCHDOG)
+  target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/vmk_watchdog.c)
 endif()
