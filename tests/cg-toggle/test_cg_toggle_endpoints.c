@@ -50,9 +50,15 @@ static bool host_last_report_enabled;
 static struct k_work_delayable *host_work;
 
 static int host_saves;
+static int host_save_rc;
 static char host_saved_name[64];
 static uint8_t host_saved_value[8];
 static size_t host_saved_len;
+#if CENTRAL
+static int host_change_callbacks;
+
+static void host_change_cb(void) { host_change_callbacks++; }
+#endif
 
 struct zmk_endpoint_instance zmk_endpoints_selected(void) {
     if (!CENTRAL) {
@@ -101,7 +107,7 @@ int settings_save_one(const char *name, const void *value, size_t len) {
     host_saved_len = len;
     memset(host_saved_value, 0, sizeof(host_saved_value));
     memcpy(host_saved_value, value, len < sizeof(host_saved_value) ? len : sizeof(host_saved_value));
-    return 0;
+    return host_save_rc;
 }
 
 /* Same contract as Zephyr: match one path element, report what follows it. */
@@ -533,6 +539,43 @@ static void invalid_endpoint_index_is_off_and_ignored(void) {
     CHECK(all_states() == 0x3F);
 }
 
+static void change_callback_fires_on_toggle_and_load(void) {
+    uint32_t stored = UINT32_C(1) << 2;
+
+    cg_toggle_set_change_callback(host_change_cb);
+    CHECK(host_change_callbacks == 0);
+
+    CHECK(load("endpoints", &stored, sizeof(stored)) == 0);
+    CHECK(host_change_callbacks == 1);
+
+    select_ble(1);
+    cg_toggle_set_enabled(true); /* no-op: already on */
+    CHECK(host_change_callbacks == 1);
+
+    cg_toggle_set_enabled(false);
+    CHECK(host_change_callbacks == 2);
+}
+
+static void save_error_is_recorded_and_notifies_callback(void) {
+    cg_toggle_set_change_callback(host_change_cb);
+    CHECK(cg_toggle_last_save_error() == 0);
+
+    select_ble(0);
+    cg_toggle_set_enabled(true);
+    CHECK(host_change_callbacks == 1);
+
+    host_save_rc = -ENOSPC;
+    run_pending_save();
+    CHECK(cg_toggle_last_save_error() == -ENOSPC);
+    CHECK(host_change_callbacks == 2);
+
+    host_save_rc = 0;
+    cg_toggle_set_enabled(false);
+    run_pending_save();
+    CHECK(cg_toggle_last_save_error() == 0);
+    CHECK(host_change_callbacks == 4);
+}
+
 #else
 
 /* ---- peripheral: unchanged single state, no endpoints ------------------- */
@@ -598,6 +641,8 @@ static const struct test_case cases[] = {
     CASE(stored_bits_beyond_the_endpoints_are_dropped),
     CASE(load_rejects_bad_input),
     CASE(invalid_endpoint_index_is_off_and_ignored),
+    CASE(change_callback_fires_on_toggle_and_load),
+    CASE(save_error_is_recorded_and_notifies_callback),
 #else
     CASE(peripheral_keeps_single_state),
     CASE(peripheral_loads_single_state),

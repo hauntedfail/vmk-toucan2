@@ -45,6 +45,10 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #include "screen.h"
 #include "sleep.h"
 
+#if IS_ENABLED(CONFIG_ZMK_CG_TOGGLE)
+#include "cg_toggle.h"
+#endif
+
 struct connection_status_state {
     bool connected;
 };
@@ -186,6 +190,8 @@ static void set_output_status(struct zmk_widget_screen *widget,
     widget->state.active_profile_index = state->active_profile_index;
     widget->state.active_profile_connected = state->active_profile_connected;
     widget->state.active_profile_bonded = state->active_profile_bonded;
+    widget->state.cg_swap_enabled = state->cg_swap_enabled;
+    widget->state.cg_save_error = state->cg_save_error;
 
     draw_top(widget->obj, widget->cbuf, &widget->state);
 }
@@ -201,12 +207,22 @@ static struct output_status_state output_status_get_state(const zmk_event_t *_eh
         .active_profile_index = zmk_ble_active_profile_index(),
         .active_profile_connected = zmk_ble_active_profile_is_connected(),
         .active_profile_bonded = !zmk_ble_active_profile_is_open(),
+#if IS_ENABLED(CONFIG_ZMK_CG_TOGGLE)
+        .cg_swap_enabled = cg_toggle_is_enabled(),
+        .cg_save_error = cg_toggle_last_save_error(),
+#endif
     };
 }
 
 ZMK_DISPLAY_WIDGET_LISTENER(widget_output_status, struct output_status_state,
                             output_status_update_cb, output_status_get_state)
 ZMK_SUBSCRIPTION(widget_output_status, zmk_endpoint_changed);
+
+#if IS_ENABLED(CONFIG_ZMK_CG_TOGGLE)
+static void cg_toggle_display_notify(void) {
+    (void)widget_output_status_cb(NULL);
+}
+#endif
 
 #if IS_ENABLED(CONFIG_USB_DEVICE_STACK)
 ZMK_SUBSCRIPTION(widget_output_status, zmk_usb_conn_state_changed);
@@ -300,6 +316,9 @@ int zmk_widget_screen_init(struct zmk_widget_screen *widget, lv_obj_t *parent) {
     widget_battery_peripheral_status_init();
     widget_layer_status_init();
     widget_output_status_init();
+#if IS_ENABLED(CONFIG_ZMK_CG_TOGGLE)
+    cg_toggle_set_change_callback(cg_toggle_display_notify);
+#endif
 
     #if defined(CONFIG_TOUCAN_STATUS_SCREEN) && CONFIG_TOUCAN_STATUS_SCREEN == 2
     widget_chart_status_init();

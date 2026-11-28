@@ -122,6 +122,18 @@ bool cg_toggle_is_enabled(void);
  */
 void cg_toggle_set_enabled(bool enabled);
 
+/*
+ * Register an optional callback invoked whenever the swap state changes, is
+ * restored from settings, or encounters/clears a settings save error.
+ */
+void cg_toggle_set_change_callback(void (*cb)(void));
+
+/*
+ * Return the status code of the most recent settings save (0 on success or
+ * before any save, negative errno if settings_save_one() failed).
+ */
+int cg_toggle_last_save_error(void);
+
 /* What a behavior instance with a given toggle mode does. */
 enum cg_toggle_mode {
     CG_TOGGLE_MODE_FLIP,

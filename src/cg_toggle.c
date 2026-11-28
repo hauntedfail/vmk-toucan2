@@ -60,6 +60,18 @@ struct cg_toggle_config {
  * it is what every endpoint starts from until per-endpoint states exist.
  */
 static bool cg_toggle_state;
+static void (*cg_toggle_change_cb)(void);
+static int cg_toggle_last_save_rc;
+
+static void cg_toggle_notify_change(void) {
+    if (cg_toggle_change_cb != NULL) {
+        cg_toggle_change_cb();
+    }
+}
+
+void cg_toggle_set_change_callback(void (*cb)(void)) { cg_toggle_change_cb = cb; }
+
+int cg_toggle_last_save_error(void) { return cg_toggle_last_save_rc; }
 
 #if CG_TOGGLE_CENTRAL_HID
 
@@ -102,8 +114,13 @@ static void cg_toggle_save_now(void) {
 #else
     int rc = settings_save_one("cg_toggle/enabled", &cg_toggle_state, sizeof(cg_toggle_state));
 #endif
+    int prev_rc = cg_toggle_last_save_rc;
+    cg_toggle_last_save_rc = rc < 0 ? rc : 0;
     if (rc < 0) {
         LOG_ERR("Failed to save Ctrl/GUI swap state: %d", rc);
+    }
+    if (cg_toggle_last_save_rc != prev_rc) {
+        cg_toggle_notify_change();
     }
 }
 
@@ -135,6 +152,7 @@ static int cg_toggle_load_endpoint_states(size_t len, settings_read_cb read_cb, 
     cg_toggle_endpoint_states = loaded & cg_toggle_endpoint_mask(ZMK_ENDPOINT_COUNT);
     cg_toggle_endpoint_states_known = true;
     LOG_DBG("Restored Ctrl/GUI swap states: 0x%02x", (unsigned int)cg_toggle_endpoint_states);
+    cg_toggle_notify_change();
     return 0;
 }
 #endif /* CG_TOGGLE_CENTRAL_HID */
@@ -166,6 +184,7 @@ static int cg_toggle_settings_load_cb(const char *name, size_t len, settings_rea
 
     cg_toggle_state = loaded;
     LOG_DBG("Restored Ctrl/GUI swap state: %d", cg_toggle_state);
+    cg_toggle_notify_change();
     return 0;
 }
 
@@ -238,6 +257,7 @@ void cg_toggle_set_enabled(bool enabled) {
     }
 
     cg_toggle_schedule_save();
+    cg_toggle_notify_change();
 }
 
 #else
@@ -253,6 +273,7 @@ void cg_toggle_set_enabled(bool enabled) {
     LOG_DBG("Ctrl/GUI swap state -> %d", enabled);
 
     cg_toggle_schedule_save();
+    cg_toggle_notify_change();
 }
 
 #endif /* CG_TOGGLE_CENTRAL_HID */

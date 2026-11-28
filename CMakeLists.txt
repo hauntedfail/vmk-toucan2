@@ -70,6 +70,7 @@ if((NOT CONFIG_ZMK_SPLIT) OR CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 endif()
 
 if(CONFIG_ZMK_CG_TOGGLE)
+  zephyr_include_directories(${CMAKE_CURRENT_LIST_DIR}/src)
   target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/cg_toggle.c)
   target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/cg_zoom.c)
   target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/cg_nav.c)

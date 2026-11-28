@@ -26,6 +26,8 @@ struct status_state {
     bool active_profile_bonded;
     uint8_t layer_index;
     const char *layer_label;
+    bool cg_swap_enabled;
+    int cg_save_error;
 #else
     bool connected;
 #endif
