@@ -7,3 +7,6 @@
 
 # Local reference checkouts if the user drops them in the tree
 /work/
+
+# Birkin local receipts/ledger
+.birkin/ledger/

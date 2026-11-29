@@ -25,7 +25,7 @@ project(vmk-toucan2)
 # added next to it, so there is still exactly one resolver and its event
 # subscription keeps its place before the keymap listener. Only the half that
 # resolves hold-taps (the central) needs it.
-if((NOT CONFIG_ZMK_SPLIT) OR CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+if(CONFIG_ZMK_BEHAVIOR_HOLD_TAP AND ((NOT CONFIG_ZMK_SPLIT) OR CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
   set_property(TARGET app PROPERTY TOUCAN_HOLD_TAP_SOURCE
     "${CMAKE_CURRENT_LIST_DIR}/src/behavior_hold_tap_qmk.c")
 

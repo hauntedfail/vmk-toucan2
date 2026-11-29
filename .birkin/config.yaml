@@ -1,0 +1,113 @@
+# Birkin Project Specification (.birkin/config.yaml)
+version: 1
+
+project:
+  name: vmk-toucan2
+  languages:
+    - python
+  exclude_globs:
+    - ".git/**"
+    - "**/.git/**"
+    - "build/**"
+    - "dist/**"
+    - "**/.birkin/ledger/**"
+
+orientation:
+  entry_docs:
+    - README.md
+  max_entry_doc_lines: 320
+  verify_markdown_links: true
+  required_docs:
+    - README.md
+    - build.yaml
+  require_committed_spec: true
+  max_review_age_days: 90
+
+architecture:
+  max_file_lines: 1200
+  file_line_exemptions:
+    - "src/behavior_hold_tap_qmk.c"
+    - "tests/**"
+    - "boards/**"
+    - "config/**"
+  layers: []
+  forbidden_imports: []
+
+verify:
+  commands:
+    - name: host-uf2-config
+      cmd: "./scripts/test-uf2-config.sh"
+      kind: test
+      timeout_seconds: 120
+    - name: host-cg-toggle
+      cmd: "./scripts/test-cg-toggle.sh"
+      kind: test
+      timeout_seconds: 120
+    - name: host-cg-keys
+      cmd: "./scripts/test-cg-keys.sh"
+      kind: test
+      timeout_seconds: 120
+    - name: host-double-tap
+      cmd: "./scripts/test-double-tap.sh"
+      kind: test
+      timeout_seconds: 120
+    - name: host-hold-tap
+      cmd: "./scripts/test-hold-tap.sh"
+      kind: test
+      timeout_seconds: 120
+    - name: host-split-input
+      cmd: "./scripts/test-split-input.sh"
+      kind: test
+      timeout_seconds: 120
+    - name: host-split-input-guard
+      cmd: "./scripts/test-split-input-guard.sh"
+      kind: test
+      timeout_seconds: 120
+    - name: verify-left-build
+      cmd: "./scripts/verify-build.sh build/toucan_left_zg_studio"
+      kind: build
+      timeout_seconds: 120
+    - name: verify-right-build
+      cmd: "./scripts/verify-build.sh build/toucan_right"
+      kind: build
+      timeout_seconds: 120
+    - name: verify-settings-reset-uf2
+      cmd: "test -s build/settings_reset/zephyr/zmk.uf2"
+      kind: build
+      timeout_seconds: 30
+  check_ci_parity: false
+
+invariants:
+  forbid_secrets: true
+  secret_exempt_globs:
+    - "tests/**"
+  english_prose_only: false
+  prose_exempt_globs: []
+  forbid_debug_leftovers: false
+  custom_regex_rules: []
+
+proofs:
+  emit_path: null
+  timeout_seconds: 120
+  memory_limit_mb: 4096
+  require_zero_sorry: true
+  require_standard_axioms_only: true
+  prove_architecture: true
+  state_machines:
+    - id: uf2-config-admission
+      states: [raw_uf2, magic_matched, guard_checked, crc_verified, applied]
+      initial: raw_uf2
+      terminal: [applied]
+      transitions:
+        - { from: raw_uf2, to: magic_matched, label: locate_block }
+        - { from: magic_matched, to: guard_checked, label: verify_board_version_role }
+        - { from: guard_checked, to: crc_verified, label: verify_crc32 }
+        - { from: crc_verified, to: applied, label: accept_config }
+      forbidden_transitions:
+        - { from: raw_uf2, to: applied }
+        - { from: magic_matched, to: applied }
+        - { from: guard_checked, to: applied }
+      require_terminal_sink: true
+      require_all_states_reachable: true
+  policies: []
+  lean_projects: []
