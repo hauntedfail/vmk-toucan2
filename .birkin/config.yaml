@@ -27,6 +27,7 @@ architecture:
   max_file_lines: 1200
   file_line_exemptions:
     - "src/behavior_hold_tap_qmk.c"
+    - "src/split_bt_central_vmk.c"
     - "tests/**"
     - "boards/**"
     - "config/**"

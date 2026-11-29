@@ -69,6 +69,84 @@ if(CONFIG_ZMK_BEHAVIOR_HOLD_TAP AND ((NOT CONFIG_ZMK_SPLIT) OR CONFIG_ZMK_SPLIT_
   cmake_language(DEFER DIRECTORY "${APPLICATION_SOURCE_DIR}" CALL toucan_replace_hold_tap)
 endif()
 
+# Split BLE reconnect hardening: replace ZMK v0.3.0's split central and
+# peripheral transport sources with SHA-256-pinned VMK copies that fix the
+# host-disconnect OOB battery write, scan/slot wedges, and one-shot peripheral
+# advertising failures after sleep or disconnect.
+if(CONFIG_ZMK_SPLIT AND CONFIG_ZMK_SPLIT_BLE AND CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+  set_property(TARGET app PROPERTY VMK_SPLIT_CENTRAL_SOURCE
+    "${CMAKE_CURRENT_LIST_DIR}/src/split_bt_central_vmk.c")
+  set_property(TARGET app PROPERTY VMK_SPLIT_CENTRAL_UPSTREAM_SHA256
+    "c82daf9d0b9423264375edb224123857f6c8f7d210eda065b6330add77ac651a")
+
+  function(vmk_replace_split_bt_central)
+    get_target_property(expected_sha256 app VMK_SPLIT_CENTRAL_UPSTREAM_SHA256)
+    file(SHA256 "${APPLICATION_SOURCE_DIR}/src/split/bluetooth/central.c" upstream_sha256)
+    if(NOT upstream_sha256 STREQUAL expected_sha256)
+      message(FATAL_ERROR
+        "ZMK's split/bluetooth/central.c changed (${upstream_sha256}); "
+        "src/split_bt_central_vmk.c must be re-derived from it")
+    endif()
+    get_target_property(sources app SOURCES)
+    get_target_property(replacement app VMK_SPLIT_CENTRAL_SOURCE)
+    set(replaced_sources)
+    set(replaced_count 0)
+    foreach(source IN LISTS sources)
+      if(source MATCHES "(^|/)src/split/bluetooth/central\\.c$")
+        list(APPEND replaced_sources "${replacement}")
+        math(EXPR replaced_count "${replaced_count} + 1")
+      else()
+        list(APPEND replaced_sources "${source}")
+      endif()
+    endforeach()
+    if(NOT replaced_count EQUAL 1)
+      message(FATAL_ERROR
+        "Expected exactly one ZMK split central source to replace, found ${replaced_count}")
+    endif()
+    set_property(TARGET app PROPERTY SOURCES "${replaced_sources}")
+  endfunction()
+
+  cmake_language(DEFER DIRECTORY "${APPLICATION_SOURCE_DIR}" CALL vmk_replace_split_bt_central)
+endif()
+
+if(CONFIG_ZMK_SPLIT AND CONFIG_ZMK_SPLIT_BLE AND NOT CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+  set_property(TARGET app PROPERTY VMK_SPLIT_PERIPHERAL_SOURCE
+    "${CMAKE_CURRENT_LIST_DIR}/src/split_bt_peripheral_vmk.c")
+  set_property(TARGET app PROPERTY VMK_SPLIT_PERIPHERAL_UPSTREAM_SHA256
+    "07500bb4d14d52d14f15bf8b03fa614965638f3dab5c76222f977666fc4a0fb2")
+
+  function(vmk_replace_split_bt_peripheral)
+    get_target_property(expected_sha256 app VMK_SPLIT_PERIPHERAL_UPSTREAM_SHA256)
+    file(SHA256 "${APPLICATION_SOURCE_DIR}/src/split/bluetooth/peripheral.c" upstream_sha256)
+    if(NOT upstream_sha256 STREQUAL expected_sha256)
+      message(FATAL_ERROR
+        "ZMK's split/bluetooth/peripheral.c changed (${upstream_sha256}); "
+        "src/split_bt_peripheral_vmk.c must be re-derived from it")
+    endif()
+    get_target_property(sources app SOURCES)
+    get_target_property(replacement app VMK_SPLIT_PERIPHERAL_SOURCE)
+    set(replaced_sources)
+    set(replaced_count 0)
+    foreach(source IN LISTS sources)
+      if(source MATCHES "(^|/)src/split/bluetooth/peripheral\\.c$")
+        list(APPEND replaced_sources "${replacement}")
+        math(EXPR replaced_count "${replaced_count} + 1")
+      else()
+        list(APPEND replaced_sources "${source}")
+      endif()
+    endforeach()
+    if(NOT replaced_count EQUAL 1)
+      message(FATAL_ERROR
+        "Expected exactly one ZMK split peripheral source to replace, found ${replaced_count}")
+    endif()
+    set_source_files_properties("${replacement}" PROPERTIES
+      INCLUDE_DIRECTORIES "${APPLICATION_SOURCE_DIR}/src/split/bluetooth")
+    set_property(TARGET app PROPERTY SOURCES "${replaced_sources}")
+  endfunction()
+
+  cmake_language(DEFER DIRECTORY "${APPLICATION_SOURCE_DIR}" CALL vmk_replace_split_bt_peripheral)
+endif()
+
 if(CONFIG_ZMK_CG_TOGGLE)
   zephyr_include_directories(${CMAKE_CURRENT_LIST_DIR}/src)
   target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/cg_toggle.c)

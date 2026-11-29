@@ -159,6 +159,13 @@ if central:
           len(hold_tap_objects) == 1 and
           hold_tap_objects[0].endswith("/src/behavior_hold_tap_qmk.c.obj"),
           str(hold_tap_objects))
+    split_central_objects = re.findall(
+        r"^build ([^:]*(?:split/bluetooth/central|split_bt_central_vmk)\.c\.obj):", ninja, re.M
+    )
+    check("split BLE central object built from this repository",
+          len(split_central_objects) == 1 and
+          split_central_objects[0].endswith("/src/split_bt_central_vmk.c.obj"),
+          str(split_central_objects))
     # The wrapper flags are only added on the half that builds HID reports.
     check(
         "--wrap=zmk_hid_get_keyboard_report on the link line",
@@ -173,6 +180,13 @@ if central:
         "--wrap=zmk_split_peripheral_report_event" not in ninja,
     )
 else:
+    split_peripheral_objects = re.findall(
+        r"^build ([^:]*(?:split/bluetooth/peripheral|split_bt_peripheral_vmk)\.c\.obj):", ninja, re.M
+    )
+    check("split BLE peripheral object built from this repository",
+          len(split_peripheral_objects) == 1 and
+          split_peripheral_objects[0].endswith("/src/split_bt_peripheral_vmk.c.obj"),
+          str(split_peripheral_objects))
     check(
         "no HID wrap flags on the peripheral link line",
         "--wrap=zmk_hid_get_keyboard_report" not in ninja,
@@ -237,6 +251,12 @@ if central:
     check("central input queue sized for trackpad bursts (>= 64)",
           int(config.get("CONFIG_INPUT_QUEUE_MAX_MSGS", "0")) >= 64,
           config.get("CONFIG_INPUT_QUEUE_MAX_MSGS"))
+    check("central BLE TX buffers expanded (>= 16)",
+          int(config.get("CONFIG_BT_BUF_ACL_TX_COUNT", "0")) >= 16
+          and int(config.get("CONFIG_BT_L2CAP_TX_BUF_COUNT", "0")) >= 16
+          and int(config.get("CONFIG_BT_CONN_TX_MAX", "0")) >= 16)
+    check("split central reconnect retry handlers present in ELF",
+          "scan_retry_work_cb" in defined and "discover_retry_work_cb" in defined)
     check(
         "Ctrl/GUI swap state is kept per endpoint on the central half",
         "cg_toggle_endpoint_states" in defined and "cg_toggle_endpoint_states_known" in defined,
@@ -272,6 +292,11 @@ else:
     check("peripheral input queue sized for trackpad bursts (>= 64)",
           int(config.get("CONFIG_INPUT_QUEUE_MAX_MSGS", "0")) >= 64,
           config.get("CONFIG_INPUT_QUEUE_MAX_MSGS"))
+    check("peripheral BLE connection pool has reconnect headroom (>= 2)",
+          int(config.get("CONFIG_BT_MAX_CONN", "0")) >= 2,
+          config.get("CONFIG_BT_MAX_CONN"))
+    check("split peripheral advertising retry handler present in ELF",
+          "advertising_cb" in peripheral_symbols and "adv_retry_delay_ms" in peripheral_symbols)
     tps43_match = re.search(r"tps43_trackpad:\s*trackpad@74\s*\{([^}]*)\}", dts, re.S)
     tps43_body = tps43_match.group(1) if tps43_match else ""
     idle_touch_match = re.search(r"timeout-idle-touch\s*=\s*<\s*0x([0-9a-f]+)\s*>;", tps43_body)

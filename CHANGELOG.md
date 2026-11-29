@@ -10,6 +10,46 @@ The firmware does not report its version; identify an image by the SHA-256 of
 its UF2 (`dist/*.uf2.sha256`). The macOS helper in `host/macos` carries the
 version of the release it was added or changed in.
 
+## 1.11.2 (2026-11-30)
+
+Split BLE reconnect hardening across both halves to eliminate right-half
+failure to reconnect after host or keyboard sleep.
+
+- **Fix host-disconnect out-of-bounds write on central** (left half,
+  `src/split_bt_central_vmk.c`): guard `split_central_disconnected()` on
+  `peripheral_slot_index_for_conn(conn) >= 0` so disconnecting the host BLE
+  link (e.g., macOS sleep) never emits a peripheral battery event with
+  `source = (uint8_t)-EINVAL` (`234`), which previously zeroed
+  `peripheral_battery_levels[234]` (`rl_enable` in Zephyr BLE Link Layer
+  `.bss`). Also clear `batt_lvl_subscribe_params.value_handle` on slot
+  release.
+- **Harden central scanning, slot transitions, and GATT discovery** (left
+  half, `src/split_bt_central_vmk.c`, `boards/shields/toucan/toucan_left.conf`):
+  only set `is_scanning = true` after `bt_le_scan_start()` succeeds; retry
+  transient scan errors with bounded delayable backoff (100 ms → 1000 ms);
+  omit `BT_LE_SCAN_OPT_FILTER_DUPLICATE` so repeated directed advertisements
+  from a waking right half are never suppressed; release the `CONNECTING`
+  slot if `stop_scanning()` fails; retry transient `bt_gatt_discover()`
+  failures (disconnecting to recover cleanly if retries exhaust); expand
+  central BLE TX buffers (`CONFIG_BT_CONN_TX_MAX=16`,
+  `CONFIG_BT_L2CAP_TX_BUF_COUNT=16`, `CONFIG_BT_BUF_ACL_TX_COUNT=16`).
+- **Harden peripheral re-advertising after disconnect or failed connect**
+  (right half, `src/split_bt_peripheral_vmk.c`,
+  `boards/shields/toucan/toucan_right.conf`): switch `advertising_work` to
+  delayable work with bounded retry backoff (50 ms → 500 ms) so transient
+  `-ENOMEM`/`-EINVAL` while the disconnected `bt_conn` unwinds never halts
+  advertising permanently; restart advertising on any non-zero `connected()`
+  error (such as `BT_HCI_ERR_CONN_FAIL_TO_ESTAB`), not only
+  `BT_HCI_ERR_ADV_TIMEOUT`; cancel pending retries on connect/disable; add
+  connection pool headroom (`CONFIG_BT_MAX_CONN=2`).
+- Added real-source host unit tests `scripts/test-split-reconnect.sh` (4
+  central cases, 4 peripheral cases) and build-verification checks in
+  `scripts/verify-build.sh`.
+- Left UF2: SHA-256
+  `f12188eabb58b218e88093587076125fa2ba890ac73f1e5aaeee1e61131e1aa5`.
+- Right UF2: SHA-256
+  `0632b378acb948ca0aa91dda6a7a03bb16acc34e618e1231e51c94b1472a33a8`.
+
 ## 1.11.1 (2026-11-29)
 
 Trackpad coordinate corruption, split burst drop, and ghost-touch recovery

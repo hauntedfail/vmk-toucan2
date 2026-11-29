@@ -63,6 +63,10 @@ ${cc} ${common_flags} \
 # and src/split_input_guard_state.c compiled for real).
 "${repo_dir}/scripts/test-split-input-guard.sh"
 
+# 5d2. Split BLE central/peripheral reconnect hardening (src/split_bt_central_vmk.c
+# and src/split_bt_peripheral_vmk.c compiled for real).
+"${repo_dir}/scripts/test-split-reconnect.sh"
+
 # 5e. Flash-resident UF2 config block validation and runtime consumer wiring.
 "${repo_dir}/scripts/test-uf2-config.sh"
 
