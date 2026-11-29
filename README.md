@@ -190,10 +190,10 @@ dist/                      prebuilt UF2 files and checksums
 
 | file | half | SHA-256 |
 | --- | --- | --- |
-| `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `2811a795b85b040cfef289acf7b826adafd7fde4af5e4e7c9c4845faf54716da` |
-| `toucan_right.uf2` | right (peripheral, trackpad) | `9d3ef56a0ac40c37aadecbbd855218c2ad7399f87c7d58bcfa268b864249407a` |
+| `toucan_left_zg_studio.uf2` | left (central, display, trackpad, ZMK Studio) | `c9fa997df4ebee1359b55a8d58b899c5952af80d68db56a02708c0e5cce20c32` |
+| `toucan_right.uf2` | right (peripheral, trackpad) | `78bf0bdc78dc891c05528a6da80bb4ddcbd8b19049ef0aa0fda9fe6480493d3d` |
 
-This is version 1.11.0; the history is in [CHANGELOG.md](CHANGELOG.md).
+This is version 1.11.1; the history is in [CHANGELOG.md](CHANGELOG.md).
 
 See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the exact versions,
 identification data and the verification performed. The per-device Ctrl/GUI

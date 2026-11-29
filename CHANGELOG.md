@@ -10,6 +10,31 @@ The firmware does not report its version; identify an image by the SHA-256 of
 its UF2 (`dist/*.uf2.sha256`). The macOS helper in `host/macos` carries the
 version of the release it was added or changed in.
 
+## 1.11.1 (2026-11-29)
+
+Trackpad coordinate corruption, split burst drop, and ghost-touch recovery
+fixes across both halves.
+
+- **Eliminate `int16_t` overflow in `zip_xy_scaler`** (left half,
+  `boards/shields/toucan/toucan.dtsi`): changed `<&zip_xy_scaler 100 100>` to
+  `<&zip_xy_scaler 1 1>`. ZMK's `input_processor_scaler.c` multiplies in
+  `int16_t`, so `100:100` overflowed and inverted sign whenever merged split
+  trackpad deltas reached `±328`.
+- **Expand central split & input queues** (left & right halves,
+  `toucan_left.conf` / `toucan_right.conf`): set
+  `CONFIG_ZMK_SPLIT_BLE_CENTRAL_POSITION_QUEUE_SIZE=64` (stock default: `5`)
+  and `CONFIG_INPUT_QUEUE_MAX_MSGS=64` (stock default: `16`) so BLE bursts from
+  the peripheral relay do not silently drop `INPUT_BTN_TOUCH` release or axis
+  events under `K_NO_WAIT`.
+- **Shorten TPS43 stationary-touch recovery timeout** (right half,
+  `boards/shields/toucan/toucan_right.overlay`): set `timeout-idle-touch = <10>`
+  (stock default: 60 s) so a baseline-drift ghost touch transitions to idle and
+  triggers automatic REATI recovery in ~15 s instead of ~65 s.
+- Left UF2: SHA-256
+  `c9fa997df4ebee1359b55a8d58b899c5952af80d68db56a02708c0e5cce20c32`.
+- Right UF2: SHA-256
+  `78bf0bdc78dc891c05528a6da80bb4ddcbd8b19049ef0aa0fda9fe6480493d3d`.
+
 ## 1.11.0 (2026-11-29)
 
 VMK Toucan 2 firmware repository (`hauntedfail/vmk-toucan2`) release with

@@ -224,6 +224,14 @@ if central:
           is not None)
     check("the trackpad listener runs the double tap processor",
           re.search(r"input-processors = <[^;]*&two_finger_double_tap[^;]*;", dts) is not None)
+    check("zip_xy_scaler uses 1:1 (avoids int16_t overflow on merged deltas)",
+          "< &zip_xy_scaler 0x1 0x1 >" in dts and "&zip_xy_scaler 0x64 0x64" not in dts)
+    check("central split event queue sized for trackpad bursts (>= 64)",
+          int(config.get("CONFIG_ZMK_SPLIT_BLE_CENTRAL_POSITION_QUEUE_SIZE", "0")) >= 64,
+          config.get("CONFIG_ZMK_SPLIT_BLE_CENTRAL_POSITION_QUEUE_SIZE"))
+    check("central input queue sized for trackpad bursts (>= 64)",
+          int(config.get("CONFIG_INPUT_QUEUE_MAX_MSGS", "0")) >= 64,
+          config.get("CONFIG_INPUT_QUEUE_MAX_MSGS"))
     check(
         "Ctrl/GUI swap state is kept per endpoint on the central half",
         "cg_toggle_endpoint_states" in defined and "cg_toggle_endpoint_states_known" in defined,
@@ -256,6 +264,16 @@ else:
     check("input event relay queue size configured (>= 8)",
           int(config.get("CONFIG_TOUCAN_SPLIT_INPUT_RELAY_QUEUE_SIZE", "0")) >= 8,
           config.get("CONFIG_TOUCAN_SPLIT_INPUT_RELAY_QUEUE_SIZE"))
+    check("peripheral input queue sized for trackpad bursts (>= 64)",
+          int(config.get("CONFIG_INPUT_QUEUE_MAX_MSGS", "0")) >= 64,
+          config.get("CONFIG_INPUT_QUEUE_MAX_MSGS"))
+    tps43_match = re.search(r"tps43_trackpad:\s*trackpad@74\s*\{([^}]*)\}", dts, re.S)
+    tps43_body = tps43_match.group(1) if tps43_match else ""
+    idle_touch_match = re.search(r"timeout-idle-touch\s*=\s*<\s*0x([0-9a-f]+)\s*>;", tps43_body)
+    idle_touch_sec = int(idle_touch_match.group(1), 16) if idle_touch_match else None
+    check("TPS43 timeout-idle-touch configured for fast ghost-touch recovery (1..15 s)",
+          idle_touch_sec is not None and 1 <= idle_touch_sec <= 15,
+          str(idle_touch_sec))
     if config.get("CONFIG_VMK_WATCHDOG") == "y":
         check("hardware watchdog enabled on peripheral",
               config.get("CONFIG_WATCHDOG") == "y" and "vmk_watchdog_init" in symbols)
