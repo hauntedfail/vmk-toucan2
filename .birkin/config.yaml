@@ -35,42 +35,22 @@ architecture:
 
 verify:
   commands:
-    - name: host-uf2-config
-      cmd: "./scripts/test-uf2-config.sh"
+    - name: scripts-syntax
+      cmd: "sh -n scripts/build.sh scripts/verify-build.sh scripts/test-host.sh scripts/test-host-app.sh"
+      kind: lint
+      timeout_seconds: 30
+    - name: host-all
+      cmd: "./scripts/test-host.sh"
       kind: test
-      timeout_seconds: 120
-    - name: host-cg-toggle
-      cmd: "./scripts/test-cg-toggle.sh"
-      kind: test
-      timeout_seconds: 120
-    - name: host-cg-keys
-      cmd: "./scripts/test-cg-keys.sh"
-      kind: test
-      timeout_seconds: 120
-    - name: host-double-tap
-      cmd: "./scripts/test-double-tap.sh"
-      kind: test
-      timeout_seconds: 120
-    - name: host-hold-tap
-      cmd: "./scripts/test-hold-tap.sh"
-      kind: test
-      timeout_seconds: 120
-    - name: host-split-input
-      cmd: "./scripts/test-split-input.sh"
-      kind: test
-      timeout_seconds: 120
-    - name: host-split-input-guard
-      cmd: "./scripts/test-split-input-guard.sh"
-      kind: test
-      timeout_seconds: 120
-    - name: verify-left-build
-      cmd: "./scripts/verify-build.sh build/toucan_left_zg_studio"
+      timeout_seconds: 180
+    - name: verify-both-builds
+      cmd: "./scripts/verify-build.sh"
       kind: build
-      timeout_seconds: 120
-    - name: verify-right-build
-      cmd: "./scripts/verify-build.sh build/toucan_right"
+      timeout_seconds: 180
+    - name: verify-dist-sha256
+      cmd: "cd dist && shasum -a 256 -c toucan_left_zg_studio.uf2.sha256 && shasum -a 256 -c toucan_right.uf2.sha256"
       kind: build
-      timeout_seconds: 120
+      timeout_seconds: 30
     - name: verify-settings-reset-uf2
       cmd: "test -s build/settings_reset/zephyr/zmk.uf2"
       kind: build
