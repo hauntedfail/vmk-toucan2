@@ -12,7 +12,12 @@
 set -eu
 
 repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-build_dir=${1:?usage: scripts/verify-build.sh <build-dir>}
+if [ "$#" -eq 0 ]; then
+    "$0" "${repo_dir}/build/toucan_left_zg_studio"
+    "$0" "${repo_dir}/build/toucan_right"
+    exit 0
+fi
+build_dir="$1"
 python=${PYTHON:-python3}
 
 if [ ! -f "${build_dir}/zephyr/zmk.uf2" ]; then

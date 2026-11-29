@@ -20,6 +20,23 @@
 #   WEST             west executable (default: west)
 set -eu
 
+# Hermes / host Python overrides can break Zephyr's nanopb protobuf imports.
+unset PYTHONPATH
+
+# Zephyr 3.5's FindZephyr-sdk.cmake fails under CMake >= 4.x if
+# ZEPHYR_TOOLCHAIN_VARIANT is unset.
+export ZEPHYR_TOOLCHAIN_VARIANT="${ZEPHYR_TOOLCHAIN_VARIANT:-zephyr}"
+if [ -z "${ZEPHYR_SDK_INSTALL_DIR:-}" ]; then
+    for candidate in \
+        "${HOME}/toucan2-zmk-build/sdk"/zephyr-sdk-* \
+        "${HOME}/zephyr"/zephyr-sdk-*; do
+        if [ -d "${candidate}" ]; then
+            export ZEPHYR_SDK_INSTALL_DIR="${candidate}"
+            break
+        fi
+    done
+fi
+
 repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 : "${ZMK_APP:?set ZMK_APP to the ZMK application directory (the one containing west.yml)}"
 build_root="${BUILD_DIR:-${repo_dir}/build}"

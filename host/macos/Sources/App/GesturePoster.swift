@@ -8,6 +8,8 @@
 //
 // SPDX-License-Identifier: MIT
 
+import AppKit
+import ApplicationServices
 import CoreGraphics
 import Darwin
 
@@ -62,7 +64,16 @@ struct GesturePoster {
         case .system:
             event.post(tap: .cghidEventTap)
         case .ownProcess:
-            event.postToPid(getpid())
+            if AXIsProcessTrusted() {
+                event.postToPid(getpid())
+            } else if let nsEvent = NSEvent(cgEvent: event) {
+                // WindowServer drops CGEventPostToPid for untrusted ad-hoc test builds on
+                // recent macOS. Converting through NSEvent(cgEvent:) still exercises AppKit's
+                // private gesture-event decoder and NSApplication's local event monitor chain.
+                DispatchQueue.main.async {
+                    NSApplication.shared.postEvent(nsEvent, atStart: false)
+                }
+            }
         }
     }
 
