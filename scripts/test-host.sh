@@ -63,6 +63,9 @@ ${cc} ${common_flags} \
 # and src/split_input_guard_state.c compiled for real).
 "${repo_dir}/scripts/test-split-input-guard.sh"
 
+# 5e. Flash-resident UF2 config block validation and runtime consumer wiring.
+"${repo_dir}/scripts/test-uf2-config.sh"
+
 # 6. macOS pinch helper (host/macos): unit tests and the built app's
 # self-test. Skips itself where there is no Swift compiler.
 "${repo_dir}/scripts/test-host-app.sh"

@@ -119,3 +119,15 @@ endif()
 if(CONFIG_VMK_WATCHDOG)
   target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/vmk_watchdog.c)
 endif()
+
+# Both halves: flash-resident binary configuration block for offline UF2 patching.
+if(CONFIG_VMK_UF2_CONFIG)
+  zephyr_include_directories(${CMAKE_CURRENT_LIST_DIR}/src)
+  target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src/vmk_uf2_config.c)
+  if(CONFIG_BUILD_OUTPUT_UF2)
+    set_property(GLOBAL APPEND PROPERTY extra_post_build_commands
+      COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/scripts/stamp-uf2-config-crc.py
+              --uf2 ${CMAKE_BINARY_DIR}/zephyr/${CONFIG_KERNEL_BIN_NAME}.uf2
+    )
+  endif()
+endif()

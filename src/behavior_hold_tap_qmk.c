@@ -33,6 +33,9 @@
 #include <zmk/events/position_state_changed.h>
 #include <zmk/events/keycode_state_changed.h>
 #include <zmk/behavior.h>
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+#include "vmk_uf2_config.h"
+#endif
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -78,9 +81,84 @@ struct behavior_hold_tap_config {
     bool hold_while_undecided_linger;
     bool retro_tap;
     bool hold_trigger_on_release;
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+    uint8_t vmk_uf2_slot; /* 0 = devicetree only, 1 = &mt, 2 = &lt */
+#endif
     int32_t hold_trigger_key_positions_len;
     int32_t hold_trigger_key_positions[];
 };
+
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+#define VMK_UF2_HT_SLOT_NONE 0u
+#define VMK_UF2_HT_SLOT_MT   1u
+#define VMK_UF2_HT_SLOT_LT   2u
+
+static inline int ht_tapping_term_ms(const struct behavior_hold_tap_config *cfg) {
+    if (cfg->vmk_uf2_slot == VMK_UF2_HT_SLOT_MT) {
+        return vmk_uf2_config_ht_tapping_term_ms(true, cfg->tapping_term_ms);
+    }
+    if (cfg->vmk_uf2_slot == VMK_UF2_HT_SLOT_LT) {
+        return vmk_uf2_config_ht_tapping_term_ms(false, cfg->tapping_term_ms);
+    }
+    return cfg->tapping_term_ms;
+}
+
+static inline int ht_quick_tap_ms(const struct behavior_hold_tap_config *cfg) {
+    if (cfg->vmk_uf2_slot == VMK_UF2_HT_SLOT_MT) {
+        return vmk_uf2_config_ht_quick_tap_ms(true, cfg->quick_tap_ms);
+    }
+    if (cfg->vmk_uf2_slot == VMK_UF2_HT_SLOT_LT) {
+        return vmk_uf2_config_ht_quick_tap_ms(false, cfg->quick_tap_ms);
+    }
+    return cfg->quick_tap_ms;
+}
+
+static inline int ht_require_prior_idle_ms(const struct behavior_hold_tap_config *cfg) {
+    if (cfg->vmk_uf2_slot == VMK_UF2_HT_SLOT_MT) {
+        return vmk_uf2_config_ht_require_prior_idle_ms(true, cfg->require_prior_idle_ms);
+    }
+    if (cfg->vmk_uf2_slot == VMK_UF2_HT_SLOT_LT) {
+        return vmk_uf2_config_ht_require_prior_idle_ms(false, cfg->require_prior_idle_ms);
+    }
+    return cfg->require_prior_idle_ms;
+}
+
+static inline enum flavor ht_flavor(const struct behavior_hold_tap_config *cfg) {
+    if (cfg->vmk_uf2_slot == VMK_UF2_HT_SLOT_MT) {
+        return (enum flavor)vmk_uf2_config_ht_flavor(true, (uint8_t)cfg->flavor);
+    }
+    if (cfg->vmk_uf2_slot == VMK_UF2_HT_SLOT_LT) {
+        return (enum flavor)vmk_uf2_config_ht_flavor(false, (uint8_t)cfg->flavor);
+    }
+    return cfg->flavor;
+}
+
+static inline bool ht_retro_tap(const struct behavior_hold_tap_config *cfg) {
+    if (cfg->vmk_uf2_slot == VMK_UF2_HT_SLOT_MT) {
+        return vmk_uf2_config_ht_retro_tap(true, cfg->retro_tap);
+    }
+    if (cfg->vmk_uf2_slot == VMK_UF2_HT_SLOT_LT) {
+        return vmk_uf2_config_ht_retro_tap(false, cfg->retro_tap);
+    }
+    return cfg->retro_tap;
+}
+#else
+static inline int ht_tapping_term_ms(const struct behavior_hold_tap_config *cfg) {
+    return cfg->tapping_term_ms;
+}
+static inline int ht_quick_tap_ms(const struct behavior_hold_tap_config *cfg) {
+    return cfg->quick_tap_ms;
+}
+static inline int ht_require_prior_idle_ms(const struct behavior_hold_tap_config *cfg) {
+    return cfg->require_prior_idle_ms;
+}
+static inline enum flavor ht_flavor(const struct behavior_hold_tap_config *cfg) {
+    return cfg->flavor;
+}
+static inline bool ht_retro_tap(const struct behavior_hold_tap_config *cfg) {
+    return cfg->retro_tap;
+}
+#endif
 
 struct behavior_hold_tap_data {
 #if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
@@ -176,7 +254,8 @@ static void clear_released_tap(void) {
 }
 
 static bool is_released_tap_repeated(struct active_hold_tap *hold_tap) {
-    if (hold_tap->config->quick_tap_ms <= 0 || released_tap.position != hold_tap->position ||
+    int quick_tap_ms = ht_quick_tap_ms(hold_tap->config);
+    if (quick_tap_ms <= 0 || released_tap.position != hold_tap->position ||
         released_tap.config != hold_tap->config ||
         released_tap.param_hold != hold_tap->param_hold ||
         released_tap.param_tap != hold_tap->param_tap) {
@@ -184,13 +263,13 @@ static bool is_released_tap_repeated(struct active_hold_tap *hold_tap) {
     }
 
     int64_t since_release = hold_tap->timestamp - released_tap.timestamp;
-    return since_release >= 0 && since_release < hold_tap->config->quick_tap_ms;
+    return since_release >= 0 && since_release < quick_tap_ms;
 }
 
 static void store_released_tap(struct active_hold_tap *hold_tap, int64_t release_timestamp) {
-    if (hold_tap->config->quick_tap_ms <= 0 || hold_tap->status != STATUS_TAP ||
+    if (ht_quick_tap_ms(hold_tap->config) <= 0 || hold_tap->status != STATUS_TAP ||
         hold_tap->interrupted ||
-        (release_timestamp - hold_tap->timestamp) >= hold_tap->config->tapping_term_ms) {
+        (release_timestamp - hold_tap->timestamp) >= ht_tapping_term_ms(hold_tap->config)) {
         return;
     }
 
@@ -215,7 +294,8 @@ static void interrupt_hold_taps(uint32_t pressed_position) {
 }
 
 static bool is_quick_tap(struct active_hold_tap *hold_tap) {
-    if ((last_tapped.timestamp + hold_tap->config->require_prior_idle_ms) > hold_tap->timestamp) {
+    if ((last_tapped.timestamp + ht_require_prior_idle_ms(hold_tap->config)) >
+        hold_tap->timestamp) {
         return true;
     } else {
         // Toucan2: upstream compares with the previous press (last_tapped).
@@ -533,7 +613,7 @@ static int release_tap_binding(struct active_hold_tap *hold_tap) {
 }
 
 static int press_binding(struct active_hold_tap *hold_tap) {
-    if (hold_tap->config->retro_tap && hold_tap->status == STATUS_HOLD_TIMER) {
+    if (ht_retro_tap(hold_tap->config) && hold_tap->status == STATUS_HOLD_TIMER) {
         return 0;
     }
 
@@ -555,7 +635,7 @@ static int press_binding(struct active_hold_tap *hold_tap) {
 }
 
 static int release_binding(struct active_hold_tap *hold_tap) {
-    if (hold_tap->config->retro_tap && hold_tap->status == STATUS_HOLD_TIMER) {
+    if (ht_retro_tap(hold_tap->config) && hold_tap->status == STATUS_HOLD_TIMER) {
         return 0;
     }
 
@@ -617,7 +697,8 @@ static void decide_hold_tap(struct active_hold_tap *hold_tap,
     }
 
     // If the hold-tap behavior is still undecided, attempt to decide it.
-    switch (hold_tap->config->flavor) {
+    const enum flavor flavor = ht_flavor(hold_tap->config);
+    switch (flavor) {
     case FLAVOR_HOLD_PREFERRED:
         decide_hold_preferred(hold_tap, decision_moment);
         break;
@@ -641,7 +722,7 @@ static void decide_hold_tap(struct active_hold_tap *hold_tap,
     // Since the hold-tap has been decided, clean up undecided_hold_tap and
     // execute the decided behavior.
     LOG_DBG("%d decided %s (%s decision moment %s)", hold_tap->position,
-            status_str(hold_tap->status), flavor_str(hold_tap->config->flavor),
+            status_str(hold_tap->status), flavor_str(flavor),
             decision_moment_str(decision_moment));
     undecided_hold_tap = NULL;
     press_binding(hold_tap);
@@ -649,7 +730,7 @@ static void decide_hold_tap(struct active_hold_tap *hold_tap,
 }
 
 static void decide_retro_tap(struct active_hold_tap *hold_tap) {
-    if (!hold_tap->config->retro_tap) {
+    if (!ht_retro_tap(hold_tap->config)) {
         return;
     }
     if (hold_tap->status == STATUS_HOLD_TIMER) {
@@ -666,7 +747,7 @@ static void update_hold_status_for_retro_tap(uint32_t ignore_position) {
         struct active_hold_tap *hold_tap = &active_hold_taps[i];
         if (hold_tap->position == ignore_position ||
             hold_tap->position == ZMK_BHV_HOLD_TAP_POSITION_NOT_USED ||
-            hold_tap->config->retro_tap == false) {
+            ht_retro_tap(hold_tap->config) == false) {
             continue;
         }
         if (hold_tap->status == STATUS_HOLD_TIMER) {
@@ -712,7 +793,8 @@ static int on_hold_tap_binding_pressed(struct zmk_behavior_binding *binding,
 
     // if this behavior was queued we have to adjust the timer to only
     // wait for the remaining time.
-    int32_t tapping_term_ms_left = (hold_tap->timestamp + cfg->tapping_term_ms) - k_uptime_get();
+    int32_t tapping_term_ms_left =
+        (hold_tap->timestamp + ht_tapping_term_ms(cfg)) - k_uptime_get();
     k_work_schedule(&hold_tap->work, K_MSEC(tapping_term_ms_left));
 
     return ZMK_BEHAVIOR_OPAQUE;
@@ -729,7 +811,7 @@ static int on_hold_tap_binding_released(struct zmk_behavior_binding *binding,
     // If these events were queued, the timer event may be queued too late or not at all.
     // We insert a timer event before the TH_KEY_UP event to verify.
     int work_cancel_result = k_work_cancel_delayable(&hold_tap->work);
-    if (event.timestamp > (hold_tap->timestamp + hold_tap->config->tapping_term_ms)) {
+    if (event.timestamp > (hold_tap->timestamp + ht_tapping_term_ms(hold_tap->config))) {
         decide_hold_tap(hold_tap, HT_TIMER_EVENT);
     }
 
@@ -843,7 +925,7 @@ static int position_state_changed_listener(const zmk_event_t *eh) {
     // We make a timer decision before the other key events are handled if the timer would
     // have run out.
     if (ev->timestamp >
-        (undecided_hold_tap->timestamp + undecided_hold_tap->config->tapping_term_ms)) {
+        (undecided_hold_tap->timestamp + ht_tapping_term_ms(undecided_hold_tap->config))) {
         decide_hold_tap(undecided_hold_tap, HT_TIMER_EVENT);
     }
 
@@ -942,6 +1024,21 @@ static int behavior_hold_tap_init(const struct device *dev) {
     return 0;
 }
 
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+#define VMK_HT_IS_MT(n)                                                                            \
+    COND_CODE_1(DT_NODE_EXISTS(DT_NODELABEL(mt)),                                                  \
+                (DT_SAME_NODE(DT_DRV_INST(n), DT_NODELABEL(mt))), (0))
+#define VMK_HT_IS_LT(n)                                                                            \
+    COND_CODE_1(DT_NODE_EXISTS(DT_NODELABEL(lt)),                                                  \
+                (DT_SAME_NODE(DT_DRV_INST(n), DT_NODELABEL(lt))), (0))
+#define VMK_HT_UF2_SLOT_INIT(n)                                                                    \
+    .vmk_uf2_slot = (VMK_HT_IS_MT(n) ? VMK_UF2_HT_SLOT_MT                                          \
+                                     : (VMK_HT_IS_LT(n) ? VMK_UF2_HT_SLOT_LT                       \
+                                                        : VMK_UF2_HT_SLOT_NONE)),
+#else
+#define VMK_HT_UF2_SLOT_INIT(n)
+#endif
+
 #define KP_INST(n)                                                                                 \
     static const struct behavior_hold_tap_config behavior_hold_tap_config_##n = {                  \
         .tapping_term_ms = DT_INST_PROP(n, tapping_term_ms),                                       \
@@ -956,6 +1053,7 @@ static int behavior_hold_tap_init(const struct device *dev) {
         .hold_while_undecided_linger = DT_INST_PROP(n, hold_while_undecided_linger),               \
         .retro_tap = DT_INST_PROP(n, retro_tap),                                                   \
         .hold_trigger_on_release = DT_INST_PROP(n, hold_trigger_on_release),                       \
+        VMK_HT_UF2_SLOT_INIT(n)                                                                    \
         .hold_trigger_key_positions = DT_INST_PROP(n, hold_trigger_key_positions),                 \
         .hold_trigger_key_positions_len = DT_INST_PROP_LEN(n, hold_trigger_key_positions),         \
     };                                                                                             \

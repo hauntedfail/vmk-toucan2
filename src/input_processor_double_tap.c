@@ -42,6 +42,9 @@
 #include <zmk/virtual_key_position.h>
 
 #include "cg_toggle.h"
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+#include "vmk_uf2_config.h"
+#endif
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -126,7 +129,19 @@ static int ip_double_tap_handle_event(const struct device *dev, struct input_eve
         return ZMK_INPUT_PROC_STOP;
     }
 
-    if (cfg->require_cg_swap && !cg_toggle_is_enabled()) {
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+    if (!vmk_uf2_config_double_tap_enabled()) {
+        data->swallowed_presses = 0;
+        return ZMK_INPUT_PROC_CONTINUE;
+    }
+    const bool require_cg_swap = vmk_uf2_config_double_tap_require_cg();
+    const uint32_t window_ms = vmk_uf2_config_double_tap_window_ms();
+#else
+    const bool require_cg_swap = cfg->require_cg_swap;
+    const uint32_t window_ms = cfg->window_ms;
+#endif
+
+    if (require_cg_swap && !cg_toggle_is_enabled()) {
         /*
          * Passed on, so its release is passed on as well. A release still
          * owed from an earlier swallowed press never came through here (it
@@ -149,7 +164,7 @@ static int ip_double_tap_handle_event(const struct device *dev, struct input_eve
 
     /* First tap: hold it back until the window closes. */
     atomic_cas(&data->waiting, 0, 1);
-    k_work_reschedule(&data->window, K_MSEC(cfg->window_ms));
+    k_work_reschedule(&data->window, K_MSEC(window_ms));
     return ZMK_INPUT_PROC_STOP;
 }
 

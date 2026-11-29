@@ -23,6 +23,9 @@
 #include <zephyr/logging/log.h>
 
 #include "split_input_guard_state.h"
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+#include "vmk_uf2_config.h"
+#endif
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -59,6 +62,11 @@ static K_WORK_DEFINE(guard_release_work, guard_release_work_cb);
 
 int __wrap_zmk_input_split_report_peripheral_event(uint8_t reg, uint8_t type, uint16_t code,
                                                    int32_t value, bool sync) {
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+    if (!vmk_uf2_config_disconnect_guard_enabled()) {
+        return __real_zmk_input_split_report_peripheral_event(reg, type, code, value, sync);
+    }
+#endif
     if (type == INPUT_EV_KEY) {
         const k_spinlock_key_t key = k_spin_lock(&guard_lock);
         split_input_guard_record(&guard_state, reg, type, code, value);
@@ -70,6 +78,12 @@ int __wrap_zmk_input_split_report_peripheral_event(uint8_t reg, uint8_t type, ui
 
 static void guard_bt_disconnected(struct bt_conn *conn, uint8_t reason) {
     ARG_UNUSED(reason);
+
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+    if (!vmk_uf2_config_disconnect_guard_enabled()) {
+        return;
+    }
+#endif
 
     struct bt_conn_info info;
     if (bt_conn_get_info(conn, &info) != 0) {

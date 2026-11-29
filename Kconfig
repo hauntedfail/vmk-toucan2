@@ -120,3 +120,14 @@ config VMK_WATCHDOG_TIMEOUT_MS
       the controller. Fed every timeout / 2 ms while awake.
 
 endif # VMK_WATCHDOG
+
+config VMK_UF2_CONFIG
+    bool "Embed browser-patchable UF2 configuration block"
+    default y
+    help
+      Embed a versioned, board-guarded, CRC-32-checked binary configuration
+      block in flash (.rodata.vmk_uf2_config) that VMK Studio can inspect and
+      patch offline in the browser without rebuilding firmware. Runtime options
+      (hold-tap timing, per-endpoint CG swap defaults, double-tap window,
+      gesture OS mode, zoom marker, disconnect guard, relay zero-delta filter,
+      and hardware watchdog) are read from this block on boot.

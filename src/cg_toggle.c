@@ -43,6 +43,9 @@
 #include <dt-bindings/zmk/hid_usage_pages.h>
 
 #include "cg_toggle.h"
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+#include "vmk_uf2_config.h"
+#endif
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -85,9 +88,16 @@ static uint32_t cg_toggle_endpoint_states;
 static bool cg_toggle_endpoint_states_known;
 
 static uint32_t cg_toggle_current_states(void) {
-    return cg_toggle_endpoint_states_known
-               ? cg_toggle_endpoint_states
-               : cg_toggle_endpoint_initial(cg_toggle_state, ZMK_ENDPOINT_COUNT);
+    if (cg_toggle_endpoint_states_known) {
+        return cg_toggle_endpoint_states;
+    }
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+    if (!cg_toggle_state) {
+        return ((uint32_t)vmk_uf2_config_cg_default_endpoints()) &
+               cg_toggle_endpoint_mask(ZMK_ENDPOINT_COUNT);
+    }
+#endif
+    return cg_toggle_endpoint_initial(cg_toggle_state, ZMK_ENDPOINT_COUNT);
 }
 
 /*
@@ -132,9 +142,14 @@ static void cg_toggle_schedule_save(void) {
      * CONFIG_ZMK_SETTINGS_SAVE_DEBOUNCE is 60 s by default, which is too long
      * for a rare explicit action such as this one: a quick power-off would
      * lose the change. A local, shorter debounce is used instead (configurable
-     * through CONFIG_ZMK_CG_TOGGLE_SAVE_DELAY_MS).
+     * through CONFIG_ZMK_CG_TOGGLE_SAVE_DELAY_MS or the UF2 config block).
      */
-    k_work_reschedule(&cg_toggle_save_work, K_MSEC(CONFIG_ZMK_CG_TOGGLE_SAVE_DELAY_MS));
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+    const uint32_t delay_ms = vmk_uf2_config_cg_save_delay_ms();
+#else
+    const uint32_t delay_ms = CONFIG_ZMK_CG_TOGGLE_SAVE_DELAY_MS;
+#endif
+    k_work_reschedule(&cg_toggle_save_work, K_MSEC(delay_ms));
 }
 
 #if CG_TOGGLE_CENTRAL_HID
@@ -224,11 +239,21 @@ static void cg_toggle_schedule_save(void) {}
 #if CG_TOGGLE_CENTRAL_HID
 
 bool cg_toggle_is_enabled(void) {
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+    if (!vmk_uf2_config_cg_toggle_enabled()) {
+        return false;
+    }
+#endif
     return cg_toggle_endpoint_get(cg_toggle_current_states(), cg_toggle_current_endpoint(),
                                   ZMK_ENDPOINT_COUNT);
 }
 
 void cg_toggle_set_enabled(bool enabled) {
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+    if (!vmk_uf2_config_cg_toggle_enabled()) {
+        return;
+    }
+#endif
     int endpoint = cg_toggle_current_endpoint();
     if (!cg_toggle_endpoint_valid(endpoint, ZMK_ENDPOINT_COUNT)) {
         LOG_ERR("No Ctrl/GUI swap state for endpoint %d", endpoint);

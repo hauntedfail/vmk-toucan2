@@ -33,6 +33,9 @@
 #include <dt-bindings/zmk/modifiers.h>
 
 #include "cg_toggle.h"
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+#include "vmk_uf2_config.h"
+#endif
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -50,7 +53,11 @@ struct cg_swipe_config {
 };
 
 static uint32_t cg_swipe_encoded_keycode(enum cg_swipe_direction direction) {
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+    bool mac_mode = vmk_uf2_config_resolve_mac_mode(cg_toggle_is_enabled());
+#else
     bool mac_mode = cg_toggle_is_enabled();
+#endif
 
     switch (direction) {
     case CG_SWIPE_UP:

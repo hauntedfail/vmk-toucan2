@@ -38,6 +38,9 @@
 #include <zmk/split/transport/types.h>
 
 #include "split_input_queue.h"
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+#include "vmk_uf2_config.h"
+#endif
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -141,7 +144,9 @@ int __wrap_zmk_split_peripheral_report_event(
 static int relay_init(void) {
     static const struct k_work_queue_config queue_config = {.name = "Split Input Relay"};
 
-#if IS_ENABLED(CONFIG_VMK_SPLIT_INPUT_DROP_ZERO_REL)
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+    split_input_queue_set_drop_zero_rel(&relay_queue, vmk_uf2_config_relay_drop_zero_rel());
+#elif IS_ENABLED(CONFIG_VMK_SPLIT_INPUT_DROP_ZERO_REL)
     split_input_queue_set_drop_zero_rel(&relay_queue, true);
 #endif
     k_work_queue_start(&relay_work_q, relay_stack, K_THREAD_STACK_SIZEOF(relay_stack),

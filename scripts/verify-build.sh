@@ -362,6 +362,55 @@ if "storage" in partitions:
         f"{hex(payload_end)} > {hex(storage_start)}",
     )
 
+# 5. Embedded browser-patchable UF2 configuration block.
+if config.get("CONFIG_VMK_UF2_CONFIG") == "y":
+    import zlib
+
+    check("VMK UF2 config block symbol present in ELF", "vmk_uf2_config_block" in symbols)
+    segs = []
+    for i in range(blocks_count):
+        blk = data[i * 512 : (i + 1) * 512]
+        b_addr = struct.unpack("<I", blk[12:16])[0]
+        b_size = struct.unpack("<I", blk[16:20])[0]
+        segs.append((b_addr, blk[32 : 32 + b_size]))
+    segs.sort(key=lambda s: s[0])
+    flash_runs = []
+    for b_addr, payload in segs:
+        if flash_runs and flash_runs[-1][1] == b_addr:
+            flash_runs[-1][2].extend(payload)
+            flash_runs[-1][1] += len(payload)
+        else:
+            flash_runs.append([b_addr, b_addr + len(payload), bytearray(payload)])
+    cfg_matches = []
+    for r_start, _r_end, r_bytes in flash_runs:
+        pos = 0
+        while True:
+            idx = r_bytes.find(b"VMKCFG1\x00", pos)
+            if idx < 0:
+                break
+            pos = idx + 1
+            if idx + 96 <= len(r_bytes) and r_bytes[idx + 88 : idx + 96] == b"1GFCKMV\x00":
+                cfg_matches.append((r_start + idx, bytes(r_bytes[idx : idx + 96])))
+    check("exactly one VMK UF2 config block embedded in UF2", len(cfg_matches) == 1, str(len(cfg_matches)))
+    if len(cfg_matches) == 1:
+        _cfg_addr, cfg_blob = cfg_matches[0]
+        fmt_v, blk_sz, brd_id, fam_id, half_role, schema_v = struct.unpack_from("<HHIIHH", cfg_blob, 8)
+        board_tag = cfg_blob[28:44]
+        stored_crc = struct.unpack_from("<I", cfg_blob, 84)[0]
+        expected_crc = zlib.crc32(cfg_blob[:84]) & 0xFFFFFFFF
+        expected_role = 1 if central else 2
+        check(
+            "VMK UF2 config block guards match board/family/version/role",
+            fmt_v == 1 and blk_sz == 96 and brd_id == 0x54434E32 and fam_id == 0xADA52840
+            and schema_v == 1 and half_role == expected_role and board_tag == b"toucan2-xiao\x00\x00\x00\x00",
+            f"fmt={fmt_v} sz={blk_sz} brd=0x{brd_id:08X} fam=0x{fam_id:08X} role={half_role} schema={schema_v}",
+        )
+        check(
+            "VMK UF2 config block CRC-32 is stamped and valid",
+            stored_crc != 0 and stored_crc == expected_crc,
+            f"stored=0x{stored_crc:08X} expected=0x{expected_crc:08X}",
+        )
+
 print(f"verifying {build_dir} ({side})")
 failed_names = {name for name, _ in failures}
 for name in checks:

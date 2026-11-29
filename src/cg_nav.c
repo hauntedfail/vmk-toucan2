@@ -33,6 +33,9 @@
 #include <dt-bindings/zmk/modifiers.h>
 
 #include "cg_toggle.h"
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+#include "vmk_uf2_config.h"
+#endif
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -48,7 +51,11 @@ struct cg_nav_config {
 };
 
 static uint32_t cg_nav_encoded_keycode(enum cg_nav_direction direction) {
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+    bool mac_mode = vmk_uf2_config_resolve_mac_mode(cg_toggle_is_enabled());
+#else
     bool mac_mode = cg_toggle_is_enabled();
+#endif
 
     if (direction == CG_NAV_BACK) {
         return mac_mode ? APPLY_MODS(MOD_LCTL, LEFT_BRACKET) : APPLY_MODS(MOD_LALT, LEFT);

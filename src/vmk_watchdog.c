@@ -14,6 +14,9 @@
 #include <zephyr/init.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+#include "vmk_uf2_config.h"
+#endif
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -26,6 +29,7 @@ BUILD_ASSERT(VMK_WDT_FEED_INTERVAL_MS > 0, "VMK_WATCHDOG_TIMEOUT_MS must be at l
 
 static const struct device *const wdt_dev = DEVICE_DT_GET(VMK_WDT_NODE);
 static int wdt_channel_id = -1;
+static uint32_t wdt_feed_interval_ms = VMK_WDT_FEED_INTERVAL_MS;
 
 static void vmk_wdt_feed_work_cb(struct k_work *work);
 static K_WORK_DELAYABLE_DEFINE(vmk_wdt_feed_work, vmk_wdt_feed_work_cb);
@@ -40,17 +44,27 @@ static void vmk_wdt_feed_work_cb(struct k_work *work) {
         }
     }
 
-    (void)k_work_schedule(&vmk_wdt_feed_work, K_MSEC(VMK_WDT_FEED_INTERVAL_MS));
+    (void)k_work_schedule(&vmk_wdt_feed_work, K_MSEC(wdt_feed_interval_ms));
 }
 
 static int vmk_watchdog_init(void) {
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+    if (!vmk_uf2_config_watchdog_enabled()) {
+        LOG_INF("VMK hardware watchdog disabled by UF2 config");
+        return 0;
+    }
+    const uint32_t timeout_ms = vmk_uf2_config_watchdog_timeout_ms();
+#else
+    const uint32_t timeout_ms = VMK_WDT_TIMEOUT_MS;
+#endif
+
     if (!device_is_ready(wdt_dev)) {
         LOG_ERR("VMK watchdog device not ready");
         return -ENODEV;
     }
 
     const struct wdt_timeout_cfg cfg = {
-        .window = {.min = 0U, .max = VMK_WDT_TIMEOUT_MS},
+        .window = {.min = 0U, .max = timeout_ms},
         .callback = NULL,
         .flags = WDT_FLAG_RESET_SOC,
     };
@@ -68,9 +82,10 @@ static int vmk_watchdog_init(void) {
     }
 
     wdt_channel_id = channel;
-    (void)k_work_schedule(&vmk_wdt_feed_work, K_MSEC(VMK_WDT_FEED_INTERVAL_MS));
-    LOG_INF("VMK hardware watchdog enabled (timeout=%d ms, feed=%d ms)", VMK_WDT_TIMEOUT_MS,
-            VMK_WDT_FEED_INTERVAL_MS);
+    wdt_feed_interval_ms = timeout_ms / 2U;
+    (void)k_work_schedule(&vmk_wdt_feed_work, K_MSEC(wdt_feed_interval_ms));
+    LOG_INF("VMK hardware watchdog enabled (timeout=%u ms, feed=%u ms)", timeout_ms,
+            wdt_feed_interval_ms);
     return 0;
 }
 

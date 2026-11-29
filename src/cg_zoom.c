@@ -43,6 +43,9 @@
 #include <dt-bindings/zmk/modifiers.h>
 
 #include "cg_toggle.h"
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+#include "vmk_uf2_config.h"
+#endif
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -113,9 +116,14 @@ static int cg_zoom_binding_pressed(struct zmk_behavior_binding *binding,
 
     /* Marker first: a running companion app suppresses the chord that follows
      * it and performs the app-specific action. */
-    int err = cg_zoom_raise_tap(CG_ZOOM_MARKER, event.timestamp);
-    if (err < 0) {
-        return err;
+#if defined(CONFIG_VMK_UF2_CONFIG) && (CONFIG_VMK_UF2_CONFIG)
+    if (vmk_uf2_config_zoom_marker_enabled())
+#endif
+    {
+        int err = cg_zoom_raise_tap(CG_ZOOM_MARKER, event.timestamp);
+        if (err < 0) {
+            return err;
+        }
     }
 
     return cg_zoom_raise_tap(cg_zoom_standard_keycode(config->direction), event.timestamp);
