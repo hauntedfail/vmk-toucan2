@@ -178,7 +178,15 @@ else:
     )
 
 elf = os.path.join(build_dir, "zephyr", "zmk.elf")
-nm = os.environ.get("NM", "nm")
+cmake_cache = {}
+cache_path = os.path.join(build_dir, "CMakeCache.txt")
+if os.path.isfile(cache_path):
+    for line in read(cache_path).splitlines():
+        m = re.match(r"^([A-Za-z0-9_]+):[^=]*=(.*)$", line)
+        if m:
+            cmake_cache[m.group(1)] = m.group(2).strip()
+
+nm = os.environ.get("NM") or cmake_cache.get("CMAKE_NM") or "nm"
 try:
     symbols = subprocess.run(
         [nm, elf], capture_output=True, text=True, check=True
@@ -261,7 +269,11 @@ else:
     # The call in ZMK's input_split.c must go to the relay and nowhere else;
     # the relay's thread is then the only caller of the real function for
     # input events.
-    objdump = os.environ.get("OBJDUMP") or re.sub(r"nm$", "objdump", nm)
+    objdump = (
+        os.environ.get("OBJDUMP")
+        or cmake_cache.get("CMAKE_OBJDUMP")
+        or re.sub(r"nm$", "objdump", nm)
+    )
 
     def calls_of(function):
         try:
