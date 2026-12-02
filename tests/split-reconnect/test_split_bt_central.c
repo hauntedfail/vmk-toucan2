@@ -30,6 +30,14 @@ static int create_conn_err;
 static struct bt_conn *create_conn_target;
 static int gatt_discover_calls;
 static int gatt_discover_err;
+static int gatt_subscribe_calls;
+static int gatt_subscribe_err;
+static struct bt_gatt_subscribe_params *last_subscribe_params;
+static int gatt_read_calls;
+static bt_security_t conn_security_level;
+static int set_security_calls;
+static bt_security_t last_requested_security;
+static int set_security_err;
 static int disconnect_calls;
 static struct bt_conn *last_disconnected;
 static int battery_events_count;
@@ -88,7 +96,13 @@ int bt_conn_get_info(const struct bt_conn *conn, struct bt_conn_info *info) {
 }
 bt_security_t bt_conn_get_security(const struct bt_conn *conn) {
     ARG_UNUSED(conn);
-    return BT_SECURITY_L2;
+    return conn_security_level;
+}
+int bt_conn_set_security(struct bt_conn *conn, bt_security_t sec) {
+    ARG_UNUSED(conn);
+    set_security_calls++;
+    last_requested_security = sec;
+    return set_security_err;
 }
 void bt_conn_unref(struct bt_conn *conn) {
     if (conn) {
@@ -166,12 +180,14 @@ int bt_gatt_discover(struct bt_conn *conn, struct bt_gatt_discover_params *param
 }
 int bt_gatt_subscribe(struct bt_conn *conn, struct bt_gatt_subscribe_params *params) {
     ARG_UNUSED(conn);
-    ARG_UNUSED(params);
-    return 0;
+    gatt_subscribe_calls++;
+    last_subscribe_params = params;
+    return gatt_subscribe_err;
 }
 int bt_gatt_read(struct bt_conn *conn, struct bt_gatt_read_params *params) {
     ARG_UNUSED(conn);
     ARG_UNUSED(params);
+    gatt_read_calls++;
     return 0;
 }
 int bt_gatt_write_without_response(struct bt_conn *conn, uint16_t handle, const void *data,
@@ -234,6 +250,14 @@ static void reset_state(void) {
     create_conn_target = NULL;
     gatt_discover_calls = 0;
     gatt_discover_err = 0;
+    gatt_subscribe_calls = 0;
+    gatt_subscribe_err = 0;
+    last_subscribe_params = NULL;
+    gatt_read_calls = 0;
+    conn_security_level = BT_SECURITY_L2;
+    set_security_calls = 0;
+    last_requested_security = 0;
+    set_security_err = 0;
     disconnect_calls = 0;
     last_disconnected = NULL;
     battery_events_count = 0;
@@ -339,16 +363,269 @@ static void test_gatt_discover_failure_retries_then_disconnects_on_exhaustion(vo
     CHECK(last_disconnected == &right_conn);
 }
 
+static void feed_bas_pos_and_input_chrcs(struct bt_conn *conn) {
+    struct peripheral_slot *slot = &peripherals[0];
+    slot->discover_params.type = BT_GATT_DISCOVER_CHARACTERISTIC;
+    slot->discover_params.end_handle = 0xffff;
+
+    /* 1. Battery Service (BAS) appears before split_svc in toucan_right. */
+    struct bt_gatt_chrc bas_chrc = {.uuid = BT_UUID_BAS_BATTERY_LEVEL, .value_handle = 11};
+    struct bt_gatt_attr bas_attr = {.handle = 10, .user_data = &bas_chrc};
+    (void)split_central_chrc_discovery_func(conn, &bas_attr, &slot->discover_params);
+
+    /* 2. Split position_state characteristic. */
+    struct bt_uuid_128 pos_uuid = BT_UUID_INIT_128(ZMK_SPLIT_BT_CHAR_POSITION_STATE_UUID);
+    struct bt_gatt_chrc pos_chrc = {.uuid = &pos_uuid.uuid, .value_handle = 21};
+    struct bt_gatt_attr pos_attr = {.handle = 20, .user_data = &pos_chrc};
+    (void)split_central_chrc_discovery_func(conn, &pos_attr, &slot->discover_params);
+
+    /* 3. Split input_event characteristic (trackpad_split@0, reg = 0) + CCC + CPF. */
+    struct bt_uuid_128 in_uuid = BT_UUID_INIT_128(ZMK_SPLIT_BT_INPUT_EVENT_UUID);
+    struct bt_gatt_chrc in_chrc = {.uuid = &in_uuid.uuid, .value_handle = 31};
+    struct bt_gatt_attr in_attr = {.handle = 30, .user_data = &in_chrc};
+    (void)split_central_chrc_discovery_func(conn, &in_attr, &slot->discover_params);
+
+    if (slot->discover_params.type == BT_GATT_DISCOVER_STD_CHAR_DESC &&
+        slot->discover_params.uuid == BT_UUID_GATT_CCC) {
+        struct bt_gatt_attr ccc_attr = {.handle = 32, .user_data = (void *)1};
+        (void)split_central_chrc_discovery_func(conn, &ccc_attr, &slot->discover_params);
+    }
+
+    if (slot->discover_params.type == BT_GATT_DISCOVER_STD_CHAR_DESC &&
+        slot->discover_params.uuid == BT_UUID_GATT_CPF) {
+        struct bt_gatt_cpf cpf = {.description = 0}; /* trackpad_split@0 has reg = 0 */
+        struct bt_gatt_attr cpf_attr = {.handle = 33, .user_data = &cpf};
+        (void)split_central_chrc_discovery_func(conn, &cpf_attr, &slot->discover_params);
+    }
+}
+
+static void test_connect_requests_l2_security_and_tracks_confirmed_subscriptions(void) {
+    reset_state();
+    conn_security_level = BT_SECURITY_L1;
+    struct bt_conn right_conn = {.role = BT_CONN_ROLE_CENTRAL, .ref = 1};
+    peripherals[0].state = PERIPHERAL_SLOT_STATE_CONNECTING;
+    peripherals[0].conn = &right_conn;
+
+    split_central_connected(&right_conn, 0);
+    CHECK(set_security_calls == 1);
+    CHECK(last_requested_security == BT_SECURITY_L2);
+    CHECK(discover_retry_work.pending);
+    CHECK(discover_retry_work.delay_ms == VMK_SUBSCRIBE_CHECK_DELAY_MS);
+    CHECK(!peripheral_slot_subscriptions_ready(&peripherals[0]));
+
+    feed_bas_pos_and_input_chrcs(&right_conn);
+    /* BAS and position_state must not alias the same disc_params struct. */
+    CHECK(peripherals[0].batt_lvl_subscribe_params.disc_params !=
+          peripherals[0].subscribe_params.disc_params);
+    /* Both VOLATILE and NO_RESUB bits must be set so reconnect writes CCC. */
+    CHECK(atomic_test_bit(peripherals[0].subscribe_params.flags, BT_GATT_SUBSCRIBE_FLAG_VOLATILE));
+    CHECK(atomic_test_bit(peripherals[0].subscribe_params.flags, BT_GATT_SUBSCRIBE_FLAG_NO_RESUB));
+    CHECK(atomic_test_bit(peripheral_input_slots[0].sub.flags, BT_GATT_SUBSCRIBE_FLAG_VOLATILE));
+    CHECK(atomic_test_bit(peripheral_input_slots[0].sub.flags, BT_GATT_SUBSCRIBE_FLAG_NO_RESUB));
+    /* reg = 0 trackpad slot must no longer be treated as pending after CPF. */
+    CHECK(peripheral_input_slots[0].reg_valid);
+    CHECK(!input_slot_is_pending(0));
+    /* Watchdog stays armed until both CCC write callbacks confirm err == 0. */
+    CHECK(discover_retry_work.pending);
+    CHECK(peripherals[0].subscribe_params.subscribe != NULL);
+    CHECK(peripheral_input_slots[0].sub.subscribe != NULL);
+
+    peripherals[0].subscribe_params.subscribe(&right_conn, 0, &peripherals[0].subscribe_params);
+    CHECK(peripherals[0].pos_subscribed);
+    CHECK(!peripheral_slot_subscriptions_ready(&peripherals[0]));
+    CHECK(discover_retry_work.pending);
+
+    peripheral_input_slots[0].sub.subscribe(&right_conn, 0, &peripheral_input_slots[0].sub);
+    CHECK(peripheral_input_slots[0].subscribed);
+    CHECK(peripheral_slot_subscriptions_ready(&peripherals[0]));
+    CHECK(!discover_retry_work.pending);
+    CHECK(disconnect_calls == 0);
+}
+
+static void test_bas_read_succeeds_but_pos_ccc_fails_retries_and_disconnects(void) {
+    reset_state();
+    struct bt_conn right_conn = {.role = BT_CONN_ROLE_CENTRAL, .ref = 1};
+    peripherals[0].state = PERIPHERAL_SLOT_STATE_CONNECTING;
+    peripherals[0].conn = &right_conn;
+
+    split_central_connected(&right_conn, 0);
+    feed_bas_pos_and_input_chrcs(&right_conn);
+    /* BAS read succeeded (monitor shows R battery), but position_state CCC write fails. */
+    CHECK(gatt_read_calls == 1);
+    peripherals[0].subscribe_params.subscribe(&right_conn, 0x05 /* BT_ATT_ERR_AUTHENTICATION */,
+                                              &peripherals[0].subscribe_params);
+    CHECK(!peripherals[0].pos_subscribed);
+    CHECK(peripherals[0].subscribe_params.value_handle == 0);
+    CHECK(discover_retry_work.pending);
+    CHECK(discover_retry_work.delay_ms == VMK_DISCOVER_RETRY_DELAY_MS);
+
+    /* Exhaust bounded retries without ever confirming subscriptions -> must disconnect. */
+    for (unsigned i = 0; i < VMK_DISCOVER_RETRY_MAX; i++) {
+        run_delayable(&discover_retry_work);
+        CHECK(disconnect_calls == 0);
+        CHECK(discover_retry_work.pending);
+    }
+    run_delayable(&discover_retry_work);
+    CHECK(disconnect_calls == 1);
+    CHECK(last_disconnected == &right_conn);
+}
+
+static void test_watchdog_recovers_missing_input_subscription_without_resubscribing_pos(void) {
+    reset_state();
+    struct bt_conn right_conn = {.role = BT_CONN_ROLE_CENTRAL, .ref = 1};
+    peripherals[0].state = PERIPHERAL_SLOT_STATE_CONNECTING;
+    peripherals[0].conn = &right_conn;
+
+    split_central_connected(&right_conn, 0);
+    feed_bas_pos_and_input_chrcs(&right_conn);
+    /* Keys confirm, trackpad CCC fails. */
+    peripherals[0].subscribe_params.subscribe(&right_conn, 0, &peripherals[0].subscribe_params);
+    peripheral_input_slots[0].sub.subscribe(&right_conn, 0x0e, &peripheral_input_slots[0].sub);
+    CHECK(peripherals[0].pos_subscribed);
+    CHECK(!peripheral_input_slots[0].subscribed);
+    CHECK(discover_retry_work.pending);
+
+    int subs_before_retry = gatt_subscribe_calls;
+    run_delayable(&discover_retry_work);
+    CHECK(gatt_discover_calls == 2);
+    /* Re-discovery skips already-confirmed BAS and position_state, only resubscribes input. */
+    feed_bas_pos_and_input_chrcs(&right_conn);
+    CHECK(gatt_subscribe_calls == subs_before_retry + 1);
+    peripheral_input_slots[0].sub.subscribe(&right_conn, 0, &peripheral_input_slots[0].sub);
+    CHECK(peripheral_slot_subscriptions_ready(&peripherals[0]));
+    CHECK(!discover_retry_work.pending);
+    CHECK(disconnect_calls == 0);
+}
+
+static void test_security_changed_triggers_retry_when_not_ready(void) {
+    reset_state();
+    struct bt_conn right_conn = {.role = BT_CONN_ROLE_CENTRAL, .ref = 1};
+    peripherals[0].state = PERIPHERAL_SLOT_STATE_CONNECTED;
+    peripherals[0].conn = &right_conn;
+    peripherals[0].discover_in_flight = false;
+
+    /* Auth error schedules recovery retry. */
+    split_central_security_changed(&right_conn, BT_SECURITY_L1, BT_SECURITY_ERR_AUTH_FAIL);
+    CHECK(discover_retry_work.pending);
+    CHECK(discover_retry_work.delay_ms == VMK_DISCOVER_RETRY_DELAY_MS);
+
+    /* L2 elevation while idle and unsubscribed triggers immediate retry. */
+    discover_retry_work.pending = false;
+    split_central_security_changed(&right_conn, BT_SECURITY_L2, BT_SECURITY_ERR_SUCCESS);
+    CHECK(discover_retry_work.pending);
+    CHECK(discover_retry_work.delay_ms == VMK_DISCOVER_RETRY_DELAY_MS);
+
+    /* L2 elevation while initial discovery is already in flight preserves the 1500 ms watchdog. */
+    peripherals[0].discover_in_flight = true;
+    discover_retry_work.delay_ms = VMK_SUBSCRIBE_CHECK_DELAY_MS;
+    split_central_security_changed(&right_conn, BT_SECURITY_L2, BT_SECURITY_ERR_SUCCESS);
+    CHECK(discover_retry_work.delay_ms == VMK_SUBSCRIBE_CHECK_DELAY_MS);
+}
+
+static void test_pending_subscriptions_survive_sibling_retry_without_mutation(void) {
+    reset_state();
+    struct bt_conn right_conn = {.role = BT_CONN_ROLE_CENTRAL, .ref = 1};
+    peripherals[0].state = PERIPHERAL_SLOT_STATE_CONNECTING;
+    peripherals[0].conn = &right_conn;
+
+    split_central_connected(&right_conn, 0);
+    feed_bas_pos_and_input_chrcs(&right_conn);
+    CHECK(peripherals[0].pos_subscribe_pending);
+    CHECK(peripheral_input_slots[0].subscribe_pending);
+
+    /* Case A: input CCC fails while position CCC is still pending.
+     * Recovery must NOT clear position subscribe_params and must only re-subscribe input. */
+    uint16_t orig_pos_handle = peripherals[0].subscribe_params.value_handle;
+    peripheral_input_slots[0].sub.subscribe(&right_conn, 0x05, &peripheral_input_slots[0].sub);
+    CHECK(!peripheral_input_slots[0].subscribe_pending);
+    CHECK(peripheral_input_slots[0].conn == NULL);
+    CHECK(peripherals[0].pos_subscribe_pending);
+    CHECK(discover_retry_work.pending);
+
+    int subs_before = gatt_subscribe_calls;
+    run_delayable(&discover_retry_work);
+    CHECK(gatt_discover_calls == 2);
+    /* Pending position subscribe params remained intact across recovery. */
+    CHECK(peripherals[0].pos_subscribe_pending);
+    CHECK(peripherals[0].subscribe_params.value_handle == orig_pos_handle);
+    feed_bas_pos_and_input_chrcs(&right_conn);
+    /* Only input was re-subscribed; pending position subscription was not re-issued. */
+    CHECK(gatt_subscribe_calls == subs_before + 1);
+    CHECK(peripheral_input_slots[0].subscribe_pending);
+
+    /* Case B: position CCC fails while new input CCC is still pending.
+     * Recovery must NOT release the pending input slot and must only re-subscribe position. */
+    uint16_t orig_in_handle = peripheral_input_slots[0].sub.value_handle;
+    uint16_t orig_in_ccc = peripheral_input_slots[0].sub.ccc_handle;
+    peripherals[0].subscribe_params.subscribe(&right_conn, 0x05, &peripherals[0].subscribe_params);
+    CHECK(!peripherals[0].pos_subscribe_pending);
+    CHECK(peripheral_input_slots[0].subscribe_pending);
+
+    subs_before = gatt_subscribe_calls;
+    run_delayable(&discover_retry_work);
+    CHECK(gatt_discover_calls == 3);
+    /* Pending input slot remained owned and untouched across recovery. */
+    CHECK(peripheral_input_slots[0].conn == &right_conn);
+    CHECK(peripheral_input_slots[0].subscribe_pending);
+    CHECK(peripheral_input_slots[0].sub.value_handle == orig_in_handle);
+    CHECK(peripheral_input_slots[0].sub.ccc_handle == orig_in_ccc);
+    feed_bas_pos_and_input_chrcs(&right_conn);
+    CHECK(gatt_subscribe_calls == subs_before + 1);
+    CHECK(peripherals[0].pos_subscribe_pending);
+
+    /* Late callbacks confirm both subscriptions cleanly. */
+    peripheral_input_slots[0].sub.subscribe(&right_conn, 0, &peripheral_input_slots[0].sub);
+    peripherals[0].subscribe_params.subscribe(&right_conn, 0, &peripherals[0].subscribe_params);
+    CHECK(!peripherals[0].pos_subscribe_pending);
+    CHECK(!peripheral_input_slots[0].subscribe_pending);
+    CHECK(peripheral_slot_subscriptions_ready(&peripherals[0]));
+    CHECK(!discover_retry_work.pending);
+    CHECK(disconnect_calls == 0);
+}
+
+static void test_stalled_pending_subscriptions_wait_without_rediscovery_then_disconnect(void) {
+    reset_state();
+    struct bt_conn right_conn = {.role = BT_CONN_ROLE_CENTRAL, .ref = 1};
+    peripherals[0].state = PERIPHERAL_SLOT_STATE_CONNECTING;
+    peripherals[0].conn = &right_conn;
+
+    split_central_connected(&right_conn, 0);
+    feed_bas_pos_and_input_chrcs(&right_conn);
+    CHECK(gatt_discover_calls == 1);
+    CHECK(peripherals[0].pos_subscribe_pending);
+    CHECK(peripheral_input_slots[0].subscribe_pending);
+
+    /* Both CCC writes stall indefinitely: watchdog must not mutate params or spam
+     * bt_gatt_discover, and must disconnect once VMK_DISCOVER_RETRY_MAX expires. */
+    for (unsigned i = 0; i < VMK_DISCOVER_RETRY_MAX; i++) {
+        run_delayable(&discover_retry_work);
+        CHECK(gatt_discover_calls == 1);
+        CHECK(peripherals[0].pos_subscribe_pending);
+        CHECK(peripheral_input_slots[0].subscribe_pending);
+        CHECK(disconnect_calls == 0);
+        CHECK(discover_retry_work.pending);
+    }
+    run_delayable(&discover_retry_work);
+    CHECK(disconnect_calls == 1);
+    CHECK(last_disconnected == &right_conn);
+}
+
 int main(void) {
     test_host_disconnect_does_not_emit_oob_battery_event();
     test_scan_start_failure_retries_and_omits_duplicate_filter();
     test_eir_found_stop_scan_failure_releases_slot_and_retries();
     test_gatt_discover_failure_retries_then_disconnects_on_exhaustion();
+    test_connect_requests_l2_security_and_tracks_confirmed_subscriptions();
+    test_bas_read_succeeds_but_pos_ccc_fails_retries_and_disconnects();
+    test_watchdog_recovers_missing_input_subscription_without_resubscribing_pos();
+    test_security_changed_triggers_retry_when_not_ready();
+    test_pending_subscriptions_survive_sibling_retry_without_mutation();
+    test_stalled_pending_subscriptions_wait_without_rediscovery_then_disconnect();
 
     if (failures != 0) {
         fprintf(stderr, "%d split central reconnect check(s) failed\n", failures);
         return 1;
     }
-    printf("PASS: split BLE central reconnect hardening (4 cases)\n");
+    printf("PASS: split BLE central reconnect hardening (10 cases)\n");
     return 0;
 }

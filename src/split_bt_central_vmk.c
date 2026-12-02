@@ -8,7 +8,7 @@
  * VMK Toucan 2: replaces ZMK v0.3.0 app/src/split/bluetooth/central.c at
  * build time (see CMakeLists.txt, pinned by upstream SHA-256).
  *
- * Fixes split peripheral reconnect wedges after host or keyboard sleep:
+ * Fixes split peripheral reconnect and silent-input wedges after sleep:
  *  1. Guard split_central_disconnected() on peripheral_slot_index_for_conn()
  *     so host disconnects never emit a battery event with
  *     source=(uint8_t)-EINVAL (234), preventing the out-of-bounds write past
@@ -20,9 +20,16 @@
  *  3. Release the reserved CONNECTING slot if stop_scanning() fails in
  *     split_central_eir_found() and treat -EALREADY from bt_le_scan_stop()
  *     as non-fatal.
- *  4. Reset batt_lvl_subscribe_params.value_handle on slot release and retry
- *     transient bt_gatt_discover() failures (disconnecting to force a clean
- *     reconnect if discovery still fails after bounded retries).
+ *  4. Request BT_SECURITY_L2 proactively on peripheral connect, use dedicated
+ *     bt_gatt_discover_params per subscription (eliminating BAS vs split
+ *     position_state CCC discovery aliasing), and set
+ *     BT_GATT_SUBSCRIBE_FLAG_VOLATILE | BT_GATT_SUBSCRIBE_FLAG_NO_RESUB via
+ *     atomic_set_bit so every reconnect actively writes CCC descriptors.
+ *  5. Track confirmed CCC write callbacks for both key positions and split
+ *     input (fixing reg=0 pending detection) with a bounded readiness
+ *     watchdog that retries incomplete discovery/subscriptions and
+ *     disconnects a wedged link so it cleanly reconnects rather than showing
+ *     connected on the monitor with dead peripheral input.
  */
 
 #include <zephyr/types.h>
@@ -70,11 +77,15 @@ struct peripheral_slot {
     struct bt_conn *conn;
     struct bt_gatt_discover_params discover_params;
     struct bt_gatt_subscribe_params subscribe_params;
+    struct bt_gatt_discover_params pos_sub_discover_params;
     struct bt_gatt_subscribe_params sensor_subscribe_params;
-    struct bt_gatt_discover_params sub_discover_params;
+#if ZMK_KEYMAP_HAS_SENSORS
+    struct bt_gatt_discover_params sensor_sub_discover_params;
+#endif /* ZMK_KEYMAP_HAS_SENSORS */
     uint16_t run_behavior_handle;
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
     struct bt_gatt_subscribe_params batt_lvl_subscribe_params;
+    struct bt_gatt_discover_params batt_sub_discover_params;
     struct bt_gatt_read_params batt_lvl_read_params;
 #endif /* IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING) */
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
@@ -82,6 +93,9 @@ struct peripheral_slot {
 #endif // IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
     uint16_t selected_physical_layout_handle;
     uint8_t discover_retries;
+    bool discover_in_flight;
+    bool pos_subscribe_pending;
+    bool pos_subscribed;
     uint8_t position_state[POSITION_STATE_DATA_LEN];
     uint8_t changed_positions[POSITION_STATE_DATA_LEN];
 };
@@ -95,6 +109,9 @@ struct peripheral_input_slot {
     struct bt_conn *conn;
     struct bt_gatt_subscribe_params sub;
     uint8_t reg;
+    bool reg_valid;
+    bool subscribe_pending;
+    bool subscribed;
 };
 
 #define COUNT_INPUT_SPLIT(n) +1
@@ -109,7 +126,20 @@ static bool input_slot_is_open(size_t i) {
 static bool input_slot_is_pending(size_t i) {
     return i < ARRAY_SIZE(peripheral_input_slots) && peripheral_input_slots[i].conn != NULL &&
            (!peripheral_input_slots[i].sub.value_handle ||
-            !peripheral_input_slots[i].sub.ccc_handle || !peripheral_input_slots[i].reg);
+            !peripheral_input_slots[i].sub.ccc_handle || !peripheral_input_slots[i].reg_valid);
+}
+
+static struct peripheral_input_slot *
+find_active_input_slot_by_handle(struct bt_conn *conn, uint16_t value_handle) {
+    for (size_t i = 0; i < ARRAY_SIZE(peripheral_input_slots); i++) {
+        if (peripheral_input_slots[i].conn == conn &&
+            (peripheral_input_slots[i].subscribed || peripheral_input_slots[i].subscribe_pending) &&
+            peripheral_input_slots[i].sub.value_handle == value_handle) {
+            return &peripheral_input_slots[i];
+        }
+    }
+
+    return NULL;
 }
 
 static int reserve_next_open_input_slot(struct peripheral_input_slot **slot, struct bt_conn *conn) {
@@ -120,7 +150,11 @@ static int reserve_next_open_input_slot(struct peripheral_input_slot **slot, str
             // Clear out any previously set values
             peripheral_input_slots[i].sub.value_handle = 0;
             peripheral_input_slots[i].sub.ccc_handle = 0;
+            peripheral_input_slots[i].sub.subscribe = NULL;
             peripheral_input_slots[i].reg = 0;
+            peripheral_input_slots[i].reg_valid = false;
+            peripheral_input_slots[i].subscribe_pending = false;
+            peripheral_input_slots[i].subscribed = false;
             *slot = &peripheral_input_slots[i];
             return i;
         }
@@ -144,7 +178,27 @@ void release_peripheral_input_subs(struct bt_conn *conn) {
     for (size_t i = 0; i < ARRAY_SIZE(peripheral_input_slots); i++) {
         if (peripheral_input_slots[i].conn == conn) {
             peripheral_input_slots[i].conn = NULL;
-            // memset(&peripheral_input_slots[i], 0, sizeof(struct peripheral_input_slot));
+            peripheral_input_slots[i].sub.value_handle = 0;
+            peripheral_input_slots[i].sub.ccc_handle = 0;
+            peripheral_input_slots[i].sub.subscribe = NULL;
+            peripheral_input_slots[i].reg = 0;
+            peripheral_input_slots[i].reg_valid = false;
+            peripheral_input_slots[i].subscribe_pending = false;
+            peripheral_input_slots[i].subscribed = false;
+        }
+    }
+}
+
+static void release_unsubscribed_input_subs(struct bt_conn *conn) {
+    for (size_t i = 0; i < ARRAY_SIZE(peripheral_input_slots); i++) {
+        if (peripheral_input_slots[i].conn == conn && !peripheral_input_slots[i].subscribed &&
+            !peripheral_input_slots[i].subscribe_pending) {
+            peripheral_input_slots[i].conn = NULL;
+            peripheral_input_slots[i].sub.value_handle = 0;
+            peripheral_input_slots[i].sub.ccc_handle = 0;
+            peripheral_input_slots[i].sub.subscribe = NULL;
+            peripheral_input_slots[i].reg = 0;
+            peripheral_input_slots[i].reg_valid = false;
         }
     }
 }
@@ -191,6 +245,18 @@ struct peripheral_slot *peripheral_slot_for_conn(struct bt_conn *conn) {
     return &peripherals[idx];
 }
 
+/* VMK: bounded retry and readiness watchdog constants for GATT discovery,
+ * encryption, and CCC subscriptions after host or keyboard sleep/wake. */
+#define VMK_DISCOVER_RETRY_DELAY_MS 100U
+#define VMK_SUBSCRIBE_CHECK_DELAY_MS 1500U
+#define VMK_DISCOVER_RETRY_MAX 5U
+#define VMK_SCAN_RETRY_INITIAL_MS 100U
+#define VMK_SCAN_RETRY_MAX_MS 1000U
+
+static bool peripheral_slot_subscriptions_ready(const struct peripheral_slot *slot);
+static void schedule_discover_retry(uint32_t delay_ms);
+static void cancel_discover_retry_if_all_ready(void);
+
 int release_peripheral_slot(int index) {
     if (index < 0 || index >= ZMK_SPLIT_BLE_PERIPHERAL_COUNT) {
         return -EINVAL;
@@ -236,15 +302,27 @@ int release_peripheral_slot(int index) {
 
     // Clean up previously discovered handles;
     slot->subscribe_params.value_handle = 0;
+    slot->subscribe_params.ccc_handle = 0;
+    slot->subscribe_params.subscribe = NULL;
+    slot->pos_subscribe_pending = false;
+    slot->pos_subscribed = false;
     slot->run_behavior_handle = 0;
     slot->selected_physical_layout_handle = 0;
     slot->discover_retries = 0;
+    slot->discover_in_flight = false;
+#if ZMK_KEYMAP_HAS_SENSORS
+    slot->sensor_subscribe_params.value_handle = 0;
+    slot->sensor_subscribe_params.ccc_handle = 0;
+#endif /* ZMK_KEYMAP_HAS_SENSORS */
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
     slot->batt_lvl_subscribe_params.value_handle = 0;
+    slot->batt_lvl_subscribe_params.ccc_handle = 0;
 #endif /* IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING) */
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
     slot->update_hid_indicators = 0;
 #endif // IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
+
+    cancel_discover_retry_if_all_ready();
 
     return 0;
 }
@@ -335,6 +413,21 @@ static uint8_t peripheral_input_event_notify_cb(struct bt_conn *conn,
     if (!data) {
         LOG_DBG("[UNSUBSCRIBED]");
         params->value_handle = 0U;
+        params->ccc_handle = 0U;
+        for (size_t i = 0; i < ARRAY_SIZE(peripheral_input_slots); i++) {
+            if (&peripheral_input_slots[i].sub == params) {
+                peripheral_input_slots[i].conn = NULL;
+                peripheral_input_slots[i].subscribe_pending = false;
+                peripheral_input_slots[i].subscribed = false;
+                peripheral_input_slots[i].reg = 0;
+                peripheral_input_slots[i].reg_valid = false;
+                break;
+            }
+        }
+        struct peripheral_slot *slot = peripheral_slot_for_conn(conn);
+        if (slot != NULL && slot->state == PERIPHERAL_SLOT_STATE_CONNECTED) {
+            schedule_discover_retry(VMK_DISCOVER_RETRY_DELAY_MS);
+        }
         return BT_GATT_ITER_STOP;
     }
 
@@ -384,7 +477,13 @@ static uint8_t split_central_notify_func(struct bt_conn *conn,
 
     if (!data) {
         LOG_DBG("[UNSUBSCRIBED]");
+        slot->pos_subscribe_pending = false;
+        slot->pos_subscribed = false;
         params->value_handle = 0U;
+        params->ccc_handle = 0U;
+        if (slot->state == PERIPHERAL_SLOT_STATE_CONNECTED) {
+            schedule_discover_retry(VMK_DISCOVER_RETRY_DELAY_MS);
+        }
         return BT_GATT_ITER_STOP;
     }
 
@@ -504,7 +603,14 @@ static uint8_t split_central_battery_level_read_func(struct bt_conn *conn, uint8
 #endif /* IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING) */
 
 static int split_central_subscribe(struct bt_conn *conn, struct bt_gatt_subscribe_params *params) {
-    atomic_set(params->flags, BT_GATT_SUBSCRIBE_FLAG_NO_RESUB);
+    /* VMK: explicitly set VOLATILE | NO_RESUB via atomic_set_bit (upstream
+     * ZMK passed BT_GATT_SUBSCRIBE_FLAG_NO_RESUB as a value to atomic_set(),
+     * which accidentally set bit 0 only). Keeping VOLATILE ensures disconnect
+     * clears Zephyr's subscription entry so reconnect always writes the
+     * peripheral's CCC descriptor instead of returning -EALREADY. */
+    memset(params->flags, 0, sizeof(params->flags));
+    atomic_set_bit(params->flags, BT_GATT_SUBSCRIBE_FLAG_VOLATILE);
+    atomic_set_bit(params->flags, BT_GATT_SUBSCRIBE_FLAG_NO_RESUB);
     int err = bt_gatt_subscribe(conn, params);
     switch (err) {
     case -EALREADY:
@@ -520,6 +626,76 @@ static int split_central_subscribe(struct bt_conn *conn, struct bt_gatt_subscrib
 
     return err;
 }
+
+static void split_central_pos_subscribe_cb(struct bt_conn *conn, uint8_t err,
+                                           struct bt_gatt_subscribe_params *params) {
+    struct peripheral_slot *slot = peripheral_slot_for_conn(conn);
+    if (slot == NULL || &slot->subscribe_params != params) {
+        return;
+    }
+
+    slot->pos_subscribe_pending = false;
+
+    if (err) {
+        LOG_ERR("Position state CCC subscribe failed (err 0x%02x); scheduling retry", err);
+        slot->pos_subscribed = false;
+        params->value_handle = 0U;
+        params->ccc_handle = 0U;
+        schedule_discover_retry(VMK_DISCOVER_RETRY_DELAY_MS);
+        return;
+    }
+
+    slot->pos_subscribed = true;
+    if (peripheral_slot_subscriptions_ready(slot)) {
+        slot->discover_retries = 0;
+        slot->discover_in_flight = false;
+        cancel_discover_retry_if_all_ready();
+    }
+}
+
+#if IS_ENABLED(CONFIG_ZMK_INPUT_SPLIT)
+static void split_central_input_subscribe_cb(struct bt_conn *conn, uint8_t err,
+                                             struct bt_gatt_subscribe_params *params) {
+    struct peripheral_slot *slot = peripheral_slot_for_conn(conn);
+    for (size_t i = 0; i < ARRAY_SIZE(peripheral_input_slots); i++) {
+        if (&peripheral_input_slots[i].sub != params) {
+            continue;
+        }
+
+        if (peripheral_input_slots[i].conn != NULL && peripheral_input_slots[i].conn != conn) {
+            return;
+        }
+
+        peripheral_input_slots[i].subscribe_pending = false;
+
+        if (err) {
+            LOG_ERR("Input split CCC subscribe failed (err 0x%02x); scheduling retry", err);
+            peripheral_input_slots[i].conn = NULL;
+            peripheral_input_slots[i].subscribed = false;
+            peripheral_input_slots[i].reg = 0;
+            peripheral_input_slots[i].reg_valid = false;
+            params->value_handle = 0U;
+            params->ccc_handle = 0U;
+            if (slot != NULL && slot->state == PERIPHERAL_SLOT_STATE_CONNECTED) {
+                schedule_discover_retry(VMK_DISCOVER_RETRY_DELAY_MS);
+            }
+            return;
+        }
+
+        if (peripheral_input_slots[i].conn != conn) {
+            return;
+        }
+
+        peripheral_input_slots[i].subscribed = true;
+        if (slot != NULL && peripheral_slot_subscriptions_ready(slot)) {
+            slot->discover_retries = 0;
+            slot->discover_in_flight = false;
+            cancel_discover_retry_if_all_ready();
+        }
+        return;
+    }
+}
+#endif // IS_ENABLED(CONFIG_ZMK_INPUT_SPLIT)
 
 static int update_peripheral_selected_layout(struct peripheral_slot *slot, uint8_t layout_idx) {
     if (slot->state != PERIPHERAL_SLOT_STATE_CONNECTED) {
@@ -588,12 +764,33 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
         if (bt_uuid_cmp(chrc_uuid, BT_UUID_DECLARE_128(ZMK_SPLIT_BT_CHAR_POSITION_STATE_UUID)) ==
             0) {
             LOG_DBG("Found position state characteristic");
-            slot->subscribe_params.disc_params = &slot->sub_discover_params;
-            slot->subscribe_params.end_handle = slot->discover_params.end_handle;
-            slot->subscribe_params.value_handle = bt_gatt_attr_value_handle(attr);
-            slot->subscribe_params.notify = split_central_notify_func;
-            slot->subscribe_params.value = BT_GATT_CCC_NOTIFY;
-            split_central_subscribe(conn, &slot->subscribe_params);
+            if (!slot->pos_subscribed && !slot->pos_subscribe_pending) {
+                slot->subscribe_params.disc_params = &slot->pos_sub_discover_params;
+                slot->subscribe_params.end_handle = slot->discover_params.end_handle;
+                slot->subscribe_params.value_handle = bt_gatt_attr_value_handle(attr);
+                slot->subscribe_params.ccc_handle = 0U;
+                slot->subscribe_params.notify = split_central_notify_func;
+                slot->subscribe_params.subscribe = split_central_pos_subscribe_cb;
+                slot->subscribe_params.value = BT_GATT_CCC_NOTIFY;
+                int err = split_central_subscribe(conn, &slot->subscribe_params);
+                if (err == 0) {
+                    slot->pos_subscribe_pending = true;
+                } else if (err == -EALREADY) {
+                    slot->pos_subscribe_pending = false;
+                    slot->pos_subscribed = true;
+                    if (peripheral_slot_subscriptions_ready(slot)) {
+                        slot->discover_retries = 0;
+                        slot->discover_in_flight = false;
+                        cancel_discover_retry_if_all_ready();
+                    }
+                } else if (err < 0) {
+                    slot->pos_subscribe_pending = false;
+                    slot->pos_subscribed = false;
+                    slot->subscribe_params.value_handle = 0U;
+                    slot->subscribe_params.ccc_handle = 0U;
+                    schedule_discover_retry(VMK_DISCOVER_RETRY_DELAY_MS);
+                }
+            }
 #if ZMK_KEYMAP_HAS_SENSORS
         } else if (bt_uuid_cmp(chrc_uuid,
                                BT_UUID_DECLARE_128(ZMK_SPLIT_BT_CHAR_SENSOR_STATE_UUID)) == 0) {
@@ -601,9 +798,10 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
             slot->discover_params.start_handle = attr->handle + 2;
             slot->discover_params.type = BT_GATT_DISCOVER_CHARACTERISTIC;
 
-            slot->sensor_subscribe_params.disc_params = &slot->sub_discover_params;
+            slot->sensor_subscribe_params.disc_params = &slot->sensor_sub_discover_params;
             slot->sensor_subscribe_params.end_handle = slot->discover_params.end_handle;
             slot->sensor_subscribe_params.value_handle = bt_gatt_attr_value_handle(attr);
+            slot->sensor_subscribe_params.ccc_handle = 0U;
             slot->sensor_subscribe_params.notify = split_central_sensor_notify_func;
             slot->sensor_subscribe_params.value = BT_GATT_CCC_NOTIFY;
             split_central_subscribe(conn, &slot->sensor_subscribe_params);
@@ -612,21 +810,26 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
         } else if (bt_uuid_cmp(chrc_uuid, BT_UUID_DECLARE_128(ZMK_SPLIT_BT_INPUT_EVENT_UUID)) ==
                    0) {
             LOG_DBG("Found an input characteristic");
-            struct peripheral_input_slot *input_slot;
-            int ret = reserve_next_open_input_slot(&input_slot, conn);
-            if (ret < 0) {
-                LOG_WRN("No available slot for peripheral input subscriptions (%d)", ret);
-
-                slot->discover_params.uuid = NULL;
-                slot->discover_params.start_handle = attr->handle + 1;
-                slot->discover_params.type = BT_GATT_DISCOVER_CHARACTERISTIC;
+            uint16_t val_handle = bt_gatt_attr_value_handle(attr);
+            if (find_active_input_slot_by_handle(conn, val_handle) != NULL) {
+                LOG_DBG("Input characteristic handle %u already subscribed or pending", val_handle);
             } else {
-                LOG_DBG("Reserved a slot for the input subscription");
-                input_slot->sub.value_handle = bt_gatt_attr_value_handle(attr);
+                struct peripheral_input_slot *input_slot;
+                int ret = reserve_next_open_input_slot(&input_slot, conn);
+                if (ret < 0) {
+                    LOG_WRN("No available slot for peripheral input subscriptions (%d)", ret);
 
-                slot->discover_params.uuid = gatt_ccc_uuid;
-                slot->discover_params.start_handle = attr->handle;
-                slot->discover_params.type = BT_GATT_DISCOVER_STD_CHAR_DESC;
+                    slot->discover_params.uuid = NULL;
+                    slot->discover_params.start_handle = attr->handle + 1;
+                    slot->discover_params.type = BT_GATT_DISCOVER_CHARACTERISTIC;
+                } else {
+                    LOG_DBG("Reserved a slot for the input subscription");
+                    input_slot->sub.value_handle = val_handle;
+
+                    slot->discover_params.uuid = gatt_ccc_uuid;
+                    slot->discover_params.start_handle = attr->handle;
+                    slot->discover_params.type = BT_GATT_DISCOVER_STD_CHAR_DESC;
+                }
             }
 #endif // IS_ENABLED(CONFIG_ZMK_INPUT_SPLIT)
         } else if (bt_uuid_cmp(chrc_uuid,
@@ -650,12 +853,15 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
         } else if (!bt_uuid_cmp(((struct bt_gatt_chrc *)attr->user_data)->uuid,
                                 BT_UUID_BAS_BATTERY_LEVEL)) {
             LOG_DBG("Found battery level characteristics");
-            slot->batt_lvl_subscribe_params.disc_params = &slot->sub_discover_params;
-            slot->batt_lvl_subscribe_params.end_handle = slot->discover_params.end_handle;
-            slot->batt_lvl_subscribe_params.value_handle = bt_gatt_attr_value_handle(attr);
-            slot->batt_lvl_subscribe_params.notify = split_central_battery_level_notify_func;
-            slot->batt_lvl_subscribe_params.value = BT_GATT_CCC_NOTIFY;
-            split_central_subscribe(conn, &slot->batt_lvl_subscribe_params);
+            if (!slot->batt_lvl_subscribe_params.value_handle) {
+                slot->batt_lvl_subscribe_params.disc_params = &slot->batt_sub_discover_params;
+                slot->batt_lvl_subscribe_params.end_handle = slot->discover_params.end_handle;
+                slot->batt_lvl_subscribe_params.value_handle = bt_gatt_attr_value_handle(attr);
+                slot->batt_lvl_subscribe_params.ccc_handle = 0U;
+                slot->batt_lvl_subscribe_params.notify = split_central_battery_level_notify_func;
+                slot->batt_lvl_subscribe_params.value = BT_GATT_CCC_NOTIFY;
+                split_central_subscribe(conn, &slot->batt_lvl_subscribe_params);
+            }
 
             slot->batt_lvl_read_params.func = split_central_battery_level_read_func;
             slot->batt_lvl_read_params.handle_count = 1;
@@ -695,11 +901,31 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
             } else {
                 LOG_DBG("Found pending input slot");
                 input_slot->reg = cpf->description;
+                input_slot->reg_valid = true;
                 input_slot->sub.notify = peripheral_input_event_notify_cb;
+                input_slot->sub.subscribe = split_central_input_subscribe_cb;
                 input_slot->sub.value = BT_GATT_CCC_NOTIFY;
                 int err = split_central_subscribe(conn, &input_slot->sub);
-                if (err < 0) {
+                if (err == 0) {
+                    input_slot->subscribe_pending = true;
+                } else if (err == -EALREADY) {
+                    input_slot->subscribe_pending = false;
+                    input_slot->subscribed = true;
+                    if (peripheral_slot_subscriptions_ready(slot)) {
+                        slot->discover_retries = 0;
+                        slot->discover_in_flight = false;
+                        cancel_discover_retry_if_all_ready();
+                    }
+                } else if (err < 0) {
                     LOG_WRN("Failed to subscribe to input notifications %d", err);
+                    input_slot->conn = NULL;
+                    input_slot->subscribe_pending = false;
+                    input_slot->subscribed = false;
+                    input_slot->reg = 0;
+                    input_slot->reg_valid = false;
+                    input_slot->sub.value_handle = 0U;
+                    input_slot->sub.ccc_handle = 0U;
+                    schedule_discover_retry(VMK_DISCOVER_RETRY_DELAY_MS);
                 }
             }
 
@@ -739,15 +965,20 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
 static uint8_t split_central_service_discovery_func(struct bt_conn *conn,
                                                     const struct bt_gatt_attr *attr,
                                                     struct bt_gatt_discover_params *params) {
+    struct peripheral_slot *slot = peripheral_slot_for_conn(conn);
+
     if (!attr) {
         LOG_DBG("Discover complete");
         (void)memset(params, 0, sizeof(*params));
+        if (slot != NULL && slot->state == PERIPHERAL_SLOT_STATE_CONNECTED &&
+            !peripheral_slot_subscriptions_ready(slot)) {
+            schedule_discover_retry(VMK_DISCOVER_RETRY_DELAY_MS);
+        }
         return BT_GATT_ITER_STOP;
     }
 
     LOG_DBG("[ATTRIBUTE] handle %u", attr->handle);
 
-    struct peripheral_slot *slot = peripheral_slot_for_conn(conn);
     if (slot == NULL) {
         LOG_ERR("No peripheral state found for connection");
         return BT_GATT_ITER_STOP;
@@ -767,20 +998,62 @@ static uint8_t split_central_service_discovery_func(struct bt_conn *conn,
     int err = bt_gatt_discover(conn, &slot->discover_params);
     if (err) {
         LOG_ERR("Failed to start discovering split service characteristics (err %d)", err);
+        schedule_discover_retry(VMK_DISCOVER_RETRY_DELAY_MS);
     }
     return BT_GATT_ITER_STOP;
 }
 
-/* VMK: bounded retry helpers for transient GATT discovery and LE scan
- * failures after host or keyboard sleep/wake transitions. */
-#define VMK_DISCOVER_RETRY_DELAY_MS 100U
-#define VMK_DISCOVER_RETRY_MAX 5U
-#define VMK_SCAN_RETRY_INITIAL_MS 100U
-#define VMK_SCAN_RETRY_MAX_MS 1000U
-
 static uint32_t scan_retry_delay_ms = VMK_SCAN_RETRY_INITIAL_MS;
 
 static void split_central_process_connection(struct bt_conn *conn);
+
+static bool peripheral_slot_subscriptions_ready(const struct peripheral_slot *slot) {
+    if (slot == NULL || slot->state != PERIPHERAL_SLOT_STATE_CONNECTED || slot->conn == NULL) {
+        return false;
+    }
+    if (!slot->pos_subscribed || !slot->subscribe_params.value_handle) {
+        return false;
+    }
+#if IS_ENABLED(CONFIG_ZMK_INPUT_SPLIT)
+    size_t ready_inputs = 0;
+    for (size_t i = 0; i < ARRAY_SIZE(peripheral_input_slots); i++) {
+        if (peripheral_input_slots[i].conn == slot->conn) {
+            if (input_slot_is_pending(i) || !peripheral_input_slots[i].subscribed) {
+                return false;
+            }
+            ready_inputs++;
+        }
+    }
+    if (ZMK_SPLIT_BLE_PERIPHERAL_COUNT == 1 &&
+        ready_inputs < ARRAY_SIZE(peripheral_input_slots)) {
+        return false;
+    }
+#endif // IS_ENABLED(CONFIG_ZMK_INPUT_SPLIT)
+    return true;
+}
+
+static bool peripheral_slot_has_missing_subscriptions(const struct peripheral_slot *slot) {
+    if (slot == NULL || slot->state != PERIPHERAL_SLOT_STATE_CONNECTED || slot->conn == NULL) {
+        return false;
+    }
+    if (!slot->pos_subscribed && !slot->pos_subscribe_pending) {
+        return true;
+    }
+#if IS_ENABLED(CONFIG_ZMK_INPUT_SPLIT)
+    size_t active_inputs = 0;
+    for (size_t i = 0; i < ARRAY_SIZE(peripheral_input_slots); i++) {
+        if (peripheral_input_slots[i].conn == slot->conn &&
+            (peripheral_input_slots[i].subscribed || peripheral_input_slots[i].subscribe_pending)) {
+            active_inputs++;
+        }
+    }
+    if (ZMK_SPLIT_BLE_PERIPHERAL_COUNT == 1 &&
+        active_inputs < ARRAY_SIZE(peripheral_input_slots)) {
+        return true;
+    }
+#endif // IS_ENABLED(CONFIG_ZMK_INPUT_SPLIT)
+    return false;
+}
 
 static void discover_retry_work_cb(struct k_work *work) {
     ARG_UNUSED(work);
@@ -792,13 +1065,43 @@ static void discover_retry_work_cb(struct k_work *work) {
     for (int i = 0; i < ZMK_SPLIT_BLE_PERIPHERAL_COUNT; i++) {
         struct peripheral_slot *slot = &peripherals[i];
         if (slot->state == PERIPHERAL_SLOT_STATE_CONNECTED && slot->conn != NULL &&
-            !slot->subscribe_params.value_handle) {
+            !peripheral_slot_subscriptions_ready(slot)) {
+            if (slot->discover_in_flight) {
+                slot->discover_in_flight = false;
+                if (slot->discover_retries >= VMK_DISCOVER_RETRY_MAX) {
+                    LOG_ERR("Peripheral subscriptions incomplete after retries; disconnecting to "
+                            "recover");
+                    (void)bt_conn_disconnect(slot->conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
+                    continue;
+                }
+                slot->discover_retries++;
+            }
             split_central_process_connection(slot->conn);
         }
     }
 }
 
 static K_WORK_DELAYABLE_DEFINE(discover_retry_work, discover_retry_work_cb);
+
+static void schedule_discover_retry(uint32_t delay_ms) {
+    if (!is_enabled) {
+        return;
+    }
+
+    (void)k_work_reschedule(&discover_retry_work, K_MSEC(delay_ms));
+}
+
+static void cancel_discover_retry_if_all_ready(void) {
+    for (int i = 0; i < ZMK_SPLIT_BLE_PERIPHERAL_COUNT; i++) {
+        struct peripheral_slot *slot = &peripherals[i];
+        if (slot->state == PERIPHERAL_SLOT_STATE_CONNECTED && slot->conn != NULL &&
+            !peripheral_slot_subscriptions_ready(slot)) {
+            return;
+        }
+    }
+
+    (void)k_work_cancel_delayable(&discover_retry_work);
+}
 
 static void scan_retry_work_cb(struct k_work *work) {
     ARG_UNUSED(work);
@@ -845,26 +1148,37 @@ static void split_central_process_connection(struct bt_conn *conn) {
         return;
     }
 
-    if (!slot->subscribe_params.value_handle) {
-        slot->discover_params.uuid = &split_service_uuid.uuid;
-        slot->discover_params.func = split_central_service_discovery_func;
-        slot->discover_params.start_handle = 0x0001;
-        slot->discover_params.end_handle = 0xffff;
-        slot->discover_params.type = BT_GATT_DISCOVER_PRIMARY;
-
-        err = bt_gatt_discover(slot->conn, &slot->discover_params);
-        if (err) {
-            LOG_ERR("Discover failed(err %d)", err);
-            if (slot->discover_retries < VMK_DISCOVER_RETRY_MAX) {
-                slot->discover_retries++;
-                (void)k_work_reschedule(&discover_retry_work, K_MSEC(VMK_DISCOVER_RETRY_DELAY_MS));
-            } else {
-                LOG_ERR("Discovery exhausted retries; disconnecting peripheral to recover");
-                (void)bt_conn_disconnect(slot->conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
-            }
-            return;
+    if (!peripheral_slot_subscriptions_ready(slot)) {
+        if (!slot->pos_subscribed && !slot->pos_subscribe_pending) {
+            slot->subscribe_params.value_handle = 0U;
+            slot->subscribe_params.ccc_handle = 0U;
         }
-        slot->discover_retries = 0;
+#if IS_ENABLED(CONFIG_ZMK_INPUT_SPLIT)
+        release_unsubscribed_input_subs(conn);
+#endif
+        if (peripheral_slot_has_missing_subscriptions(slot)) {
+            slot->discover_params.uuid = &split_service_uuid.uuid;
+            slot->discover_params.func = split_central_service_discovery_func;
+            slot->discover_params.start_handle = 0x0001;
+            slot->discover_params.end_handle = 0xffff;
+            slot->discover_params.type = BT_GATT_DISCOVER_PRIMARY;
+
+            err = bt_gatt_discover(slot->conn, &slot->discover_params);
+            if (err) {
+                slot->discover_in_flight = false;
+                LOG_ERR("Discover failed(err %d)", err);
+                if (slot->discover_retries < VMK_DISCOVER_RETRY_MAX) {
+                    slot->discover_retries++;
+                    schedule_discover_retry(VMK_DISCOVER_RETRY_DELAY_MS);
+                } else {
+                    LOG_ERR("Discovery exhausted retries; disconnecting peripheral to recover");
+                    (void)bt_conn_disconnect(slot->conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
+                }
+                return;
+            }
+        }
+        slot->discover_in_flight = true;
+        schedule_discover_retry(VMK_SUBSCRIBE_CHECK_DELAY_MS);
     }
 
     struct bt_conn_info info;
@@ -1060,6 +1374,15 @@ static void split_central_connected(struct bt_conn *conn, uint8_t conn_err) {
     LOG_DBG("Connected: %s", addr);
 
     confirm_peripheral_slot_conn(conn);
+    /* VMK: proactively elevate split link to BT_SECURITY_L2 so encrypted
+     * position_state and input_event CCC writes/notifications never stall
+     * behind an unencrypted BAS read that makes the monitor look connected. */
+    if (bt_conn_get_security(conn) < BT_SECURITY_L2) {
+        int sec_err = bt_conn_set_security(conn, BT_SECURITY_L2);
+        if (sec_err < 0 && sec_err != -EALREADY && sec_err != -EBUSY) {
+            LOG_WRN("Failed to request L2 security for peripheral (%d)", sec_err);
+        }
+    }
     split_central_process_connection(conn);
     k_work_submit(&notify_status_work);
 }
@@ -1110,21 +1433,32 @@ static void split_central_disconnected(struct bt_conn *conn, uint8_t reason) {
 static void split_central_security_changed(struct bt_conn *conn, bt_security_t level,
                                            enum bt_security_err err) {
     struct peripheral_slot *slot = peripheral_slot_for_conn(conn);
-    if (!slot || !slot->selected_physical_layout_handle) {
+    if (!slot) {
         return;
     }
 
     if (err > 0) {
-        LOG_DBG("Skipping updating the physical layout for peripheral with security error");
+        LOG_WRN("Peripheral security failed (err %d)", err);
+        if (slot->state == PERIPHERAL_SLOT_STATE_CONNECTED &&
+            !peripheral_slot_subscriptions_ready(slot)) {
+            schedule_discover_retry(VMK_DISCOVER_RETRY_DELAY_MS);
+        }
         return;
     }
 
     if (level < BT_SECURITY_L2) {
-        LOG_DBG("Skipping updating the physical layout for peripheral with insufficient security");
+        LOG_DBG("Skipping peripheral updates with insufficient security");
         return;
     }
 
-    k_work_submit(&update_peripherals_selected_layouts_work);
+    if (slot->selected_physical_layout_handle) {
+        k_work_submit(&update_peripherals_selected_layouts_work);
+    }
+
+    if (slot->state == PERIPHERAL_SLOT_STATE_CONNECTED &&
+        !peripheral_slot_subscriptions_ready(slot) && !slot->discover_in_flight) {
+        schedule_discover_retry(VMK_DISCOVER_RETRY_DELAY_MS);
+    }
 }
 
 static struct bt_conn_cb conn_callbacks = {

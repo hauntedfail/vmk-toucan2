@@ -10,6 +10,41 @@ The firmware does not report its version; identify an image by the SHA-256 of
 its UF2 (`dist/*.uf2.sha256`). The macOS helper in `host/macos` carries the
 version of the release it was added or changed in.
 
+## 1.11.3 (2026-12-03)
+
+Eliminate silent-right-input zombie links after sleep wake where the central
+display shows the right half as connected (via an unencrypted Battery Service
+read) while key and trackpad notifications remain inactive until reboot.
+
+- **Proactively elevate split link security to `BT_SECURITY_L2`** (left half,
+  `src/split_bt_central_vmk.c`): call `bt_conn_set_security(conn, BT_SECURITY_L2)`
+  in `split_central_connected()` when below L2 so encrypted `position_state` and
+  `input_event` CCC writes/notifications do not stall behind an unencrypted BAS
+  read, and retrigger pending subscriptions on `security_changed()`.
+- **Eliminate `sub_discover_params` aliasing and fix subscribe flags** (left
+  half, `src/split_bt_central_vmk.c`): give `subscribe_params`,
+  `batt_lvl_subscribe_params`, and `sensor_subscribe_params` dedicated
+  `bt_gatt_discover_params` structs (BAS precedes `split_svc` in `toucan_right`'s
+  GATT table), clear `ccc_handle` on slot release, and explicitly set both
+  `BT_GATT_SUBSCRIBE_FLAG_VOLATILE` and `BT_GATT_SUBSCRIBE_FLAG_NO_RESUB` via
+  `atomic_set_bit()` so every reconnect actively writes CCC descriptors.
+- **Verify confirmed CCC subscriptions with a readiness watchdog** (left half,
+  `src/split_bt_central_vmk.c`): attach `split_central_pos_subscribe_cb` and
+  `split_central_input_subscribe_cb` completion callbacks, fix `input_slot_is_pending()`
+  for `trackpad_split@0` (`reg = 0` via explicit `reg_valid`), preserve in-flight
+  pending subscribe parameters (`pos_subscribe_pending` / `subscribe_pending`)
+  across sibling recovery retries, and arm a 1500 ms readiness watchdog
+  (`discover_retry_work`) that retries missing/failed subscriptions up to
+  `VMK_DISCOVER_RETRY_MAX` times and disconnects a wedged link so both halves
+  cleanly reconnect.
+- Expanded `tests/split-reconnect/test_split_bt_central.c` from 4 to 10 cases
+  and added ELF symbol checks for `split_central_pos_subscribe_cb` /
+  `split_central_input_subscribe_cb` in `scripts/verify-build.sh`.
+- Left UF2: SHA-256
+  `593357e806c64ea656bd7ee6601605f928bfe34b3bd61aa5f0d9c1593a39ffe1`.
+- Right UF2: unchanged from 1.11.2, SHA-256
+  `0632b378acb948ca0aa91dda6a7a03bb16acc34e618e1231e51c94b1472a33a8`.
+
 ## 1.11.2 (2026-11-30)
 
 Split BLE reconnect hardening across both halves to eliminate right-half

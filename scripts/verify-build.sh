@@ -256,7 +256,9 @@ if central:
           and int(config.get("CONFIG_BT_L2CAP_TX_BUF_COUNT", "0")) >= 16
           and int(config.get("CONFIG_BT_CONN_TX_MAX", "0")) >= 16)
     check("split central reconnect retry handlers present in ELF",
-          "scan_retry_work_cb" in defined and "discover_retry_work_cb" in defined)
+          "scan_retry_work_cb" in defined and "discover_retry_work_cb" in defined
+          and "split_central_pos_subscribe_cb" in defined
+          and "split_central_input_subscribe_cb" in defined)
     check(
         "Ctrl/GUI swap state is kept per endpoint on the central half",
         "cg_toggle_endpoint_states" in defined and "cg_toggle_endpoint_states_known" in defined,
