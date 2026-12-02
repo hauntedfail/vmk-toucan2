@@ -31,15 +31,17 @@ read) while key and trackpad notifications remain inactive until reboot.
 - **Verify confirmed CCC subscriptions with a readiness watchdog** (left half,
   `src/split_bt_central_vmk.c`): attach `split_central_pos_subscribe_cb` and
   `split_central_input_subscribe_cb` completion callbacks, fix `input_slot_is_pending()`
-  for `trackpad_split@0` (`reg = 0` via explicit `reg_valid`), and arm a 1500 ms
-  readiness watchdog (`discover_retry_work`) that retries missing/failed
-  subscriptions up to `VMK_DISCOVER_RETRY_MAX` times and disconnects a wedged
-  link so both halves cleanly reconnect.
-- Expanded `tests/split-reconnect/test_split_bt_central.c` from 4 to 8 cases
+  for `trackpad_split@0` (`reg = 0` via explicit `reg_valid`), preserve in-flight
+  pending subscribe parameters (`pos_subscribe_pending` / `subscribe_pending`)
+  across sibling recovery retries, and arm a 1500 ms readiness watchdog
+  (`discover_retry_work`) that retries missing/failed subscriptions up to
+  `VMK_DISCOVER_RETRY_MAX` times and disconnects a wedged link so both halves
+  cleanly reconnect.
+- Expanded `tests/split-reconnect/test_split_bt_central.c` from 4 to 10 cases
   and added ELF symbol checks for `split_central_pos_subscribe_cb` /
   `split_central_input_subscribe_cb` in `scripts/verify-build.sh`.
 - Left UF2: SHA-256
-  `930037dd40dfd216173f36e9c4bbf76aac6bc5ac090665c1ae95878a541cfb8a`.
+  `593357e806c64ea656bd7ee6601605f928bfe34b3bd61aa5f0d9c1593a39ffe1`.
 - Right UF2: unchanged from 1.11.2, SHA-256
   `0632b378acb948ca0aa91dda6a7a03bb16acc34e618e1231e51c94b1472a33a8`.
 

@@ -522,6 +522,94 @@ static void test_security_changed_triggers_retry_when_not_ready(void) {
     CHECK(discover_retry_work.delay_ms == VMK_SUBSCRIBE_CHECK_DELAY_MS);
 }
 
+static void test_pending_subscriptions_survive_sibling_retry_without_mutation(void) {
+    reset_state();
+    struct bt_conn right_conn = {.role = BT_CONN_ROLE_CENTRAL, .ref = 1};
+    peripherals[0].state = PERIPHERAL_SLOT_STATE_CONNECTING;
+    peripherals[0].conn = &right_conn;
+
+    split_central_connected(&right_conn, 0);
+    feed_bas_pos_and_input_chrcs(&right_conn);
+    CHECK(peripherals[0].pos_subscribe_pending);
+    CHECK(peripheral_input_slots[0].subscribe_pending);
+
+    /* Case A: input CCC fails while position CCC is still pending.
+     * Recovery must NOT clear position subscribe_params and must only re-subscribe input. */
+    uint16_t orig_pos_handle = peripherals[0].subscribe_params.value_handle;
+    peripheral_input_slots[0].sub.subscribe(&right_conn, 0x05, &peripheral_input_slots[0].sub);
+    CHECK(!peripheral_input_slots[0].subscribe_pending);
+    CHECK(peripheral_input_slots[0].conn == NULL);
+    CHECK(peripherals[0].pos_subscribe_pending);
+    CHECK(discover_retry_work.pending);
+
+    int subs_before = gatt_subscribe_calls;
+    run_delayable(&discover_retry_work);
+    CHECK(gatt_discover_calls == 2);
+    /* Pending position subscribe params remained intact across recovery. */
+    CHECK(peripherals[0].pos_subscribe_pending);
+    CHECK(peripherals[0].subscribe_params.value_handle == orig_pos_handle);
+    feed_bas_pos_and_input_chrcs(&right_conn);
+    /* Only input was re-subscribed; pending position subscription was not re-issued. */
+    CHECK(gatt_subscribe_calls == subs_before + 1);
+    CHECK(peripheral_input_slots[0].subscribe_pending);
+
+    /* Case B: position CCC fails while new input CCC is still pending.
+     * Recovery must NOT release the pending input slot and must only re-subscribe position. */
+    uint16_t orig_in_handle = peripheral_input_slots[0].sub.value_handle;
+    uint16_t orig_in_ccc = peripheral_input_slots[0].sub.ccc_handle;
+    peripherals[0].subscribe_params.subscribe(&right_conn, 0x05, &peripherals[0].subscribe_params);
+    CHECK(!peripherals[0].pos_subscribe_pending);
+    CHECK(peripheral_input_slots[0].subscribe_pending);
+
+    subs_before = gatt_subscribe_calls;
+    run_delayable(&discover_retry_work);
+    CHECK(gatt_discover_calls == 3);
+    /* Pending input slot remained owned and untouched across recovery. */
+    CHECK(peripheral_input_slots[0].conn == &right_conn);
+    CHECK(peripheral_input_slots[0].subscribe_pending);
+    CHECK(peripheral_input_slots[0].sub.value_handle == orig_in_handle);
+    CHECK(peripheral_input_slots[0].sub.ccc_handle == orig_in_ccc);
+    feed_bas_pos_and_input_chrcs(&right_conn);
+    CHECK(gatt_subscribe_calls == subs_before + 1);
+    CHECK(peripherals[0].pos_subscribe_pending);
+
+    /* Late callbacks confirm both subscriptions cleanly. */
+    peripheral_input_slots[0].sub.subscribe(&right_conn, 0, &peripheral_input_slots[0].sub);
+    peripherals[0].subscribe_params.subscribe(&right_conn, 0, &peripherals[0].subscribe_params);
+    CHECK(!peripherals[0].pos_subscribe_pending);
+    CHECK(!peripheral_input_slots[0].subscribe_pending);
+    CHECK(peripheral_slot_subscriptions_ready(&peripherals[0]));
+    CHECK(!discover_retry_work.pending);
+    CHECK(disconnect_calls == 0);
+}
+
+static void test_stalled_pending_subscriptions_wait_without_rediscovery_then_disconnect(void) {
+    reset_state();
+    struct bt_conn right_conn = {.role = BT_CONN_ROLE_CENTRAL, .ref = 1};
+    peripherals[0].state = PERIPHERAL_SLOT_STATE_CONNECTING;
+    peripherals[0].conn = &right_conn;
+
+    split_central_connected(&right_conn, 0);
+    feed_bas_pos_and_input_chrcs(&right_conn);
+    CHECK(gatt_discover_calls == 1);
+    CHECK(peripherals[0].pos_subscribe_pending);
+    CHECK(peripheral_input_slots[0].subscribe_pending);
+
+    /* Both CCC writes stall indefinitely: watchdog must not mutate params or spam
+     * bt_gatt_discover, and must disconnect once VMK_DISCOVER_RETRY_MAX expires. */
+    for (unsigned i = 0; i < VMK_DISCOVER_RETRY_MAX; i++) {
+        run_delayable(&discover_retry_work);
+        CHECK(gatt_discover_calls == 1);
+        CHECK(peripherals[0].pos_subscribe_pending);
+        CHECK(peripheral_input_slots[0].subscribe_pending);
+        CHECK(disconnect_calls == 0);
+        CHECK(discover_retry_work.pending);
+    }
+    run_delayable(&discover_retry_work);
+    CHECK(disconnect_calls == 1);
+    CHECK(last_disconnected == &right_conn);
+}
+
 int main(void) {
     test_host_disconnect_does_not_emit_oob_battery_event();
     test_scan_start_failure_retries_and_omits_duplicate_filter();
@@ -531,11 +619,13 @@ int main(void) {
     test_bas_read_succeeds_but_pos_ccc_fails_retries_and_disconnects();
     test_watchdog_recovers_missing_input_subscription_without_resubscribing_pos();
     test_security_changed_triggers_retry_when_not_ready();
+    test_pending_subscriptions_survive_sibling_retry_without_mutation();
+    test_stalled_pending_subscriptions_wait_without_rediscovery_then_disconnect();
 
     if (failures != 0) {
         fprintf(stderr, "%d split central reconnect check(s) failed\n", failures);
         return 1;
     }
-    printf("PASS: split BLE central reconnect hardening (8 cases)\n");
+    printf("PASS: split BLE central reconnect hardening (10 cases)\n");
     return 0;
 }
