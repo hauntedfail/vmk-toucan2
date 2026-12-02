@@ -169,16 +169,22 @@ int k_work_cancel_delayable(struct k_work_delayable *dwork);
 #define BT_GATT_DISCOVER_CHARACTERISTIC 2
 #define BT_GATT_DISCOVER_STD_CHAR_DESC 4
 #define BT_GATT_CCC_NOTIFY 0x0001
+#define BT_GATT_SUBSCRIBE_FLAG_VOLATILE 0
 #define BT_GATT_SUBSCRIBE_FLAG_NO_RESUB 1
+#define BT_SECURITY_L1 1
 #define BT_SECURITY_L2 2
 
 typedef long atomic_t;
 static inline void atomic_set(atomic_t *target, atomic_t value) { *target = value; }
+static inline void atomic_set_bit(atomic_t *target, int bit) { *target |= (atomic_t)BIT(bit); }
+static inline bool atomic_test_bit(const atomic_t *target, int bit) {
+    return ((*target) & (atomic_t)BIT(bit)) != 0;
+}
 
 #define BT_DATA_BYTES(t, ...) {.type = (t)}
 
 typedef uint8_t bt_security_t;
-enum bt_security_err { BT_SECURITY_ERR_SUCCESS = 0 };
+enum bt_security_err { BT_SECURITY_ERR_SUCCESS = 0, BT_SECURITY_ERR_AUTH_FAIL = 1 };
 
 typedef struct {
     uint8_t type;
@@ -220,7 +226,18 @@ static const struct bt_uuid _uuid_bas = {3};
 #define BT_UUID_BAS_BATTERY_LEVEL (&_uuid_bas)
 
 static inline int bt_uuid_cmp(const struct bt_uuid *u1, const struct bt_uuid *u2) {
-    return (u1 == u2) ? 0 : 1;
+    if (u1 == u2) {
+        return 0;
+    }
+    if (!u1 || !u2 || u1->type != u2->type) {
+        return 1;
+    }
+    if (u1->type == 2) {
+        const struct bt_uuid_128 *a = (const struct bt_uuid_128 *)u1;
+        const struct bt_uuid_128 *b = (const struct bt_uuid_128 *)u2;
+        return memcmp(a->val, b->val, sizeof(a->val));
+    }
+    return 1;
 }
 static inline bool bt_uuid_create(struct bt_uuid *uuid, const uint8_t *data, uint8_t data_len) {
     ARG_UNUSED(uuid);
@@ -322,8 +339,11 @@ struct bt_gatt_subscribe_params;
 typedef uint8_t (*bt_gatt_notify_func_t)(struct bt_conn *conn,
                                          struct bt_gatt_subscribe_params *params, const void *data,
                                          uint16_t length);
+typedef void (*bt_gatt_subscribe_func_t)(struct bt_conn *conn, uint8_t err,
+                                         struct bt_gatt_subscribe_params *params);
 struct bt_gatt_subscribe_params {
     bt_gatt_notify_func_t notify;
+    bt_gatt_subscribe_func_t subscribe;
     struct bt_gatt_discover_params *disc_params;
     uint16_t value_handle;
     uint16_t ccc_handle;
@@ -369,6 +389,7 @@ int bt_conn_auth_info_cb_register(struct bt_conn_auth_info_cb *cb);
 const bt_addr_le_t *bt_conn_get_dst(const struct bt_conn *conn);
 int bt_conn_get_info(const struct bt_conn *conn, struct bt_conn_info *info);
 bt_security_t bt_conn_get_security(const struct bt_conn *conn);
+int bt_conn_set_security(struct bt_conn *conn, bt_security_t sec);
 void bt_conn_unref(struct bt_conn *conn);
 int bt_conn_disconnect(struct bt_conn *conn, uint8_t reason);
 void bt_conn_foreach(int type, void (*func)(struct bt_conn *conn, void *data), void *data);
