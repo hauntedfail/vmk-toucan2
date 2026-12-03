@@ -20,11 +20,15 @@
  *  3. Release the reserved CONNECTING slot if stop_scanning() fails in
  *     split_central_eir_found() and treat -EALREADY from bt_le_scan_stop()
  *     as non-fatal.
- *  4. Request BT_SECURITY_L2 proactively on peripheral connect, use dedicated
- *     bt_gatt_discover_params per subscription (eliminating BAS vs split
- *     position_state CCC discovery aliasing), and set
- *     BT_GATT_SUBSCRIBE_FLAG_VOLATILE | BT_GATT_SUBSCRIBE_FLAG_NO_RESUB via
- *     atomic_set_bit so every reconnect actively writes CCC descriptors.
+ *  4. Gate GATT discovery on BT_SECURITY_L2 (requesting L2 on peripheral
+ *     connect and deferring bt_gatt_discover() until encryption completes,
+ *     avoiding L1 CCC write races and unencrypted BAS zombie status), alongside
+ *     CONFIG_BT_ATT_RETRY_ON_SEC_ERR=n to disable Zephyr 3.5's buggy
+ *     att_error_rsp() retry path; use dedicated bt_gatt_discover_params per
+ *     subscription (eliminating BAS vs split position_state CCC discovery
+ *     aliasing), and set BT_GATT_SUBSCRIBE_FLAG_VOLATILE |
+ *     BT_GATT_SUBSCRIBE_FLAG_NO_RESUB via atomic_set_bit so every reconnect
+ *     actively writes CCC descriptors.
  *  5. Track confirmed CCC write callbacks for both key positions and split
  *     input (fixing reg=0 pending detection) with a bounded readiness
  *     watchdog that retries incomplete discovery/subscriptions and
@@ -94,6 +98,7 @@ struct peripheral_slot {
     uint16_t selected_physical_layout_handle;
     uint8_t discover_retries;
     bool discover_in_flight;
+    bool gatt_discovery_started;
     bool pos_subscribe_pending;
     bool pos_subscribed;
     uint8_t position_state[POSITION_STATE_DATA_LEN];
@@ -254,6 +259,7 @@ struct peripheral_slot *peripheral_slot_for_conn(struct bt_conn *conn) {
 #define VMK_SCAN_RETRY_MAX_MS 1000U
 
 static bool peripheral_slot_subscriptions_ready(const struct peripheral_slot *slot);
+static bool peripheral_slot_has_missing_subscriptions(const struct peripheral_slot *slot);
 static void schedule_discover_retry(uint32_t delay_ms);
 static void cancel_discover_retry_if_all_ready(void);
 
@@ -310,6 +316,7 @@ int release_peripheral_slot(int index) {
     slot->selected_physical_layout_handle = 0;
     slot->discover_retries = 0;
     slot->discover_in_flight = false;
+    slot->gatt_discovery_started = false;
 #if ZMK_KEYMAP_HAS_SENSORS
     slot->sensor_subscribe_params.value_handle = 0;
     slot->sensor_subscribe_params.ccc_handle = 0;
@@ -742,6 +749,12 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
                                                  struct bt_gatt_discover_params *params) {
     if (!attr) {
         LOG_DBG("Discover complete");
+        struct peripheral_slot *slot = peripheral_slot_for_conn(conn);
+        if (slot != NULL && slot->state == PERIPHERAL_SLOT_STATE_CONNECTED &&
+            !peripheral_slot_subscriptions_ready(slot) &&
+            peripheral_slot_has_missing_subscriptions(slot)) {
+            schedule_discover_retry(VMK_DISCOVER_RETRY_DELAY_MS);
+        }
         return BT_GATT_ITER_STOP;
     }
 
@@ -1076,6 +1089,15 @@ static void discover_retry_work_cb(struct k_work *work) {
                 }
                 slot->discover_retries++;
             }
+            if (bt_conn_get_security(slot->conn) < BT_SECURITY_L2) {
+                int sec_err = bt_conn_set_security(slot->conn, BT_SECURITY_L2);
+                if (sec_err < 0 && sec_err != -EALREADY && sec_err != -EBUSY) {
+                    LOG_WRN("Failed to request L2 security for peripheral (%d)", sec_err);
+                }
+                slot->discover_in_flight = true;
+                schedule_discover_retry(VMK_SUBSCRIBE_CHECK_DELAY_MS);
+                continue;
+            }
             split_central_process_connection(slot->conn);
         }
     }
@@ -1148,6 +1170,17 @@ static void split_central_process_connection(struct bt_conn *conn) {
         return;
     }
 
+    if (bt_conn_get_security(conn) < BT_SECURITY_L2) {
+        int sec_err = bt_conn_set_security(conn, BT_SECURITY_L2);
+        if (sec_err < 0 && sec_err != -EALREADY && sec_err != -EBUSY) {
+            LOG_WRN("Failed to request L2 security for peripheral (%d)", sec_err);
+        }
+        slot->discover_in_flight = true;
+        schedule_discover_retry(VMK_SUBSCRIBE_CHECK_DELAY_MS);
+        start_scanning();
+        return;
+    }
+
     if (!peripheral_slot_subscriptions_ready(slot)) {
         if (!slot->pos_subscribed && !slot->pos_subscribe_pending) {
             slot->subscribe_params.value_handle = 0U;
@@ -1176,6 +1209,7 @@ static void split_central_process_connection(struct bt_conn *conn) {
                 }
                 return;
             }
+            slot->gatt_discovery_started = true;
         }
         slot->discover_in_flight = true;
         schedule_discover_retry(VMK_SUBSCRIBE_CHECK_DELAY_MS);
@@ -1374,16 +1408,25 @@ static void split_central_connected(struct bt_conn *conn, uint8_t conn_err) {
     LOG_DBG("Connected: %s", addr);
 
     confirm_peripheral_slot_conn(conn);
-    /* VMK: proactively elevate split link to BT_SECURITY_L2 so encrypted
-     * position_state and input_event CCC writes/notifications never stall
-     * behind an unencrypted BAS read that makes the monitor look connected. */
+    /* VMK: proactively elevate split link to BT_SECURITY_L2 and defer GATT
+     * discovery until encryption completes so encrypted position_state and
+     * input_event CCC writes never race with L2 upgrade behind an unencrypted
+     * BAS read that makes the monitor look connected. */
     if (bt_conn_get_security(conn) < BT_SECURITY_L2) {
         int sec_err = bt_conn_set_security(conn, BT_SECURITY_L2);
         if (sec_err < 0 && sec_err != -EALREADY && sec_err != -EBUSY) {
             LOG_WRN("Failed to request L2 security for peripheral (%d)", sec_err);
         }
+        struct peripheral_slot *slot = peripheral_slot_for_conn(conn);
+        if (slot != NULL) {
+            slot->gatt_discovery_started = false;
+            slot->discover_in_flight = true;
+            schedule_discover_retry(VMK_SUBSCRIBE_CHECK_DELAY_MS);
+        }
+        start_scanning();
+    } else {
+        split_central_process_connection(conn);
     }
-    split_central_process_connection(conn);
     k_work_submit(&notify_status_work);
 }
 
@@ -1456,8 +1499,14 @@ static void split_central_security_changed(struct bt_conn *conn, bt_security_t l
     }
 
     if (slot->state == PERIPHERAL_SLOT_STATE_CONNECTED &&
-        !peripheral_slot_subscriptions_ready(slot) && !slot->discover_in_flight) {
-        schedule_discover_retry(VMK_DISCOVER_RETRY_DELAY_MS);
+        !peripheral_slot_subscriptions_ready(slot)) {
+        if (!slot->gatt_discovery_started) {
+            slot->discover_in_flight = false;
+            slot->discover_retries = 0;
+            schedule_discover_retry(0);
+        } else if (!slot->discover_in_flight) {
+            schedule_discover_retry(VMK_DISCOVER_RETRY_DELAY_MS);
+        }
     }
 }
 

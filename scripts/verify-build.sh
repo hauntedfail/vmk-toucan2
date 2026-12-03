@@ -213,6 +213,22 @@ try:
 except (OSError, subprocess.CalledProcessError):
     symbols = ""
 
+objdump = (
+    os.environ.get("OBJDUMP")
+    or cmake_cache.get("CMAKE_OBJDUMP")
+    or re.sub(r"nm$", "objdump", nm)
+)
+
+
+def calls_of(function):
+    try:
+        text = subprocess.run([objdump, "-d", f"--disassemble={function}", elf],
+                              capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return re.findall(r"\tb(?:l(?:\.w)?|\.[wn])?\s+[0-9a-f]+ <([^>+]+)>", text)
+
+
 if central:
     defined = {name: int(addr, 16) for addr, kind, name in
                re.findall(r"^([0-9a-fA-F]+)\s+([a-zA-Z])\s+(\S+)$", symbols, re.M)}
@@ -259,6 +275,22 @@ if central:
           "scan_retry_work_cb" in defined and "discover_retry_work_cb" in defined
           and "split_central_pos_subscribe_cb" in defined
           and "split_central_input_subscribe_cb" in defined)
+    check(
+        "CONFIG_BT_ATT_RETRY_ON_SEC_ERR=n (avoids Zephyr 3.5 att_error_rsp wedge)",
+        config.get("CONFIG_BT_ATT_RETRY_ON_SEC_ERR") == "n",
+        config.get("CONFIG_BT_ATT_RETRY_ON_SEC_ERR"),
+    )
+    att_error_calls = calls_of("att_error_rsp")
+    check(
+        "att_error_rsp calls att_handle_rsp on ATT error responses",
+        att_error_calls is not None and "att_handle_rsp" in att_error_calls,
+        str(att_error_calls),
+    )
+    check(
+        "att_error_rsp does not call k_work_cancel_delayable (retry path compiled out)",
+        att_error_calls is not None and "k_work_cancel_delayable" not in att_error_calls,
+        str(att_error_calls),
+    )
     check(
         "Ctrl/GUI swap state is kept per endpoint on the central half",
         "cg_toggle_endpoint_states" in defined and "cg_toggle_endpoint_states_known" in defined,
@@ -319,20 +351,6 @@ else:
     # The call in ZMK's input_split.c must go to the relay and nowhere else;
     # the relay's thread is then the only caller of the real function for
     # input events.
-    objdump = (
-        os.environ.get("OBJDUMP")
-        or cmake_cache.get("CMAKE_OBJDUMP")
-        or re.sub(r"nm$", "objdump", nm)
-    )
-
-    def calls_of(function):
-        try:
-            text = subprocess.run([objdump, "-d", f"--disassemble={function}", elf],
-                                  capture_output=True, text=True, check=True).stdout
-        except (OSError, subprocess.CalledProcessError):
-            return None
-        return re.findall(r"\tb(?:l|\.w)?\s+[0-9a-f]+ <([^>+]+)>", text)
-
     handlers = sorted(n for n in peripheral_symbols if re.fullmatch(r"split_input_handler_\d+", n))
     check("the peripheral half has an input split handler", len(handlers) >= 1, str(handlers))
     for handler in handlers:
