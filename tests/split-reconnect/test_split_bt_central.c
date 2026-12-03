@@ -406,12 +406,25 @@ static void test_connect_requests_l2_security_and_tracks_confirmed_subscriptions
     peripherals[0].state = PERIPHERAL_SLOT_STATE_CONNECTING;
     peripherals[0].conn = &right_conn;
 
+    /* At L1, connect requests L2 and arms the watchdog without starting GATT discovery. */
     split_central_connected(&right_conn, 0);
     CHECK(set_security_calls == 1);
     CHECK(last_requested_security == BT_SECURITY_L2);
+    CHECK(gatt_discover_calls == 0);
+    CHECK(!peripherals[0].gatt_discovery_started);
     CHECK(discover_retry_work.pending);
     CHECK(discover_retry_work.delay_ms == VMK_SUBSCRIBE_CHECK_DELAY_MS);
     CHECK(!peripheral_slot_subscriptions_ready(&peripherals[0]));
+
+    /* Once security reaches L2, discovery is scheduled immediately (0 ms delay). */
+    conn_security_level = BT_SECURITY_L2;
+    split_central_security_changed(&right_conn, BT_SECURITY_L2, BT_SECURITY_ERR_SUCCESS);
+    CHECK(discover_retry_work.pending);
+    CHECK(discover_retry_work.delay_ms == 0);
+
+    run_delayable(&discover_retry_work);
+    CHECK(gatt_discover_calls == 1);
+    CHECK(peripherals[0].gatt_discovery_started);
 
     feed_bas_pos_and_input_chrcs(&right_conn);
     /* BAS and position_state must not alias the same disc_params struct. */
@@ -503,19 +516,34 @@ static void test_security_changed_triggers_retry_when_not_ready(void) {
     peripherals[0].state = PERIPHERAL_SLOT_STATE_CONNECTED;
     peripherals[0].conn = &right_conn;
     peripherals[0].discover_in_flight = false;
+    peripherals[0].gatt_discovery_started = false;
 
-    /* Auth error schedules recovery retry. */
+    /* Auth error schedules 100 ms recovery retry. */
     split_central_security_changed(&right_conn, BT_SECURITY_L1, BT_SECURITY_ERR_AUTH_FAIL);
     CHECK(discover_retry_work.pending);
     CHECK(discover_retry_work.delay_ms == VMK_DISCOVER_RETRY_DELAY_MS);
 
-    /* L2 elevation while idle and unsubscribed triggers immediate retry. */
+    /* L2 elevation before initial discovery started schedules immediate (0 ms) discovery
+     * without burning a retry slot. */
+    peripherals[0].discover_in_flight = true;
+    peripherals[0].discover_retries = 2;
+    discover_retry_work.pending = false;
+    discover_retry_work.delay_ms = VMK_SUBSCRIBE_CHECK_DELAY_MS;
+    split_central_security_changed(&right_conn, BT_SECURITY_L2, BT_SECURITY_ERR_SUCCESS);
+    CHECK(discover_retry_work.pending);
+    CHECK(discover_retry_work.delay_ms == 0);
+    CHECK(!peripherals[0].discover_in_flight);
+    CHECK(peripherals[0].discover_retries == 0);
+
+    /* L2 elevation after discovery started while idle triggers 100 ms retry. */
+    peripherals[0].gatt_discovery_started = true;
+    peripherals[0].discover_in_flight = false;
     discover_retry_work.pending = false;
     split_central_security_changed(&right_conn, BT_SECURITY_L2, BT_SECURITY_ERR_SUCCESS);
     CHECK(discover_retry_work.pending);
     CHECK(discover_retry_work.delay_ms == VMK_DISCOVER_RETRY_DELAY_MS);
 
-    /* L2 elevation while initial discovery is already in flight preserves the 1500 ms watchdog. */
+    /* L2 elevation while discovery is already in flight preserves the 1500 ms watchdog. */
     peripherals[0].discover_in_flight = true;
     discover_retry_work.delay_ms = VMK_SUBSCRIBE_CHECK_DELAY_MS;
     split_central_security_changed(&right_conn, BT_SECURITY_L2, BT_SECURITY_ERR_SUCCESS);
@@ -610,6 +638,70 @@ static void test_stalled_pending_subscriptions_wait_without_rediscovery_then_dis
     CHECK(last_disconnected == &right_conn);
 }
 
+static void test_l1_security_stall_retries_without_discovery_then_disconnects(void) {
+    reset_state();
+    conn_security_level = BT_SECURITY_L1;
+    struct bt_conn right_conn = {.role = BT_CONN_ROLE_CENTRAL, .ref = 1};
+    peripherals[0].state = PERIPHERAL_SLOT_STATE_CONNECTING;
+    peripherals[0].conn = &right_conn;
+
+    split_central_connected(&right_conn, 0);
+    CHECK(set_security_calls == 1);
+    CHECK(last_requested_security == BT_SECURITY_L2);
+    CHECK(gatt_discover_calls == 0);
+    CHECK(!peripherals[0].gatt_discovery_started);
+    CHECK(discover_retry_work.pending);
+    CHECK(discover_retry_work.delay_ms == VMK_SUBSCRIBE_CHECK_DELAY_MS);
+
+    /* Link stays stuck at L1: watchdog retries L2 without starting GATT discovery,
+     * then disconnects once VMK_DISCOVER_RETRY_MAX expires. */
+    for (unsigned i = 0; i < VMK_DISCOVER_RETRY_MAX; i++) {
+        run_delayable(&discover_retry_work);
+        CHECK(gatt_discover_calls == 0);
+        CHECK(!peripherals[0].gatt_discovery_started);
+        CHECK(set_security_calls == (int)(i + 2U));
+        CHECK(disconnect_calls == 0);
+        CHECK(discover_retry_work.pending);
+        CHECK(discover_retry_work.delay_ms == VMK_SUBSCRIBE_CHECK_DELAY_MS);
+    }
+
+    run_delayable(&discover_retry_work);
+    CHECK(gatt_discover_calls == 0);
+    CHECK(disconnect_calls == 1);
+    CHECK(last_disconnected == &right_conn);
+    CHECK(!discover_retry_work.pending);
+}
+
+static void test_chrc_discovery_end_with_missing_subs_schedules_fast_retry(void) {
+    reset_state();
+    struct bt_conn right_conn = {.role = BT_CONN_ROLE_CENTRAL, .ref = 1};
+    peripherals[0].state = PERIPHERAL_SLOT_STATE_CONNECTING;
+    peripherals[0].conn = &right_conn;
+
+    split_central_connected(&right_conn, 0);
+    CHECK(gatt_discover_calls == 1);
+    CHECK(discover_retry_work.pending);
+    CHECK(discover_retry_work.delay_ms == VMK_SUBSCRIBE_CHECK_DELAY_MS);
+    CHECK(peripherals[0].discover_in_flight);
+
+    /* Discovery terminates (!attr) with missing subscriptions: schedule fast 100 ms retry
+     * while preserving discover_in_flight for bounded retry counting. */
+    (void)split_central_chrc_discovery_func(&right_conn, NULL, &peripherals[0].discover_params);
+    CHECK(discover_retry_work.pending);
+    CHECK(discover_retry_work.delay_ms == VMK_DISCOVER_RETRY_DELAY_MS);
+    CHECK(peripherals[0].discover_in_flight);
+
+    /* When all required subscriptions are pending (none missing), !attr preserves the
+     * 1500 ms watchdog rather than triggering an immediate re-discovery. */
+    feed_bas_pos_and_input_chrcs(&right_conn);
+    CHECK(!peripheral_slot_has_missing_subscriptions(&peripherals[0]));
+    discover_retry_work.pending = true;
+    discover_retry_work.delay_ms = VMK_SUBSCRIBE_CHECK_DELAY_MS;
+    (void)split_central_chrc_discovery_func(&right_conn, NULL, &peripherals[0].discover_params);
+    CHECK(discover_retry_work.pending);
+    CHECK(discover_retry_work.delay_ms == VMK_SUBSCRIBE_CHECK_DELAY_MS);
+}
+
 int main(void) {
     test_host_disconnect_does_not_emit_oob_battery_event();
     test_scan_start_failure_retries_and_omits_duplicate_filter();
@@ -621,11 +713,13 @@ int main(void) {
     test_security_changed_triggers_retry_when_not_ready();
     test_pending_subscriptions_survive_sibling_retry_without_mutation();
     test_stalled_pending_subscriptions_wait_without_rediscovery_then_disconnect();
+    test_l1_security_stall_retries_without_discovery_then_disconnects();
+    test_chrc_discovery_end_with_missing_subs_schedules_fast_retry();
 
     if (failures != 0) {
         fprintf(stderr, "%d split central reconnect check(s) failed\n", failures);
         return 1;
     }
-    printf("PASS: split BLE central reconnect hardening (10 cases)\n");
+    printf("PASS: split BLE central reconnect hardening (12 cases)\n");
     return 0;
 }

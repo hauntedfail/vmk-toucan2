@@ -10,6 +10,41 @@ The firmware does not report its version; identify an image by the SHA-256 of
 its UF2 (`dist/*.uf2.sha256`). The macOS helper in `host/macos` carries the
 version of the release it was added or changed in.
 
+## 1.11.4 (2026-12-03)
+
+Eliminate the residual ATT request freeze and L1-to-L2 race on split wake that
+still left the right half unresponsive after sleep in 1.11.3.
+
+- **Disable Zephyr 3.5's buggy `CONFIG_BT_ATT_RETRY_ON_SEC_ERR` path** (left
+  half, `boards/shields/toucan/toucan_left.conf`): in Zephyr 3.5
+  `subsys/bluetooth/host/att.c:att_error_rsp()`, `uint8_t set_sec_err` stores a
+  signed `int` error code and checks `set_sec_err >= 0`, which is always true.
+  GCC compiles away the `att_handle_rsp()` error return completely, so any
+  `ATT_ERROR_RSP` (such as `BT_ATT_ERR_ATTRIBUTE_NOT_FOUND` or an `-EALREADY`
+  race on `BT_ATT_ERR_INSUFFICIENT_ENCRYPTION` after L2 completes) cancels the
+  30 s ATT timeout and wedges `chan->req` forever. Setting
+  `CONFIG_BT_ATT_RETRY_ON_SEC_ERR=n` compiles out the broken branch without
+  patching upstream Zephyr (the left half is only a GATT client toward the
+  split peripheral; host BLE links use GATT server role).
+- **Gate central GATT discovery and CCC subscriptions on `BT_SECURITY_L2`**
+  (left half, `src/split_bt_central_vmk.c`): defer `bt_gatt_discover()` until
+  `bt_conn_get_security(conn) >= BT_SECURITY_L2`, arming the 1500 ms readiness
+  watchdog on L1 connect and starting discovery immediately when
+  `split_central_security_changed()` reaches L2. Retry `bt_conn_set_security()`
+  if the link remains at L1 and disconnect after `VMK_DISCOVER_RETRY_MAX`
+  retries; also schedule a 100 ms retry when `split_central_chrc_discovery_func`
+  ends (`!attr`) with missing subscriptions. This prevents unencrypted BAS
+  reads from showing a false connected indicator while encrypted key/trackpad
+  CCC writes race with link encryption.
+- Expanded `tests/split-reconnect/test_split_bt_central.c` from 10 to 12 cases
+  and added Kconfig plus `objdump` disassembly checks in
+  `scripts/verify-build.sh` verifying `att_error_rsp` branches to
+  `att_handle_rsp` and never calls `k_work_cancel_delayable`.
+- Left UF2: SHA-256
+  `7a5bf4a6297911992ca74fbe764713c6e5323a9279884eb33bddf275744dbae5`.
+- Right UF2: unchanged from 1.11.2 / 1.11.3, SHA-256
+  `0632b378acb948ca0aa91dda6a7a03bb16acc34e618e1231e51c94b1472a33a8`.
+
 ## 1.11.3 (2026-12-03)
 
 Eliminate silent-right-input zombie links after sleep wake where the central
